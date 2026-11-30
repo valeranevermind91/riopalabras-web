@@ -42,11 +42,11 @@ export const WHATS_NEW: readonly NewsEntry[] = [
     at: '2026-11-30T19:37',
     en: {
       title: 'Words list order',
-      text: 'The Words list now opens with the words you studied most recently at the top. The words you have not studied yet come after them, most common first. The Sort button still has the other orders: frequency, A to Z, due soonest and random.',
+      text: 'The Words list now opens with the words you studied most recently, and the ones you have not studied yet come after them. You can choose another order with the Sort button.',
     },
     ru: {
       title: 'Порядок в списке слов',
-      text: 'Список слов теперь открывается с тех слов, которые вы изучали последними. Слова, которые вы еще не изучали, идут после них, от самых частых. Остальные порядки — по частоте, по алфавиту, ближайшие повторы и случайный — по-прежнему выбираются кнопкой сортировки.',
+      text: 'Список слов теперь открывается с тех, что вы изучали последними, а еще не изученные идут после них. Другой порядок можно выбрать кнопкой сортировки.',
     },
   },
   {
