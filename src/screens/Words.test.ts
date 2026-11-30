@@ -63,10 +63,10 @@ describe('the Words screen', () => {
     for (const attribute of ['autoCapitalize="none"', 'autoCorrect="off"', 'spellCheck="false"', 'autoComplete="off"']) expect(input).toContain(attribute)
   })
 
-  it('opens on All, most common first, with nothing filtered', () => {
+  it('opens on All, the most recently studied first, with nothing filtered', () => {
     const html = render(learnedSome())
     expect(html).toMatch(/class="segment is-active" aria-pressed="true">All/)
-    expect(html).toContain('aria-label="Sort: Frequency"')
+    expect(html).toContain('aria-label="Sort: Recently studied"')
   })
 
   it('has one row of two buttons where the chips were: Filters and Sort: <current>', () => {
@@ -75,7 +75,7 @@ describe('the Words screen', () => {
     expect(controls.match(/<button/g)).toHaveLength(2)
     expect(controls).toMatch(/class="control-btn"[^>]*><span class="control-label">Filters<\/span><\/button>/)
     // the Sort button: an icon and the value alone on its face, the whole phrase as its name
-    expect(controls).toMatch(/class="control-btn"[^>]*aria-label="Sort: Frequency"[^>]*><svg[^>]*aria-hidden="true">.*?<\/svg><span class="control-label">Frequency<\/span><\/button>/)
+    expect(controls).toMatch(/class="control-btn"[^>]*aria-label="Sort: Recently studied"[^>]*><svg[^>]*aria-hidden="true">.*?<\/svg><span class="control-label">Recently studied<\/span><\/button>/)
     expect(controls).not.toContain('>Sort: ') // "Sort:" is no longer on the face
     // the mixed chip strip is gone: nothing but the segments and these two buttons sits above the list
     expect(html).not.toContain('class="chips"')

@@ -31,10 +31,14 @@ describe.skipIf(!CHROME)('the Words screen in a browser', () => {
     await closeServer(server)
   })
 
+  /** The list opens most common first unless the query says otherwise (sort=...): most of these tests read it in that order. `sort=default` is the order the app opens in. */
   async function open(query = '') {
     const page = await browser.newPage()
     await page.setViewport({ width: 390, height: 760, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
-    await page.goto(`${base}/src/testing/wordsHarness.html${query}`, { waitUntil: 'networkidle0' })
+    const params = new URLSearchParams(query)
+    if (!params.has('sort')) params.set('sort', 'frequency')
+    if (params.get('sort') === 'default') params.delete('sort')
+    await page.goto(`${base}/src/testing/wordsHarness.html?${params}`, { waitUntil: 'networkidle0' })
     await page.waitForFunction(() => (window as never as { __ready?: boolean }).__ready === true)
     await page.waitForSelector('.word-row')
     return page
@@ -111,13 +115,22 @@ describe.skipIf(!CHROME)('the Words screen in a browser', () => {
     await page.close()
   }, 60_000)
 
-  it('opens on All, most common first: segments All · Started · Hidden, and the Filters and Sort buttons', async () => {
-    const page = await open()
+  it('opens on All, most recently studied first: segments All · Started · Hidden, and the Filters and Sort buttons', async () => {
+    const page = await open('?sort=default')
     expect(await page.$$eval('.segment', (els) => els.map((e) => e.textContent))).toEqual(['All 4743', 'Started 43', 'Hidden 2'])
     expect(await page.$$eval('.segment.is-active', (els) => els.map((e) => e.textContent?.split(' ')[0]))).toEqual(['All'])
+    expect(await controlTexts(page)).toEqual(['Filters', 'Sort: Recently studied'])
+    // the rows at the top are studied words (43 of them), not the most common ones: the first of the frequency order is not first
+    expect((await rows(page))[0]).not.toBe('de')
+    expect(await page.$$eval('.word-row .state-dot', (els) => els.some((e) => e.classList.contains('is-new')))).toBe(false)
+    expect(await page.$('.chips')).toBeNull() // the mixed chip strip is gone
+    await page.close()
+  }, 60_000)
+
+  it('opens most common first when asked to: the plain order the other tests read', async () => {
+    const page = await open()
     expect(await controlTexts(page)).toEqual(['Filters', 'Sort: Frequency'])
     expect((await rows(page))[0]).toBe('de')
-    expect(await page.$('.chips')).toBeNull() // the mixed chip strip is gone
     await page.close()
   }, 60_000)
 

@@ -92,8 +92,12 @@ describe.skipIf(!CHROME)('the Filters and Sort buttons at 320px', () => {
     describe(lang === 'en' ? 'in English' : 'in Russian', () => {
       it('every sort value fits: the face is the icon and the value alone, the whole phrase is the name', async () => {
         const page = await open(lang)
+        // the list opens on "Recently studied": that face is checked as it is, then every value is chosen in turn
+        const [, first] = await fits(page)
+        expect(first.label).toBe(t.sorts.recent)
+        expect(first.ellipsised, `${lang}: the name of the order the list opens in is shown whole at 320px`).toBe(false)
         for (const [i, key] of SORT_KEYS.entries()) {
-          if (i > 0) await chooseSort(page, i)
+          await chooseSort(page, i)
           const [filters, sort] = await fits(page)
           expectFits([filters, sort], `${lang} ${key}`)
           expect(sort.face).toBe(t.sorts[key]) // no "Sort:" on the face

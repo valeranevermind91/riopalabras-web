@@ -1997,6 +1997,20 @@ mark {
   gap: 10px;
 }
 
+/* Filters is as wide as its word (and its count); Sort takes the rest, so that the default order's name ("Недавно изучались") is not cut at 320px. */
+.words-controls .control-btn {
+  padding-inline: 10px;
+  gap: 6px;
+}
+
+.words-controls .control-btn:first-child {
+  flex: 0 0 auto;
+}
+
+.words-controls .control-btn:last-child {
+  flex: 1 1 0;
+}
+
 .control-btn {
   display: inline-flex;
   flex: 1;

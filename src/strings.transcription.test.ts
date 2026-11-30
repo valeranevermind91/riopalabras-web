@@ -79,7 +79,7 @@ describe('What\'s new', () => {
     expect(entry!.en.text).toMatch(/turned off in Settings/)
   })
 
-  it('is still there, after the entry for phrases (newer)', () => {
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 2)).toEqual(['phrases', 'transcription'])
+  it('is still there, after the newer entries (phrases, the order of the Words list)', () => {
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 3)).toEqual(['words-recent', 'phrases', 'transcription'])
   })
 })

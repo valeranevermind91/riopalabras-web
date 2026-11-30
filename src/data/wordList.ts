@@ -52,9 +52,12 @@ export function createViewStore() {
 
 export const NO_FILTERS: ListFilters = { stage: null, due: false, favourites: false, custom: false, pos: null }
 
-/** The first time the list opens: every word, most common first. */
+/**
+ * The first time the list opens: every word, the ones studied most recently first (and, for a person who has studied nothing, the same as most common first). The view is
+ * only held while the app is open (nothing about it is saved), so this is how the list opens every time the app does.
+ */
 export function initialListView(): ListView {
-  return { segment: 'all', sort: 'frequency', seed: 0, filters: NO_FILTERS, query: '', scrollTop: 0 }
+  return { segment: 'all', sort: 'recent', seed: 0, filters: NO_FILTERS, query: '', scrollTop: 0 }
 }
 
 export interface ListRow {
@@ -93,6 +96,21 @@ function byTime(time: (w: Word) => number | null, newestFirst: boolean) {
   }
 }
 
+/**
+ * Recently studied: the words studied (repetitions above 0) by when they were last learned or reviewed, newest first; then the studied ones that have no time to go by (the
+ * schedule is gone); then the words never studied, in the frequency order. A word with repetitions 0 is never studied whatever schedule it carries (one taken back to new, one
+ * an earlier version lapsed), as the stages say. The time itself is worked back from the schedule (lastReviewedAt): exact for a word reviewed, the start of the day for a word
+ * just learned (the schedule only keeps the day).
+ */
+function studiedAt(word: Word): number | null {
+  return word.repetitions > 0 ? (lastReviewedAt(word)?.getTime() ?? null) : null
+}
+const tier = (word: Word): number => (word.repetitions <= 0 ? 2 : studiedAt(word) === null ? 1 : 0)
+const byStudiedTime = byTime(studiedAt, true)
+function recentlyStudied(a: Word, b: Word): number {
+  return tier(a) - tier(b) || byStudiedTime(a, b)
+}
+
 function comparatorFor(sort: SortKey): (a: Word, b: Word) => number {
   switch (sort) {
     case 'az':
@@ -100,7 +118,7 @@ function comparatorFor(sort: SortKey): (a: Word, b: Word) => number {
     case 'due':
       return byTime((w) => dueDate(w)?.getTime() ?? null, false)
     case 'recent':
-      return byTime((w) => lastReviewedAt(w)?.getTime() ?? null, true)
+      return recentlyStudied
     default:
       return compareByRank
   }

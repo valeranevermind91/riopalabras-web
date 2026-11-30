@@ -5,8 +5,9 @@ import { parseDictionary } from './dictionary'
 import { parseRioOverlay } from './rio'
 import { searchWords } from './search'
 import type { Word } from './types'
+import { applyReview, learnedState } from '../sm2/sm2'
 import { NO_FILTERS, activeFilterCount, buildWordList, createViewStore, initialListView, type ListView, type StageFilter } from './wordList'
-import { WELL_LEARNED_DAYS, wordStatus } from './wordState'
+import { WELL_LEARNED_DAYS, lastReviewedAt, wordStatus } from './wordState'
 
 const NOW = new Date('2026-10-06T15:00:00Z')
 const day = 24 * 60 * 60 * 1000
@@ -55,8 +56,13 @@ describe('the Started list', () => {
 })
 
 describe('where the screen opens', () => {
-  it('on All, most common first, with nothing filtered', () => {
-    expect(initialListView()).toEqual({ segment: 'all', sort: 'frequency', seed: 0, filters: NO_FILTERS, query: '', scrollTop: 0 })
+  it('on All, the words studied most recently first, with nothing filtered', () => {
+    expect(initialListView()).toEqual({ segment: 'all', sort: 'recent', seed: 0, filters: NO_FILTERS, query: '', scrollTop: 0 })
+  })
+
+  it('a person who has studied nothing sees the same list as before: every word is "never studied", in frequency order', () => {
+    const fresh = [w('c', { rank: 3 }), w('a', { rank: 1 }), w('b', { rank: 2 })]
+    expect(names(fresh, { segment: 'all', sort: initialListView().sort })).toEqual(['a', 'b', 'c'])
   })
 })
 
@@ -84,10 +90,55 @@ describe('sorting', () => {
       w('viejo', { rank: 1, repetitions: 3, interval: 10, nextReview: at(1) }), // reviewed 9 days ago
       w('ayer', { rank: 2, repetitions: 2, interval: 4, nextReview: at(3) }), // reviewed yesterday
       w('hoy', { rank: 3, repetitions: 1, interval: 0, nextReview: at(1) }), // learned today: due at the start of tomorrow
-      w('lapso', { rank: 4, repetitions: 0, interval: 0, nextReview: at(-2) }), // lapsed two days ago
+      w('lapso', { rank: 4, repetitions: 0, interval: 0, nextReview: at(-2) }), // lapsed by an earlier version two days ago: new again, so never studied
       w('nunca', { rank: 5 }),
     ]
-    expect(names(reviewed, { segment: 'all', sort: 'recent' })).toEqual(['hoy', 'ayer', 'lapso', 'viejo', 'nunca'])
+    expect(names(reviewed, { segment: 'all', sort: 'recent' })).toEqual(['hoy', 'ayer', 'viejo', 'lapso', 'nunca'])
+  })
+
+  it('Recently studied: the words never studied come after every studied one, in the frequency order, whatever schedule they still carry', () => {
+    const mixed = [
+      w('a', { rank: 1 }), // never studied
+      w('reset', { rank: 2, repetitions: 0, interval: 0, nextReview: NOW }), // taken back to new a moment ago (unlearnedUpdates): not studied, and not the newest
+      w('b', { rank: 3, repetitions: 2, interval: 4, nextReview: at(3) }), // reviewed yesterday
+      w('sinHora', { rank: 4, repetitions: 1, nextReview: null }), // studied, with no schedule left to tell when
+      w('c', { rank: 5 }),
+      w('d', { rank: 6, repetitions: 1, interval: 0, nextReview: new Date(NOW.getTime() + 10 * 60 * 1000) }), // rated Again just now: due in ten minutes
+    ]
+    const list = names(mixed, { segment: 'all', sort: 'recent' })
+    expect(list.slice(0, 2)).toEqual(['d', 'b'])
+    expect(list.slice(2)).toEqual(['sinHora', 'a', 'reset', 'c']) // studied without a time, then never studied by frequency
+  })
+
+  it('Recently studied: ties go by frequency', () => {
+    const same = [w('b', { rank: 2, repetitions: 1, nextReview: at(1) }), w('a', { rank: 1, repetitions: 1, nextReview: at(1) })]
+    expect(names(same, { segment: 'all', sort: 'recent' })).toEqual(['a', 'b'])
+  })
+
+  describe('the time it is worked back from', () => {
+    const rated = new Date(2026, 9, 6, 9, 41, 7, 250) // a morning in the device's local time
+    const later = new Date(2026, 9, 6, 16, 0, 0)
+
+    it('a word reviewed (Hard, Good, Easy or Again) is placed at the moment it was rated, to the millisecond', () => {
+      for (const quality of [1, 2, 3, 4] as const) {
+        const state = applyReview({ easeFactor: 2.5, interval: quality === 1 ? 6 : 6, repetitions: 3 }, quality, rated)
+        const word = w('x', { rank: 1, ...state })
+        expect(lastReviewedAt(word)?.getTime(), `quality ${quality}`).toBe(rated.getTime())
+      }
+    })
+
+    it('a word just learned is placed at the start of the day it was learned: the day is known, the time of day is not', () => {
+      const word = w('x', { rank: 1, ...learnedState(rated) })
+      expect(lastReviewedAt(word)?.getTime()).toBe(new Date(2026, 9, 6).getTime())
+    })
+
+    it('so, the same day, a word reviewed at 9:41 is listed before one learned at 16:00 (a known approximation: the order of the day\'s learned words is by frequency)', () => {
+      const reviewed = w('revisada', { rank: 5, ...applyReview({ easeFactor: 2.5, interval: 6, repetitions: 3 }, 3, rated) })
+      const learnedLater = w('aprendida', { rank: 1, ...learnedState(later) })
+      const learnedFirst = w('primera', { rank: 2, ...learnedState(rated) })
+      const list = buildWordList([reviewed, learnedLater, learnedFirst], view({ segment: 'all', sort: 'recent' }), later).rows.map((r) => r.word.esWord)
+      expect(list).toEqual(['revisada', 'aprendida', 'primera'])
+    })
   })
 
   it('sorts inside the segment and under the filters', () => {

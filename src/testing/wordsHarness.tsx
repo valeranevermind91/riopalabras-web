@@ -14,7 +14,7 @@ import { parseRioOverlay } from '../data/rio'
 import { isInLearnPool } from '../data/stats'
 import { isReferenceOnly } from '../data/wordState'
 import { parseSettings } from '../data/settings'
-import { createViewStore } from '../data/wordList'
+import { createViewStore, initialListView, type SortKey } from '../data/wordList'
 import { wordKey } from '../data/words'
 import { createWriteQueue } from '../data/writeQueue'
 import type { CustomWordOp, Word } from '../data/types'
@@ -93,7 +93,13 @@ export function Harness({ start }: { start: readonly Word[] }) {
   useLanguage() // as App does: everything below re-renders when the language changes
   const [words, setWords] = useState(start)
   const [open, setOpen] = useState<string | null>(null)
-  const [viewStore] = useState(createViewStore)
+  // ?sort=frequency|az|due|recent|random opens the list in that order (most tests read the list in frequency order); without it, the list opens as the app does.
+  const [viewStore] = useState(() => {
+    const store = createViewStore()
+    const sort = new URLSearchParams(location.search).get('sort')
+    if (sort && sort !== 'default') store.set({ ...initialListView(), sort: sort as SortKey })
+    return store
+  })
   // Telegram's back button, as App wires it: a screen with a sheet open takes the press first.
   const backInterceptor = useRef<(() => boolean) | null>(null)
   const registerBack = useCallback((handler: (() => boolean) | null) => {

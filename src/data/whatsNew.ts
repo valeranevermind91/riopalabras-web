@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'words-recent',
+    at: '2026-11-30T19:37',
+    en: {
+      title: 'Words list order',
+      text: 'The Words list now opens with the words you studied most recently at the top. The words you have not studied yet come after them, most common first. The Sort button still has the other orders: frequency, A to Z, due soonest and random.',
+    },
+    ru: {
+      title: 'Порядок в списке слов',
+      text: 'Список слов теперь открывается с тех слов, которые вы изучали последними. Слова, которые вы еще не изучали, идут после них, от самых частых. Остальные порядки — по частоте, по алфавиту, ближайшие повторы и случайный — по-прежнему выбираются кнопкой сортировки.',
+    },
+  },
+  {
     id: 'phrases',
     at: '2026-11-30T18:35',
     en: {
