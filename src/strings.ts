@@ -396,7 +396,7 @@ export const en = {
         heading: 'What it keeps',
         paragraphs: [
           'Your account comes from your Telegram ID, with your first name and username (if any) and a made-up email-style address like {email}; it is not a real mailbox and nothing is sent to it.',
-          "Under it: your progress on each word, your settings, the words you add yourself, and the words you add to the learning queue or hide. Every answer you give is logged (the word, the time, your rating, how long you took), with a summary for each day. In Cloze, what kind of answer it was is logged too: exact, an accent slip, the dictionary form, or another form of the word. Also: today's count of automatic translations, your device's time zone if you switch on the reminder, and what you write to us, with the word, app version, language, screen and Telegram platform.",
+          "Under it: your progress on each word, your settings, the words you add yourself, and the words you add to the learning queue or hide. Every answer you give is logged (the word, the time, your rating, how long you took), with a summary for each day. In Cloze, what kind of answer it was is logged too: exact, an accent slip, the dictionary form, or another form of the word. Also: today's count of automatic translations and of words you send to the bot, your device's time zone if you switch on the reminder, and what you write to us, with the word, app version, language, screen and Telegram platform. For a word you send to the bot, the Spanish answers it offered are kept for two days; what you said is not kept, nor is the voice message.",
           "Not kept: your phone number, contacts, location or passwords. No cookies; unsent changes and your sign-in stay in Telegram's browser storage.",
         ],
       },
@@ -405,7 +405,7 @@ export const en = {
         heading: 'Who else sees it',
         paragraphs: [
           "Telegram runs the app (the app loads its script from telegram.org) and tells it who you are. Its bot sends the reminder and passes your messages to the author; the bot's own message carries no name or ID, but the message is stored in the database under your account. Supabase holds the database and sign-in. Vercel serves the app's pages and word list. Railway runs our server, whose log has your Telegram ID at sign-in and your account ID at each lookup, not the word. Exception: if a Gemini reply cannot be parsed, it is logged in full, and it usually contains the word.",
-          "A word or phrase you add goes to Google's Gemini for translations and an example, with no account details; Google's terms apply. Every host sees your IP address when the app opens, and the app does not store it.",
+          "A word or phrase you add goes to Google's Gemini for translations and an example, with no account details; Google's terms apply. A voice message or text you send to the bot to add a word goes to Gemini too, to hear or read it, with no account details; our server does not keep the recording or what was said; the log has neither. Every host sees your IP address when the app opens, and the app does not store it.",
         ],
       },
       {

@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'quick-word',
+    at: '2026-11-30T20:38',
+    en: {
+      title: 'A word by voice',
+      text: 'You can now send the bot a voice message or a line of text with a word or a short phrase, in Russian or in Spanish, and the word goes into your learning queue. If the app does not have the word, the bot adds it to your own words. Under the answer there are the buttons “Another option” and “Don\'t add”. For now you can add up to three words a day.',
+    },
+    ru: {
+      title: 'Слово голосом',
+      text: 'Теперь можно отправить боту голосовое сообщение или строку текста со словом или короткой фразой, по-русски или по-испански, и слово попадет в очередь изучения. Если такого слова в приложении нет, бот добавит его в ваши слова. Под ответом есть кнопки «Другой вариант» и «Не добавлять». Пока можно добавить до трех слов в день.',
+    },
+  },
+  {
     id: 'words-recent',
     at: '2026-11-30T19:37',
     en: {

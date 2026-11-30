@@ -91,9 +91,10 @@ describe('the privacy page, as drawn', () => {
     expect([...render().matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['https://t.me/valeranevermind'])
   })
 
-  it('stays short: about half of what the first version was (854 words in English, 740 in Russian; this one is 49% and 51%)', () => {
-    expect(wordCount(en)).toBeLessThan(430)
-    expect(wordCount(ru)).toBeLessThan(390)
+  // 2026-11-30: the bot takes a word by voice (what Gemini hears, what is kept two days): about eighty words more in each language (what leaves for Gemini, what is kept), so the ceiling moved from 430 and 390 to 500 and 450.
+  it('stays short: about half of what the first version was (854 words in English, 740 in Russian; this one is 57% and 59%)', () => {
+    expect(wordCount(en)).toBeLessThan(500)
+    expect(wordCount(ru)).toBeLessThan(450)
   })
 
   it('names every party that gets data, in both languages: Telegram, Supabase, Vercel, Railway, Gemini', () => {
@@ -288,7 +289,7 @@ describe('the page and the delete instruction use the app\'s own names', () => {
   // The page says deleting the account removes everything stored under it, because the database is set up that way: the owner ran a catalogue query on the live
   // database (2026-10-19) and every table that has user_id cascades when the auth user is deleted. This is that list; the sentence is allowed to say "everything"
   // only while every table the code uses is on it. A new table fails the tests below until its cascade has been checked and it is added here.
-  const VERIFIED_CASCADE = ['enrichment_usage', 'feedback', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words']
+  const VERIFIED_CASCADE = ['enrichment_usage', 'feedback', 'quickword_sessions', 'quickword_usage', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words']
   const deletes = (map: Strings) => map.privacy.sections.find((s) => s.id === 'delete')!.paragraphs[0]
 
   it('the deletion sentence says what was verified, and no more: the account goes and takes everything stored under it with it, the database being set up that way; Telegram\'s history and the hosts\' logs are said to be outside', () => {
@@ -313,8 +314,9 @@ describe('the policy text and its date move together', () => {
   // 2026-11-08: the star was renamed ("Learn sooner" → "the learning queue") and the page says so; the same data is stored under a new name, so the text changed and the policy did not:
   // the fingerprint moved and PRIVACY_UPDATED did not (the owner is told, in the commit and the report, and can move the date).
   // 2026-11-30: a phrase goes to Gemini like a word ("A word or phrase you add…"): the scope of what leaves the app grew, so the date moved.
+  // 2026-11-30: a word sent to the bot by voice or text goes to Gemini, and the bot keeps the Spanish answers for two days (quick word): the scope of what leaves the app and of what is kept grew, so the text changed in substance; the date is the same day as the phrases change above, so it did not move: set PRIVACY_UPDATED to the day this ships.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
-  const FINGERPRINT = '597426c6d93ab631'
+  const FINGERPRINT = '3c357255959d9bd5'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')
@@ -426,8 +428,52 @@ describe.skipIf(!existsSync(`${PROXY}/telegram-auth.js`))('what the proxy does, 
   it('every table the proxy reads or writes either holds no user rows (global_usage, job_runs, digest_sent) or is on the verified list, so the sentence about deletion stays true of it', () => {
     const tables = new Set<string>()
     for (const f of readdirSync(PROXY).filter((name) => name.endsWith('.js') && !name.endsWith('.test.js'))) for (const m of p(f).matchAll(/\.from\('([a-z0-9_]+)'\)/g)) tables.add(m[1])
-    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && !['enrichment_usage', 'feedback', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
+    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && !['enrichment_usage', 'feedback', 'quickword_sessions', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
     expect(tables.has('enrichment_usage') && tables.has('reminders') && tables.has('feedback')).toBe(true) // and the scan is looking at the right files
+  })
+
+  it('quick word: the sessions and the daily count are tied to the account and go with it (on delete cascade); the table of taken updates holds no person; nothing keeps audio or what was said', () => {
+    const sql = p('sql/quickword.sql')
+    const table = (name: string, next: string) => sql.slice(sql.indexOf(`create table if not exists public.${name} (`), sql.indexOf(next))
+    const sessions = table('quickword_sessions', 'create index if not exists quickword_sessions_created_idx')
+    expect([...sessions.matchAll(/^\s{2}([a-z_]+)\s+(?:bigint|uuid|text|jsonb|integer|timestamptz)/gm)].map((m) => m[1])).toEqual(['id', 'user_id', 'chat_id', 'message_id', 'lang', 'candidates', 'idx', 'switches', 'outcome', 'state', 'created_at'])
+    expect(sessions).toContain('user_id     uuid        not null references auth.users (id) on delete cascade')
+    const usage = table('quickword_usage', 'alter table public.quickword_usage enable row level security;')
+    expect([...usage.matchAll(/^\s{2}([a-z_]+)\s+(?:uuid|date|integer)/gm)].map((m) => m[1])).toEqual(['user_id', 'usage_date', 'words_count'])
+    expect(usage).toContain('references auth.users (id) on delete cascade')
+    const updates = table('telegram_updates', 'alter table public.telegram_updates enable row level security;')
+    expect([...updates.matchAll(/^\s{2}([a-z_]+)\s+(?:bigint|timestamptz)/gm)].map((m) => m[1])).toEqual(['bot_id', 'update_id', 'received_at'])
+    expect(updates).not.toMatch(/user_id|auth\.users|chat_id|telegram_id/i)
+    // what a session holds of a candidate is the Spanish answer, never what was said or heard; the old sessions and updates are pruned
+    expect(p('quickword.js')).toContain('createSession({ userId, chatId, lang, candidates: heard.candidates })')
+    expect(p('quickword-gemini.js')).toMatch(/gloss: typeof c\.gloss_ru/)
+    expect(sql).toContain("delete from public.quickword_sessions where created_at < now() - interval '2 days';")
+    expect(sql).toContain("delete from public.telegram_updates where received_at < now() - interval '7 days';")
+    // and the page says so, in both languages
+    expect(pageText(en)).toContain('the Spanish answers it offered are kept for two days')
+    expect(pageText(en)).toContain('what you said is not kept, nor is the voice message')
+    expect(pageText(ru)).toContain('на два дня сохраняются предложенные испанские варианты')
+    expect(pageText(ru)).toContain('то, что вы сказали, не хранится, как и само голосовое сообщение')
+  })
+
+  it('quick word logs nothing of what was said, typed, heard or found: no log line of the bot names the text, the audio, the candidates or the entry', () => {
+    for (const file of ['quickword.js', 'quickword-gemini.js', 'quickword-setup.js', 'quickword-db.js', 'quickword-dictionary.js', 'telegram-bot.js', 'telegram-webhook.js']) {
+      const lines = p(file).split('\n').filter((l) => /\blog\.(log|warn|error)\(/.test(l))
+      for (const line of lines) {
+        expect(line, `${file}: ${line}`).not.toMatch(/\$\{[^}]*(?<![.\w])(heard|text|input|candidate|candidates|entry|row|audio|message|es|asked)\b/)
+        expect(line, `${file}: ${line}`).not.toMatch(/,\s*(heard|text|input|candidate|candidates|entry|row|audio|message|asked)\s*\)/)
+      }
+    }
+    expect(pageText(en)).toContain('our server does not keep the recording or what was said; the log has neither')
+    expect(pageText(ru)).toContain('наш сервер не хранит ни запись, ни сказанное, в журнале их тоже нет')
+  })
+
+  it('what the bot sends to Gemini is the voice note or the typed text and the instruction, no account details', () => {
+    const request = p('quickword-gemini.js')
+    const build = request.slice(request.indexOf('function buildIdentifyRequest'), request.indexOf('/** What the answer means'))
+    expect(build).not.toMatch(/userId|telegram|req\.|from\.|email|chat/i)
+    expect(pageText(en)).toContain("A voice message or text you send to the bot to add a word goes to Gemini too, to hear or read it")
+    expect(pageText(ru)).toContain('Голосовое сообщение или текст, которые вы отправили боту, чтобы добавить слово, тоже уходят в Gemini')
   })
 
   it('job_runs, the job\'s record of its own runs, holds no user rows: its definition has no user_id (or any column that could name a person), and what is written to it is counts', () => {
