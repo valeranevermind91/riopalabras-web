@@ -58,7 +58,7 @@ describe('the privacy page, as drawn', () => {
     expect(html.match(/role="radio"/g)).toHaveLength(2)
     expect(text(html)).toContain('Riopalabras is a free app for learning the Spanish of Uruguay and Argentina, inside Telegram.')
     expect(headings(html)).toEqual(['stored:What it keeps', 'shared:Who else sees it', 'ads:What\'s not here', 'delete:Deleting your data'])
-    expect(text(html)).toContain('Last updated: 11 November 2026')
+    expect(text(html)).toContain('Last updated: 30 November 2026')
   })
 
   it('Russian: the same, in Russian, with the date written as Russian writes it', () => {
@@ -67,7 +67,7 @@ describe('the privacy page, as drawn', () => {
     expect(html).toContain('<h1>Конфиденциальность</h1>')
     expect(html).toContain('aria-label="Язык"')
     expect(headings(html)).toEqual(['stored:Что хранится', 'shared:Кто еще это видит', 'ads:Чего здесь нет', 'delete:Удаление данных'])
-    expect(text(html)).toContain('Последнее обновление: 11 ноября 2026 г.')
+    expect(text(html)).toContain('Последнее обновление: 30 ноября 2026 г.')
   })
 
   it('the language switch names each language in its own language, and marks the one shown', () => {
@@ -98,8 +98,8 @@ describe('the privacy page, as drawn', () => {
 
   it('names every party that gets data, in both languages: Telegram, Supabase, Vercel, Railway, Gemini', () => {
     for (const map of [en, ru]) for (const name of ['Telegram', 'Supabase', 'Vercel', 'Railway', 'Gemini']) expect(pageText(map), name).toContain(name)
-    expect(pageText(en)).toContain('A word you add goes to Google\'s Gemini') // the added word is said to leave for Gemini, in so many words
-    expect(pageText(ru)).toContain('Добавленное вами слово уходит в Gemini')
+    expect(pageText(en)).toContain('A word or phrase you add goes to Google\'s Gemini') // the added word is said to leave for Gemini, in so many words
+    expect(pageText(ru)).toContain('Слово или фраза, которые вы добавили, уходят в Gemini')
   })
 
   it('nothing on the page is a literal of the component: the words are the strings\', the addresses are links.ts\'', () => {
@@ -312,8 +312,9 @@ describe('the policy text and its date move together', () => {
   // whitespace is one space. The fingerprint is still of the real text, just read that way; it never skips a word.
   // 2026-11-08: the star was renamed ("Learn sooner" → "the learning queue") and the page says so; the same data is stored under a new name, so the text changed and the policy did not:
   // the fingerprint moved and PRIVACY_UPDATED did not (the owner is told, in the commit and the report, and can move the date).
+  // 2026-11-30: a phrase goes to Gemini like a word ("A word or phrase you add…"): the scope of what leaves the app grew, so the date moved.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
-  const FINGERPRINT = '3e3c2d60fa3ac175'
+  const FINGERPRINT = '597426c6d93ab631'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')
@@ -331,7 +332,7 @@ describe('the policy text and its date move together', () => {
   const raw = (privacy: { en: unknown; ru: unknown }) => JSON.stringify(privacy, (_k, v) => (typeof v === 'function' ? v('DATE') : v))
 
   it('is the text as it was when it was last dated', () => {
-    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-11-11', text: FINGERPRINT })
+    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-11-30', text: FINGERPRINT })
   })
 
   it('does not move for spelling or spacing: е and ё are the same letter, and a run of whitespace is one space', () => {

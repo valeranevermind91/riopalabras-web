@@ -214,7 +214,9 @@ export function highlightTarget(word: HighlightSource): HighlightResult {
   else if (word.esRioplatense && isCleanVariant(word.esRioplatense)) others.push(word.esRioplatense.trim())
 
   const candidates: string[] = []
-  for (const term of [example.wordForm ?? '', head.text, ...others]) {
+  // A phrase with the marks of a question or exclamation (¿Cuánto sale?) stands in a sentence of its own with other marks around it or none: the words are what is looked for.
+  const bare = head.text.replace(/^[¿¡]+|[?!.,;:]+$/g, '')
+  for (const term of [example.wordForm ?? '', head.text, bare, ...others]) {
     if (term && !candidates.some((c) => lower(c) === lower(term))) candidates.push(term)
   }
 

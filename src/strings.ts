@@ -151,7 +151,7 @@ export const en = {
     sorts: { frequency: 'Frequency', az: 'A to Z', due: 'Due soonest', recent: 'Recently studied', random: 'Random' },
     bestMatch: 'Best match',
     // short part-of-speech tags on a row
-    posTag: { n: 'noun', v: 'verb', adj: 'adj', adv: 'adv', pron: 'pron', num: 'num', prep: 'prep', determiner: 'det', conj: 'conj', interj: 'interj', letter: 'letter', contraction: 'contr', art: 'art' } as Record<string, string>,
+    posTag: { n: 'noun', v: 'verb', adj: 'adj', adv: 'adv', phrase: 'phrase', expression: 'expression', idiom: 'idiom', pron: 'pron', num: 'num', prep: 'prep', determiner: 'det', conj: 'conj', interj: 'interj', letter: 'letter', contraction: 'contr', art: 'art' } as Record<string, string>,
     due: 'Due now',
     // the detail screen's State line: the word's kind (a due word keeps its stage; "due now" is a note under Next review)
     kindName: { hidden: 'Hidden', reference: 'Reference only', new: 'New', learning: 'Learning', wellLearned: 'Well learned' } as Record<string, string>,
@@ -182,15 +182,19 @@ export const en = {
     form: {
       addTitle: 'Add a word',
       editTitle: 'Edit word',
-      spanish: 'Spanish word',
-      spanishHint: 'One word, up to 50 characters.',
+      spanish: 'Spanish word or phrase',
+      spanishHint: 'A word, or a phrase of up to six words. Up to 50 characters.',
       pos: 'Part of speech',
-      posNames: { v: 'Verb', n: 'Noun', adj: 'Adjective', adv: 'Adverb', custom: 'Other' } as Record<string, string>,
+      posNames: { v: 'Verb', n: 'Noun', adj: 'Adjective', adv: 'Adverb', custom: 'Other', phrase: 'Phrase', expression: 'Expression', idiom: 'Idiom' } as Record<string, string>,
+      // a phrase has no part of speech: it has a kind, asked for after the lookup (which guesses it) instead of before it
+      phraseKind: 'Kind of phrase',
+      phraseKindHint: 'Phrase: words used together. Expression: a set formula or question. Idiom: the meaning is not in the words.',
       continue: 'Continue',
       change: 'Change',
       problems: {
         empty: 'Type the Spanish word.',
-        spaces: 'One word only: phrases are not supported yet.',
+        'too-many-words': 'A phrase can have up to six words.',
+        characters: 'A phrase can only have letters and the marks ¿ ? ¡ ! , . ; : -',
         'too-long': 'That is longer than 50 characters.',
         pos: 'Pick a part of speech.',
         translations: 'Both translations are needed: a word with only one cannot be taught or reviewed.',
@@ -262,8 +266,10 @@ export const en = {
     emptyHidden: 'No hidden words yet. Words you hide in Learn, or tick in the placement test, appear here.',
     emptyFiltered: 'No words match. Try another search, or clear the filters.',
     clearSearchAndFilters: 'Clear search and filters',
-    // under "No words match", for a search of one word in Latin letters with no filter on: opens the add form with that word typed in
+    // under "No words match", for a search of one word or a phrase (up to six words) in Latin letters with no filter on: opens the add form with it typed in
     addAsOwn: (word: string) => `Add “${word}” as your own Spanish word`,
+    // the same under a search of two to six words
+    addAsOwnPhrase: (phrase: string) => `Add “${phrase}” as your own Spanish phrase`,
     count: (shown: number) => `${shown} ${plural(shown, { one: 'word', other: 'words' })}`,
     open: (word: string) => `Open ${word}`,
     detail: {
@@ -399,7 +405,7 @@ export const en = {
         heading: 'Who else sees it',
         paragraphs: [
           "Telegram runs the app (the app loads its script from telegram.org) and tells it who you are. Its bot sends the reminder and passes your messages to the author; the bot's own message carries no name or ID, but the message is stored in the database under your account. Supabase holds the database and sign-in. Vercel serves the app's pages and word list. Railway runs our server, whose log has your Telegram ID at sign-in and your account ID at each lookup, not the word. Exception: if a Gemini reply cannot be parsed, it is logged in full, and it usually contains the word.",
-          "A word you add goes to Google's Gemini for translations and an example, with no account details; Google's terms apply. Every host sees your IP address when the app opens, and the app does not store it.",
+          "A word or phrase you add goes to Google's Gemini for translations and an example, with no account details; Google's terms apply. Every host sees your IP address when the app opens, and the app does not store it.",
         ],
       },
       {
@@ -698,6 +704,10 @@ export const en = {
     adj: 'Adjective',
     adv: 'Adverb',
     custom: 'Other',
+    // what kind of phrase a phrase is (a phrase has no part of speech)
+    phrase: 'Phrase',
+    expression: 'Expression',
+    idiom: 'Idiom',
     prop: 'Proper noun',
     pron: 'Pronoun',
     num: 'Number',

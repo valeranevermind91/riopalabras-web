@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isOffline } from '../lib/online'
 import { customRegion, customRegister, type CustomRegister } from './customMarks'
+import { isPhrase, isPhrasePos, type PhrasePos } from './phrases'
 import type { RioRegion } from './rio'
 import { strings } from '../strings'
 
@@ -32,6 +33,8 @@ export interface Enriched {
   esStandard: string | null
   /** The exact text of the word as it stands in the example (null when the proxy gave none, or it is not in the sentence). */
   wordFormInExample: string | null
+  /** Only for a phrase, and only when the proxy said one of the three kinds. */
+  phraseType?: PhrasePos
 }
 
 export type EnrichFailure =
@@ -85,11 +88,11 @@ export interface EnrichDeps {
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const textOf = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 
-/** The proxy's verdict on the spelling: only an explicit `is_real_word: false` counts (anything else is a real word), and a suggestion is one word or nothing. */
+/** The proxy's verdict on the spelling: only an explicit `is_real_word: false` counts (anything else is a real word), and a suggestion is one word, or for a phrase a phrase, or nothing. */
 function notRecognisedIn(item: Record<string, unknown>, typed: string): NotRecognised | null {
   if (item.is_real_word !== false) return null
   const suggestion = textOf(item.suggested_spelling)
-  const usable = suggestion !== '' && !/\s/.test(suggestion) && suggestion.toLowerCase() !== typed.trim().toLowerCase()
+  const usable = suggestion !== '' && (isPhrase(typed) || !/\s/.test(suggestion)) && suggestion.toLowerCase() !== typed.trim().toLowerCase()
   return { suggestion: usable ? suggestion : null }
 }
 
@@ -101,9 +104,10 @@ function entryFor(payload: unknown, word: string): { value: Enriched; notRecogni
   const list = Array.isArray(payload) ? payload : isObject(payload) ? (['words', 'results', 'items'].map((k) => payload[k]).find(Array.isArray) as unknown[] | undefined) : undefined
   if (!list) return null
   const target = word.trim().toLowerCase()
-  const item = list.find((e) => isObject(e) && typeof e.word === 'string' && e.word.toLowerCase() === target)
+  const item = list.find((e) => isObject(e) && typeof e.word === 'string' && e.word.trim().toLowerCase() === target)
   if (!isObject(item)) return null
   const rio = textOf(item.es_rioplatense)
+  const phraseType = isPhrase(word) ? textOf(item.phrase_type) : ''
   return {
     value: {
       enTranslation: textOf(item.en_translation),
@@ -117,6 +121,7 @@ function entryFor(payload: unknown, word: string): { value: Enriched; notRecogni
       register: customRegister(item.register),
       esStandard: textOf(item.es_standard) || null,
       wordFormInExample: formIn(textOf(item.example_sentence), textOf(item.word_form_in_example)),
+      ...(isPhrasePos(phraseType) ? { phraseType } : {}),
     },
     notRecognised: notRecognisedIn(item, word),
   }
@@ -149,7 +154,8 @@ export async function enrichWord(input: { word: string; pos: string | null }, de
     if (!proxyUrl) return fail({ kind: 'other', status: null })
 
     const entry: { word: string; pos?: string } = { word: input.word }
-    if (input.pos && input.pos !== 'custom') entry.pos = input.pos
+    // a phrase has a kind, not a part of speech: the proxy works out the kind itself
+    if (input.pos && input.pos !== 'custom' && !isPhrase(input.word)) entry.pos = input.pos
     const res = await doFetch(`${proxyUrl}/enrich`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

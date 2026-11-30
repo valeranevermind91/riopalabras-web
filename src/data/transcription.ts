@@ -386,12 +386,18 @@ function renderAdverb(w: string): Rendered[] {
   return [...renderWord(w.slice(0, -5)), ...renderWord('mente')]
 }
 
+/** The marks at the edge of a word of a phrase. */
+const PHRASE_MARKS_AT_EDGES = /^[¿¡?!,.;:]+|[¿¡?!,.;:]+$/g
+
 /**
  * The transcription of a Spanish form as runs (the stressed vowel apart), or null when it is not something to transcribe: not Spanish spelling (digits, other punctuation), or an
  * abbreviation (OK, ADN, Sr., pm), or a letter of the alphabet (s, i, m…). A phrase is done word by word, the spaces kept; a one-syllable word has no stress mark.
  */
 export function transcribe(spanish: string): readonly Piece[] | null {
-  const form = spanish.trim()
+  // A phrase is read word by word, and the marks around its words (¿Cuánto sale?, sí, claro) are not letters to read: they are left out. A single form keeps them as a reason
+  // for no transcription (Sr. is an abbreviation).
+  const trimmed = spanish.trim()
+  const form = /\s/.test(trimmed) ? trimmed.split(/\s+/).map((token) => token.replace(PHRASE_MARKS_AT_EDGES, '')).filter((token) => token !== '').join(' ') : trimmed
   if (form === '') return null
   const whole = OVERRIDES[form.toLowerCase()]
   if (whole !== undefined) {

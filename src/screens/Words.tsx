@@ -8,6 +8,7 @@ import { FiltersSheet, SortSheet } from '../components/WordsSheets'
 import { blankValues } from '../data/customWords'
 import type { UserData } from '../data/useUserData'
 import { addCustomWord, ownWordFromQuery } from '../data/customWords'
+import { isPhrase } from '../data/phrases'
 import { noEnrichment, type EnrichResult } from '../data/enrich'
 import { canStar } from '../data/starred'
 import { NO_FILTERS, activeFilterCount, buildWordList, initialListView, type ListFilters, type ListView, type Segment } from '../data/wordList'
@@ -228,7 +229,7 @@ export function WordsScreen({ data, queue, savedView, onViewChange, onOpen, regi
           )}
           {offeredWord !== null && (
             <button type="button" className="btn btn-secondary" onClick={() => setAdding(offeredWord)}>
-              {t.addAsOwn(offeredWord)}
+              {isPhrase(offeredWord) ? t.addAsOwnPhrase(offeredWord) : t.addAsOwn(offeredWord)}
             </button>
           )}
         </div>

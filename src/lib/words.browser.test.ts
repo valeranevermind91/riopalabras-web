@@ -1620,14 +1620,17 @@ describe.skipIf(!CHROME)('the Words screen in a browser', () => {
       await page.close()
     }, 90_000)
 
-    it('rules on the word: one word, at most 50 characters, a part of speech, and an "Other" lookup leaves pos out', async () => {
+    it('rules on the word: at most six words and 50 characters, a part of speech for a word, and an "Other" lookup leaves pos out', async () => {
       const page = await open()
       await page.click('button[aria-label="Add a word"]')
       await clickText(page, 'button', f.continue)
       expect(await notes(page)).toEqual([f.problems.empty])
-      await typeIn(page, f.spanish, 'dos palabras')
+      await typeIn(page, f.spanish, 'uno dos tres cuatro cinco seis siete')
       await clickText(page, 'button', f.continue)
-      expect(await notes(page)).toEqual([f.problems.spaces])
+      expect(await notes(page)).toEqual([f.problems['too-many-words']])
+      await typeIn(page, f.spanish, 'tener 3 años')
+      await clickText(page, 'button', f.continue)
+      expect(await notes(page)).toEqual([f.problems.characters])
       await typeIn(page, f.spanish, 'a'.repeat(51))
       await clickText(page, 'button', f.continue)
       expect(await notes(page)).toEqual([f.problems['too-long']])
@@ -1641,6 +1644,74 @@ describe.skipIf(!CHROME)('the Words screen in a browser', () => {
       expect(await enrichCalls(page)).toEqual([{ word: 'Zapallito', pos: 'custom' }]) // the form passes the code; enrichWord leaves it out of the request
       await page.close()
     }, 60_000)
+
+    const radios = (page: Page) => page.$$eval('[role="radio"]', (els) => els.map((e) => `${e.textContent}:${e.getAttribute('aria-checked')}`))
+    const BOLA = { ok: true, value: { enTranslation: 'to ignore', ruTranslation: 'игнорировать', exampleSentence: 'Le hablé todo el viaje, pero no me dio bola.', exampleTranslationEn: 'I talked to her the whole trip, but she ignored me.', exampleTranslationRu: 'Я говорил с ней всю поездку, но она меня игнорировала.', esRioplatense: null, isRioplatenseVariant: false, region: null, register: null, esStandard: null, wordFormInExample: 'no me dio bola', phraseType: 'idiom' } }
+
+    it('a phrase has no part of speech to pick: the lookup guesses its kind, it can be changed, and the kind is what is saved', async () => {
+      const page = await open()
+      await page.click('button[aria-label="Add a word"]')
+      await page.waitForSelector('.word-form')
+      await stub(page, BOLA)
+      await typeIn(page, f.spanish, '  no dar   bola ')
+      expect(await radios(page)).toEqual([]) // nothing to pick before the lookup
+      await clickText(page, 'button', f.continue)
+      await page.waitForSelector('.form-word')
+      expect(await enrichCalls(page)).toEqual([{ word: 'no dar bola', pos: null }]) // tidied, and no part of speech asked about
+      expect(await page.$eval('.form-word strong', (e) => e.textContent)).toBe('no dar bola')
+      expect(await page.$eval('.form-word-pos', (e) => e.textContent)).toBe('Idiom')
+      expect(await radios(page)).toEqual(['Phrase:false', 'Expression:false', 'Idiom:true'])
+      await clickText(page, '[role="radio"]', 'Expression')
+      expect(await radios(page)).toEqual(['Phrase:false', 'Expression:true', 'Idiom:false'])
+      await clickText(page, 'button', f.save)
+      await page.waitForSelector('.words-search')
+      expect((await sentAll(page)).words.at(-1)).toMatchObject({ kind: 'save', row: { es_word: 'no dar bola', pos: 'expression', word_form_in_example: 'no me dio bola', ru_translation: 'игнорировать' } })
+      // the list says what kind it is; the card too, with the example's span highlighted
+      await search(page, 'no dar')
+      await page.waitForSelector('.word-row')
+      expect(await page.$eval('.word-row .word-row-pos', (e) => e.textContent)).toBe('expression')
+      await openRow(page, 0)
+      await page.waitForSelector('.word-detail')
+      expect(await page.$eval('.word-detail .wc-pos', (e) => e.textContent)).toBe('Expression')
+      expect(await page.$eval('.word-detail mark', (e) => e.textContent)).toBe('no me dio bola')
+      await page.close()
+    }, 90_000)
+
+    it('a phrase and a word do not share an answer: the part of speech picked for a word is gone once a space makes it a phrase, and does not come back', async () => {
+      const page = await open()
+      await page.click('button[aria-label="Add a word"]')
+      await page.waitForSelector('.word-form')
+      await typeIn(page, f.spanish, 'casa')
+      await clickText(page, '[role="radio"]', 'Noun')
+      expect(await radios(page)).toEqual(['Verb:false', 'Noun:true', 'Adjective:false', 'Adverb:false', 'Other:false'])
+      await typeIn(page, f.spanish, 'casa roja')
+      expect(await radios(page)).toEqual([])
+      await typeIn(page, f.spanish, 'casa')
+      expect(await radios(page)).toEqual(['Verb:false', 'Noun:false', 'Adjective:false', 'Adverb:false', 'Other:false'])
+      await clickText(page, 'button', f.continue)
+      expect(await notes(page)).toEqual([f.problems.pos])
+      await page.close()
+    }, 60_000)
+
+    it('a phrase that is there already, however it is typed (without its marks, in capitals), opens the one that is', async () => {
+      const page = await open()
+      await page.click('button[aria-label="Add a word"]')
+      await page.waitForSelector('.word-form')
+      await stub(page, { ...BOLA, value: { ...BOLA.value, phraseType: 'expression' } })
+      await typeIn(page, f.spanish, '¿Cuánto sale?')
+      await clickText(page, 'button', f.continue)
+      await page.waitForSelector('.form-word')
+      await clickText(page, 'button', f.save)
+      await page.waitForSelector('.words-search')
+      await page.click('button[aria-label="Add a word"]')
+      await page.waitForSelector('.word-form')
+      await typeIn(page, f.spanish, 'CUÁNTO   sale')
+      await clickText(page, 'button', f.continue)
+      await page.waitForSelector('.form-note.is-error')
+      expect(await notes(page)).toEqual([f.duplicate('CUÁNTO sale', '¿Cuánto sale?', 'es_word') + ' ' + f.openExisting('¿Cuánto sale?')])
+      expect((await enrichCalls(page)).length).toBe(1) // no second lookup
+      await page.close()
+    }, 90_000)
 
     it('edits a word from its detail by hand (same key, progress untouched), then deletes it behind a confirm', async () => {
       const page = await open()

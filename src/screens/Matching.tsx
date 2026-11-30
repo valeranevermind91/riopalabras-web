@@ -39,6 +39,9 @@ interface MatchingScreenProps {
   practice?: { rounds: readonly MatchGroup[]; onFinish: () => void }
 }
 
+/** A headword long enough (a phrase) to be set smaller in the half-width tile. */
+const isLongHeadword = (spanish: string): boolean => [...spanish].length > 16
+
 const newRound = (data: UserData): MatchingState | null => {
   const group = buildMatchingGroup(data.words, data.settings)
   return group ? startMatching(group) : null
@@ -174,9 +177,9 @@ export function MatchingScreen({ data, queue, metrics, reviewLog, onHome, onBack
     )
   }
 
-  const tileClass = (side: MatchSide, id: string) => {
+  const tileClass = (side: MatchSide, id: string, spanish: string) => {
     const selected = (side === 'left' ? round.selectedLeft : round.selectedRight) === id
-    const base = side === 'left' ? 'match-tile is-es' : 'match-tile'
+    const base = side === 'left' ? (isLongHeadword(spanish) ? 'match-tile is-es is-long' : 'match-tile is-es') : 'match-tile'
     if (round.matched.has(id)) return `${base} is-matched`
     if (selected) return `${base} ${round.wrong ? 'is-wrong' : 'is-selected'}`
     return base
@@ -188,7 +191,7 @@ export function MatchingScreen({ data, queue, metrics, reviewLog, onHome, onBack
         <button
           key={item.id}
           type="button"
-          className={tileClass(side, item.id)}
+          className={tileClass(side, item.id, item.spanish)}
           disabled={round.matched.has(item.id)}
           aria-pressed={(side === 'left' ? round.selectedLeft : round.selectedRight) === item.id}
           onClick={() => tap(side, item.id)}

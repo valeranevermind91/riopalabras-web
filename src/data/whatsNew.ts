@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'phrases',
+    at: '2026-11-30T18:35',
+    en: {
+      title: 'Your own phrases',
+      text: 'You can now add a phrase of up to six words to your own words, such as “sacar turno” or “¿Cuánto sale?”. The translation, an example and the kind of phrase (phrase, expression or idiom) are filled in for you, and you can change the kind.',
+    },
+    ru: {
+      title: 'Свои фразы',
+      text: 'К своим словам теперь можно добавлять и фразы, до шести слов: например «sacar turno» или «¿Cuánto sale?». Перевод, пример и вид фразы (фраза, выражение или идиома) подставляются автоматически, вид можно изменить.',
+    },
+  },
+  {
     id: 'transcription',
     at: '2026-11-23T18:37',
     en: {

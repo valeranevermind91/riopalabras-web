@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CUSTOM_REGIONS, CUSTOM_REGISTERS, customRegion, customRegister } from '../data/customMarks'
 import { POS_CODES, checkSpanish, fillBlanks, findDuplicate, type Duplicate, type PosCode, type WordValues } from '../data/customWords'
+import { PHRASE_POS, isPhrase, isPhrasePos } from '../data/phrases'
 import { BottomSheet } from './WordsSheets'
 import { SpellingNote } from './SpellingNote'
 import { enrichFailureMessage, isRetryable, noEnrichment, type EnrichFailure, type EnrichResult } from '../data/enrich'
@@ -37,9 +38,9 @@ type Notice = { tone: 'error' | 'info'; text: string }
 type Spelling = { typed: string; suggestion: string | null }
 
 /**
- * The form for adding a word or editing one. Adding: the Spanish word and its part of speech, then a duplicate check (nothing is
- * written on a hit), then a lookup of the translations that never waits longer than its timeout and never blocks typing them by
- * hand, then the details. Every field can be changed before saving; both translations are required.
+ * The form for adding a word or phrase, or editing one. Adding: the Spanish word and its part of speech (a phrase has none to pick: its kind is guessed by the lookup, and
+ * changed in the details), then a duplicate check (nothing is written on a hit), then a lookup of the translations that never waits longer than its timeout and never blocks
+ * typing them by hand, then the details. Every field can be changed before saving; both translations are required.
  */
 export function WordForm({ existing, words, initial, enrich = noEnrichment, onSubmit, onDone, onCancel, onOpenExisting, registerBack }: WordFormProps) {
   const editing = existing !== null
@@ -55,6 +56,8 @@ export function WordForm({ existing, words, initial, enrich = noEnrichment, onSu
   const tried = useRef(new Set<string>())
   // Each lookup has a number; an answer that is no longer the latest (the user stopped waiting, left) is ignored.
   const lookup = useRef(0)
+  // Whether the person has picked the kind of a phrase themselves: a later lookup (Try again) then leaves it alone instead of guessing it again.
+  const kindPicked = useRef(false)
   useEffect(
     () => () => {
       lookup.current++
@@ -106,13 +109,15 @@ export function WordForm({ existing, words, initial, enrich = noEnrichment, onSu
     setNotice(again ? { tone: 'info', text: f.looking } : null)
     setSpelling(null)
     tried.current.add(current.esWord.trim().toLowerCase())
-    const result = await enrich({ word: current.esWord.trim(), pos: current.pos })
+    const result = await enrich({ word: current.esWord.trim(), pos: isPhrase(current.esWord) ? null : current.pos })
     if (id !== lookup.current) return
     setLooking(false)
     if (result.ok) {
-      const { value, notRecognised } = result
+      const { value: answer, notRecognised } = result
+      const { phraseType, ...value } = answer // the kind is not a field: it is the phrase's pos
+      const kind = (held: WordValues) => (isPhrase(held.esWord) && phraseType && !kindPicked.current ? phraseType : held.pos)
       setFailure(null)
-      setValues(again ? (held) => fillBlanks(held, value) : { ...current, ...value })
+      setValues(again ? (held) => ({ ...fillBlanks(held, value), pos: kind(held) }) : { ...current, ...value, pos: kind(current) })
       if (notRecognised) {
         // The fields are for the word the proxy believes was meant; the word itself stays as typed until the user decides.
         const offered = notRecognised.suggestion !== null && !tried.current.has(notRecognised.suggestion.toLowerCase()) ? notRecognised.suggestion : null
@@ -135,10 +140,16 @@ export function WordForm({ existing, words, initial, enrich = noEnrichment, onSu
   }
 
   // From the word and part of speech to the details: the word is checked, then looked up in the user's words (nothing is written on a hit), then looked up.
-  const proceed = (candidate: WordValues) => {
+  const proceed = (initialCandidate: WordValues) => {
+    let candidate = initialCandidate
     const spanish = checkSpanish(candidate.esWord)
     if (!spanish.ok) return setNotice({ tone: 'error', text: f.problems[spanish.problem] })
-    if (!candidate.pos) return setNotice({ tone: 'error', text: f.problems.pos })
+    // a phrase has a kind, "phrase" until the lookup says otherwise; a word has a part of speech, which a phrase's kind is not
+    const phrase = isPhrase(spanish.word)
+    const pos = phrase ? (isPhrasePos(candidate.pos) ? candidate.pos : 'phrase') : isPhrasePos(candidate.pos) ? null : candidate.pos
+    if (!pos) return setNotice({ tone: 'error', text: f.problems.pos })
+    candidate = { ...candidate, pos }
+    kindPicked.current = false
     const found = findDuplicate(words, spanish.word)
     if (found) {
       setNotice(null)
@@ -193,7 +204,8 @@ export function WordForm({ existing, words, initial, enrich = noEnrichment, onSu
             autoComplete="off"
             spellCheck={false}
             onChange={(e) => {
-              set({ esWord: e.target.value })
+              // a word and a phrase have different kinds of pos: what was picked for the one is not an answer for the other
+              set({ esWord: e.target.value, ...(isPhrase(e.target.value) !== isPhrase(values.esWord) ? { pos: null } : {}) })
               setDuplicate(null)
               setNotice(null)
               setSpelling(null)
@@ -202,16 +214,18 @@ export function WordForm({ existing, words, initial, enrich = noEnrichment, onSu
           <span className="form-hint">{f.spanishHint}</span>
         </label>
 
-        <fieldset className="form-field" disabled={looking}>
-          <legend className="form-label">{f.pos}</legend>
-          <div className="form-pos" role="radiogroup" aria-label={f.pos}>
-            {POS_CODES.map((code: PosCode) => (
-              <button key={code} type="button" role="radio" aria-checked={values.pos === code} className={values.pos === code ? 'chip is-active' : 'chip'} onClick={() => set({ pos: code })}>
-                {f.posNames[code]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        {!isPhrase(values.esWord) && (
+          <fieldset className="form-field" disabled={looking}>
+            <legend className="form-label">{f.pos}</legend>
+            <div className="form-pos" role="radiogroup" aria-label={f.pos}>
+              {POS_CODES.map((code: PosCode) => (
+                <button key={code} type="button" role="radio" aria-checked={values.pos === code} className={values.pos === code ? 'chip is-active' : 'chip'} onClick={() => set({ pos: code })}>
+                  {f.posNames[code]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         {duplicate && (
           <div className="form-note is-error" role="alert">
@@ -268,7 +282,31 @@ export function WordForm({ existing, words, initial, enrich = noEnrichment, onSu
         )}
       </div>
 
-      {editing && (
+      {isPhrase(values.esWord) && (
+        <fieldset className="form-field">
+          <legend className="form-label">{f.phraseKind}</legend>
+          <div className="form-pos" role="radiogroup" aria-label={f.phraseKind}>
+            {PHRASE_POS.map((code) => (
+              <button
+                key={code}
+                type="button"
+                role="radio"
+                aria-checked={values.pos === code}
+                className={values.pos === code ? 'chip is-active' : 'chip'}
+                onClick={() => {
+                  kindPicked.current = true
+                  set({ pos: code })
+                }}
+              >
+                {f.posNames[code]}
+              </button>
+            ))}
+          </div>
+          <span className="form-hint">{f.phraseKindHint}</span>
+        </fieldset>
+      )}
+
+      {editing && !isPhrase(values.esWord) && (
         <fieldset className="form-field">
           <legend className="form-label">{f.pos}</legend>
           <div className="form-pos" role="radiogroup" aria-label={f.pos}>

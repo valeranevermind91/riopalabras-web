@@ -494,3 +494,48 @@ describe('what the person is told when a limit is reached', () => {
     for (const failure of [{ kind: 'daily-quota', usage: 10, limit: 10 }, { kind: 'capacity', resetsAt: null }, { kind: 'unavailable' }] as EnrichFailure[]) expect(isRetryable(failure), failure.kind).toBe(false)
   })
 })
+
+describe('a phrase', () => {
+  const turno = { ...entry, word: 'sacar turno', en_translation: 'to get an appointment', ru_translation: 'записаться на приём', phrase_type: 'phrase', example_sentence: 'Ayer saqué turno con el médico.', word_form_in_example: 'saqué turno' }
+  const ask = (answer: Record<string, unknown>, word = 'sacar turno', pos: string | null = null) => enrichWord({ word, pos }, deps(async () => reply(200, { words: [answer] })))
+
+  it('is asked about with its words and no part of speech, whatever the form held (a phrase has a kind, not a part of speech)', async () => {
+    for (const pos of [null, 'phrase', 'idiom', 'v', 'custom']) {
+      const d = deps(async () => reply(200, { words: [turno] }))
+      await enrichWord({ word: 'sacar turno', pos }, d)
+      expect(JSON.parse(d.calls[0].init.body as string), String(pos)).toEqual({ words: [{ word: 'sacar turno' }] })
+    }
+  })
+
+  it('an answer says what kind it is, and the stored span is kept only if it stands in the sentence', async () => {
+    const result = await ask({ ...turno, phrase_type: 'idiom' })
+    expect(result.ok && result.value.phraseType).toBe('idiom')
+    expect(result.ok && result.value.wordFormInExample).toBe('saqué turno')
+    const lost = await ask({ ...turno, word_form_in_example: 'saca turno' })
+    expect(lost.ok && lost.value.wordFormInExample).toBeNull()
+  })
+
+  it('a kind that is not one of the three, or none, is no kind (the form then says phrase); a word never has one', async () => {
+    for (const bad of ['verb', 'Idiom', '', 5, null, undefined]) {
+      const result = await ask({ ...turno, phrase_type: bad })
+      expect(result.ok && 'phraseType' in result.value, JSON.stringify(bad)).toBe(false)
+    }
+    const word = await ask({ ...entry, phrase_type: 'idiom' }, 'tímido')
+    expect(word.ok && 'phraseType' in word.value).toBe(false)
+  })
+
+  it('a phrase answer is found by the phrase as typed, any case', async () => {
+    const result = await ask({ ...turno, word: 'Sacar Turno' }, ' sacar turno ')
+    expect(result.ok && result.value.enTranslation).toBe('to get an appointment')
+  })
+
+  it('a misspelled phrase may come with a phrase as its likely spelling; a word never does', async () => {
+    const wrong = { ...turno, word: 'sacar tuno', is_real_word: false, suggested_spelling: ' sacar turno ' }
+    const result = await ask(wrong, 'sacar tuno')
+    expect(result.ok && result.notRecognised).toEqual({ suggestion: 'sacar turno' })
+    const same = await ask({ ...wrong, suggested_spelling: 'SACAR TUNO' }, 'sacar tuno')
+    expect(same.ok && same.notRecognised).toEqual({ suggestion: null })
+    const word = await ask({ ...entry, word: 'champeones', is_real_word: false, suggested_spelling: 'los campeones' }, 'champeones')
+    expect(word.ok && word.notRecognised).toEqual({ suggestion: null })
+  })
+})

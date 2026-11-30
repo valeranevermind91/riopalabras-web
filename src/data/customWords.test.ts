@@ -47,12 +47,11 @@ const dictionary: Word[] = [
 ]
 
 describe('the typed word', () => {
-  it('is trimmed, and must be one word of at most 50 characters', () => {
+  it('is trimmed, and is a word of at most 50 characters or a phrase (phrases.test.ts has the phrase rules)', () => {
     expect(checkSpanish('  casa ')).toEqual({ ok: true, word: 'casa' })
     expect(checkSpanish('')).toEqual({ ok: false, problem: 'empty' })
     expect(checkSpanish('   ')).toEqual({ ok: false, problem: 'empty' })
-    expect(checkSpanish('dos palabras')).toEqual({ ok: false, problem: 'spaces' })
-    expect(checkSpanish('a\tb')).toEqual({ ok: false, problem: 'spaces' })
+    expect(checkSpanish('dos palabras')).toEqual({ ok: true, word: 'dos palabras' }) // a phrase since the phrases were added; it was 'spaces' before
     expect(checkSpanish('a'.repeat(MAX_WORD_LENGTH))).toMatchObject({ ok: true })
     expect(checkSpanish('a'.repeat(MAX_WORD_LENGTH + 1))).toEqual({ ok: false, problem: 'too-long' })
   })
@@ -104,7 +103,7 @@ describe('the duplicate check', () => {
 describe('what saving needs', () => {
   it('the word, a part of speech and BOTH translations; the example and its translations are optional', () => {
     expect(checkSave(filled())).toEqual({ ok: true })
-    expect(checkSave(filled({ esWord: 'dos palabras' }))).toEqual({ ok: false, problem: 'word' })
+    expect(checkSave(filled({ esWord: 'uno dos tres cuatro cinco seis siete' }))).toEqual({ ok: false, problem: 'word' })
     expect(checkSave(filled({ pos: null }))).toEqual({ ok: false, problem: 'pos' })
     expect(checkSave(filled({ enTranslation: '  ' }))).toEqual({ ok: false, problem: 'translations' })
     expect(checkSave(filled({ ruTranslation: '' }))).toEqual({ ok: false, problem: 'translations' })
@@ -211,8 +210,8 @@ describe('ownWordFromQuery', () => {
     expect(ownWordFromQuery('man\u0303ana')).toBe('mañana')
   })
 
-  it('nothing else is: empty, blank, a phrase, another script, digits, punctuation, mixed scripts', () => {
-    for (const query of ['', '   ', 'dos palabras', 'a\tb', 'привет', 'zzзз', '漢字', '123', 'ab1', 'a-b', "a'b", 'a.', '¿a?', 'a_b', '<b>']) expect(ownWordFromQuery(query), JSON.stringify(query)).toBeNull()
+  it('nothing else is: empty, blank, another script, digits, punctuation, mixed scripts (a phrase is: phrases.test.ts)', () => {
+    for (const query of ['', '   ', 'привет', 'zzзз', '漢字', '123', 'ab1', 'a-b', "a'b", 'a.', '¿a?', 'a_b', '<b>']) expect(ownWordFromQuery(query), JSON.stringify(query)).toBeNull()
   })
 })
 
@@ -261,7 +260,7 @@ describe('adding a word', () => {
     const s = spies(dictionary)
     expect(addCustomWord(filled({ ruTranslation: '' }), s.deps)).toEqual({ status: 'invalid', problem: 'translations' })
     expect(addCustomWord(filled({ pos: null }), s.deps)).toEqual({ status: 'invalid', problem: 'pos' })
-    expect(addCustomWord(filled({ esWord: 'a b' }), s.deps)).toEqual({ status: 'invalid', problem: 'word' })
+    expect(addCustomWord(filled({ esWord: 'a b @' }), s.deps)).toEqual({ status: 'invalid', problem: 'word' })
     expect(s.calls).toEqual([])
   })
 })

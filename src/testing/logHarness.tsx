@@ -8,6 +8,7 @@
 // given and how many times today was marked active, and window.__state() is the words' scheduling fields and the settings as they are now. report=1 gives the Learn
 // screen a sender for "Report a problem" (as for a signed-in user) that records every report in window.__reports and answers ok. verbs=1 makes the learned words twelve real verbs
 // (tener, poder ...) whose example shows the voseo form (Vos tenés tiempo), for Cloze answered in another form of the verb.
+// phrases=1 makes the learned words (up to twelve) the phrases of phrasesFixture.ts, words the person added (phrasesAt=N starts at the Nth), for the layout test of Matching with long headwords.
 // shape=one|wrap|glosses|tall makes the Cloze card taller or shorter (see SHAPES below), for the on-screen keyboard tests.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -25,6 +26,7 @@ import { LearnScreen } from '../screens/Learn'
 import { MatchingScreen } from '../screens/Matching'
 import { ReviewScreen } from '../screens/Review'
 import { makeWord } from './makeWord'
+import { PHRASE_FIXTURES, phraseWord } from './phrasesFixture'
 import { VOSEO_VERBS } from './voseoVerbs'
 
 const params = new URLSearchParams(location.search)
@@ -72,6 +74,8 @@ const INTERVAL = Number(params.get('interval') ?? 3)
 const REPS = Number(params.get('reps') ?? 2)
 const INFLECTED = params.get('inflected') === '1'
 const VERBS = params.get('verbs') === '1'
+const PHRASES = params.get('phrases') === '1'
+const PHRASES_AT = Number(params.get('phrasesAt') ?? 0) // which phrase of the fixture the first learned word is
 const pad = (n: number) => String(n).padStart(2, '0')
 // shape=one|wrap|glosses|tall: how tall a Cloze card is. one is the short sentence and the short glosses; wrap a sentence of two lines; glosses a sentence of two
 // lines with the Russian and the English gloss each on a line of their own; tall a sentence of three lines and glosses of two lines each (the tallest card).
@@ -90,7 +94,9 @@ const shape = SHAPES[SHAPE] ?? SHAPES.one
 const WORDS: readonly Word[] = [
   // learned and due, with an example the Cloze can blank and a translation each: Review, Matching and Cloze all use these
   ...Array.from({ length: LEARNED }, (_, i) =>
-    makeWord(VERBS ? VOSEO_VERBS[i % VOSEO_VERBS.length].lemma : `vieja${pad(i + 1)}`, {
+    PHRASES
+      ? phraseWord(PHRASE_FIXTURES[(i + PHRASES_AT) % PHRASE_FIXTURES.length], { repetitions: REPS, interval: INTERVAL, nextReview: new Date(Date.now() - DAY - i * 3_600_000), enTranslation: `old${i + 1}`, ruTranslation: `старое${'абвгдежзиклмнопр'[i % 16]}${i + 1}` })
+      : makeWord(VERBS ? VOSEO_VERBS[i % VOSEO_VERBS.length].lemma : `vieja${pad(i + 1)}`, {
       rank: i + 1,
       repetitions: REPS,
       interval: INTERVAL,

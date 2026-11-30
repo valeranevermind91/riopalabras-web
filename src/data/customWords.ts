@@ -1,13 +1,14 @@
 import { customRegion, customRegister, type CustomRegister } from './customMarks'
 import { canStar } from './starred'
+import { MAX_PHRASE_WORDS, isPhrase, isPhrasePos, phraseKey, tidyPhrase, type PhrasePos } from './phrases'
 import type { RioRegion } from './rio'
 import type { CustomWordRow, SettingsPatch, UserSettings, Word } from './types'
 import { customWordFromRow, wordKey } from './words'
 import type { WriteQueue } from './writeQueue'
 
 // A user's own words (user_words). The same table and rules the Flutter app uses: one row per (user_id, es_word), es_word kept
-// exactly as typed, a single word of at most 50 characters (the proxy's limit), a part of speech picked from five, and both
-// translations before it can be taught. Deleting leaves a tombstone in the settings blob (pending_word_deletes, the lowercased
+// as typed (a phrase with one plain space between its words), a word or a phrase of at most 50 characters (the proxy's limit) and six words, a part of speech picked from five for a
+// word or a kind (phrase, expression, idiom) for a phrase, and both translations before it can be taught. Deleting leaves a tombstone in the settings blob (pending_word_deletes, the lowercased
 // key) so that the Flutter app's pull does not bring the word back; a new word removes any tombstone for its key.
 
 export const MAX_WORD_LENGTH = 50
@@ -16,27 +17,39 @@ export const MAX_WORD_LENGTH = 50
 export const POS_CODES = ['v', 'n', 'adj', 'adv', 'custom'] as const
 export type PosCode = (typeof POS_CODES)[number]
 
-export type SpanishProblem = 'empty' | 'spaces' | 'too-long'
+export type SpanishProblem = 'empty' | 'too-many-words' | 'characters' | 'too-long'
 
-/** The typed word, trimmed, or what is wrong with it: a single word, no whitespace inside, at most 50 characters. */
+/** What a phrase may be made of: letters (with their accents), spaces, the marks of a Spanish sentence and a hyphen or an apostrophe. A single word is not held to this. */
+const PHRASE_CHARACTERS = /^[\p{L}\p{M}\s¿¡?!,.;:'’-]+$/u
+
+/**
+ * The typed word or phrase, tidied, or what is wrong with it. A word is one token of at most 50 characters. A phrase (whitespace inside) has its whitespace made single
+ * plain spaces, at most six words, at most 50 characters in all, and only letters and the marks of a Spanish sentence (¿ ? ¡ ! , . ; : - '), with at least one letter.
+ */
 export function checkSpanish(raw: string): { ok: true; word: string } | { ok: false; problem: SpanishProblem } {
-  const word = raw.trim()
+  const word = tidyPhrase(raw)
   if (word === '') return { ok: false, problem: 'empty' }
-  if (/\s/.test(word)) return { ok: false, problem: 'spaces' }
+  if (isPhrase(word)) {
+    if (word.split(' ').length > MAX_PHRASE_WORDS) return { ok: false, problem: 'too-many-words' }
+    if (!PHRASE_CHARACTERS.test(word) || !/\p{L}/u.test(word)) return { ok: false, problem: 'characters' }
+  }
   if (word.length > MAX_WORD_LENGTH) return { ok: false, problem: 'too-long' }
   return { ok: true, word }
 }
 
 /**
- * The search the Words list found nothing for, as a word that could be added: the trimmed query when it is one token of Latin letters (accents, ñ and ü
- * included, nothing else: no digits, no hyphen, no space), otherwise null. The word comes back lower-cased (Spanish rules), composed first (NFC): a keyboard
+ * The search the Words list found nothing for, as a word or phrase that could be added: the trimmed query when it is one token of Latin letters (accents, ñ and ü
+ * included, nothing else: no digits, no hyphen, no space), or two to six such tokens with single spaces between them, with one ¿ or ¡ in front and one ? or ! behind
+ * the whole phrase at most; otherwise null. The word comes back lower-cased (Spanish rules), composed first (NFC): a keyboard
  * that capitalized the first letter of the search ("Zapallito") must not put a capital into a word the person saves as typed. Only this offer is normalized;
  * the search itself matches as it always did, and what is typed in the form is never changed. This only decides whether the list offers "Add it as your
  * own word"; what the form then does with the word (the length, the duplicate check, the lookup) is checkSpanish and the rest, unchanged.
  */
 export function ownWordFromQuery(query: string): string | null {
-  const word = query.trim().normalize('NFC') // a decomposed ñ (n + a combining tilde) is the same letter, and not Latin script until it is composed
-  return /^\p{Script=Latin}+$/u.test(word) ? word.toLocaleLowerCase('es') : null
+  const word = tidyPhrase(query).normalize('NFC') // a decomposed ñ (n + a combining tilde) is the same letter, and not Latin script until it is composed
+  if (!isPhrase(word)) return /^\p{Script=Latin}+$/u.test(word) ? word.toLocaleLowerCase('es') : null
+  const words = word.replace(/^[¿¡]/, '').replace(/[?!]$/, '').split(' ')
+  return words.length <= MAX_PHRASE_WORDS && words.every((w) => /^\p{Script=Latin}+$/u.test(w)) ? word.toLocaleLowerCase('es') : null
 }
 
 export type DuplicateVia = 'es_word' | 'es_rioplatense' | 'overlay'
@@ -51,14 +64,16 @@ export interface Duplicate {
  * against every word, hidden ones included. An exact es_word anywhere wins; failing that, the first word (in list order) with a matching Rioplatense form.
  */
 export function findDuplicate(words: readonly Word[], typed: string): Duplicate | null {
-  const target = wordKey(typed)
+  // A phrase is compared without the marks around it and with its spaces made single (¿Cuánto sale? is cuánto sale); a word as it always was.
+  const keyOf = isPhrase(typed) ? phraseKey : wordKey
+  const target = keyOf(typed)
   if (target === '') return null
   // Two passes, so that es_word really does come first: a word typed that is some entry's own word opens THAT entry, not an earlier-ranked card that happens to
   // lead with it (conducir leads with manejar; typing manejar must open manejar).
-  for (const word of words) if (wordKey(word.esWord) === target) return { word, via: 'es_word' }
+  for (const word of words) if (keyOf(word.esWord) === target) return { word, via: 'es_word' }
   for (const word of words) {
-    if (word.esRioplatense && wordKey(word.esRioplatense) === target) return { word, via: 'es_rioplatense' }
-    if (word.rio && (wordKey(word.rio.form) === target || (word.rio.altForm && wordKey(word.rio.altForm) === target))) return { word, via: 'overlay' }
+    if (word.esRioplatense && keyOf(word.esRioplatense) === target) return { word, via: 'es_rioplatense' }
+    if (word.rio && (keyOf(word.rio.form) === target || (word.rio.altForm && keyOf(word.rio.altForm) === target))) return { word, via: 'overlay' }
   }
   return null
 }
@@ -66,7 +81,8 @@ export function findDuplicate(words: readonly Word[], typed: string): Duplicate 
 /** What the form holds. */
 export interface WordValues {
   esWord: string
-  pos: PosCode | null
+  /** A part of speech for a word, a kind (phrase, expression, idiom) for a phrase. */
+  pos: PosCode | PhrasePos | null
   enTranslation: string
   ruTranslation: string
   exampleSentence: string
@@ -124,10 +140,16 @@ function formStanding(values: WordValues): string | null {
   return form && values.exampleSentence.trim().includes(form) ? form : null
 }
 
+/** The pos to store: a phrase has a kind (phrase unless it says another), a word has a part of speech (Other unless it has one): whatever the form held, the two never cross. */
+function posFor(esWord: string, pos: string | null): string {
+  if (isPhrase(esWord)) return isPhrasePos(pos) ? pos : 'phrase'
+  return pos && (POS_CODES as readonly string[]).includes(pos) ? pos : 'custom'
+}
+
 /** The row to write: the thirteen columns the client owns, es_word as typed (trimmed), text trimmed. */
 export function rowFromValues(values: WordValues): CustomWordRow {
   return {
-    es_word: values.esWord.trim(),
+    es_word: tidyPhrase(values.esWord),
     es_rioplatense: values.esRioplatense?.trim() || null,
     en_translation: values.enTranslation.trim(),
     ru_translation: values.ruTranslation.trim(),
@@ -139,7 +161,7 @@ export function rowFromValues(values: WordValues): CustomWordRow {
     region: customRegion(values.region),
     register: customRegister(values.register),
     es_standard: values.esStandard?.trim() || null,
-    pos: values.pos ?? 'custom',
+    pos: posFor(values.esWord, values.pos),
   }
 }
 
@@ -164,7 +186,7 @@ export const blankValues = (): WordValues => ({
 export function valuesOf(word: Word): WordValues {
   return {
     esWord: word.esWord,
-    pos: (POS_CODES as readonly string[]).includes(word.pos) ? (word.pos as PosCode) : 'custom',
+    pos: posFor(word.esWord, word.pos) as PosCode | PhrasePos,
     enTranslation: word.enTranslation,
     ruTranslation: word.ruTranslation,
     exampleSentence: word.exampleSentence,

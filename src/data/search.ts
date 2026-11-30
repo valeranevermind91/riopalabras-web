@@ -24,6 +24,10 @@ export interface SearchOptions {
 // A later word of a phrase or a later meaning ("of, from") counts as a word start.
 const SPLIT = /[\s,;/()]+/
 
+// The marks of a Spanish question or exclamation are not part of what is searched or typed: «¿Cuánto sale?» is found by "cuanto", "cuánto sale" and "¿cuánto sale?" alike.
+const MARKS = /[¿¡?!]/g
+const searchFold = (text: string): string => foldText(text.replace(MARKS, ' ')).replace(/\s+/g, ' ').trim()
+
 // 0 exact, 1 prefix, 2 a later word of a phrase starts with it, 3 contained somewhere; null = no match.
 function score(field: string, q: string): number | null {
   if (field === q) return 0
@@ -44,7 +48,7 @@ const foldedCache = new WeakMap<object, Folded>()
 function foldedFields(word: Searchable): Folded {
   let folded = foldedCache.get(word)
   if (!folded) {
-    folded = { es: foldText(word.esWord), rio: word.rio ? foldText(word.rio.form) : null, en: foldText(word.enTranslation ?? ''), ru: foldText(word.ruTranslation ?? '') }
+    folded = { es: searchFold(word.esWord), rio: word.rio ? searchFold(word.rio.form) : null, en: foldText(word.enTranslation ?? ''), ru: foldText(word.ruTranslation ?? '') }
     foldedCache.set(word, folded)
   }
   return folded
@@ -58,7 +62,7 @@ const PRIORITY: Record<MatchVia, number> = { es_word: 0, rio_form: 1, en: 2, ru:
  * Spanish before Rioplatense before English before Russian, then by frequency rank.
  */
 export function searchWords<T extends Searchable>(words: readonly T[], query: string, limit = 8, options: SearchOptions = {}): SearchHit<T>[] {
-  const q = foldText(query)
+  const q = searchFold(query)
   if (q === '') return []
 
   const hits: { hit: SearchHit<T>; score: number }[] = []

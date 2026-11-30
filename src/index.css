@@ -1636,6 +1636,12 @@ mark {
   font-weight: 600;
 }
 
+/* a long headword (a phrase: costar un ojo de la cara) is set smaller so that it takes two or three lines of the half-width tile, not four */
+.match-tile.is-es.is-long {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
 .match-tile.is-selected {
   border-color: var(--lav);
   background: var(--lav-soft);
@@ -2911,12 +2917,16 @@ mark {
 
 .form-word {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
+  gap: 4px 10px;
 }
 
 .form-word strong {
   font-size: 20px;
+  /* a phrase can be fifty characters: it wraps between its words, and a long word in it breaks rather than push the page sideways */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .form-word-pos {
