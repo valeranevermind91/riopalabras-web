@@ -199,9 +199,9 @@ describe('the transcription of a phrase', () => {
     expect(transcribe('tener 3 años')).toBeNull()
   })
 
-  it('a phrase the person added is transcribed; a word the person added is not (the text is theirs, and may not be Spanish)', () => {
-    expect(transcriptionFor(makeWord('papel higiénico', { isCustom: true, pos: 'phrase' }))).not.toBeNull()
-    expect(transcriptionFor(makeWord('¿Cuánto sale?', { isCustom: true, pos: 'expression' }))).not.toBeNull()
+  it('a phrase the person added is not transcribed, as a word they added is not (the text is theirs, and may not be Spanish)', () => {
+    expect(transcriptionFor(makeWord('papel higiénico', { isCustom: true, pos: 'phrase' }))).toBeNull()
+    expect(transcriptionFor(makeWord('¿Cuánto sale?', { isCustom: true, pos: 'expression' }))).toBeNull()
     expect(transcriptionFor(makeWord('zapallito', { isCustom: true, pos: 'n' }))).toBeNull()
   })
 })

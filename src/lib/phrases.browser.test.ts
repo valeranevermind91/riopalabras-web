@@ -82,11 +82,7 @@ describe.skipIf(!CHROME)('phrases on the cards, in Matching and in the Words lis
             expect(r.kind, r.key).toBe(kinds[fixture.pos])
             expect(r.mark, `${r.key}: the stored span is what is highlighted`).toBe(fixture.form)
             expect(r.article, `${r.key}: a phrase has no article`).toBe(false)
-            if (query.includes('tr=1')) {
-              expect(r.tr, r.key).toMatch(/^\[(?:[а-яА-Я -]|\u0301)+\]$/) // word by word, and none of the marks of the question
-            } else {
-              expect(r.tr, r.key).toBeNull()
-            }
+            expect(r.tr, `${r.key}: a phrase the person added has no transcription, even with it on`).toBeNull()
           }
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
           await page.close()
