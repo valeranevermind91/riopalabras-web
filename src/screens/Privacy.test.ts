@@ -58,7 +58,7 @@ describe('the privacy page, as drawn', () => {
     expect(html.match(/role="radio"/g)).toHaveLength(2)
     expect(text(html)).toContain('Riopalabras is a free app for learning the Spanish of Uruguay and Argentina, inside Telegram.')
     expect(headings(html)).toEqual(['stored:What it keeps', 'shared:Who else sees it', 'ads:What\'s not here', 'delete:Deleting your data'])
-    expect(text(html)).toContain('Last updated: 2 December 2026')
+    expect(text(html)).toContain('Last updated: 3 December 2026')
   })
 
   it('Russian: the same, in Russian, with the date written as Russian writes it', () => {
@@ -67,7 +67,7 @@ describe('the privacy page, as drawn', () => {
     expect(html).toContain('<h1>Конфиденциальность</h1>')
     expect(html).toContain('aria-label="Язык"')
     expect(headings(html)).toEqual(['stored:Что хранится', 'shared:Кто еще это видит', 'ads:Чего здесь нет', 'delete:Удаление данных'])
-    expect(text(html)).toContain('Последнее обновление: 2 декабря 2026 г.')
+    expect(text(html)).toContain('Последнее обновление: 3 декабря 2026 г.')
   })
 
   it('the language switch names each language in its own language, and marks the one shown', () => {
@@ -92,9 +92,10 @@ describe('the privacy page, as drawn', () => {
   })
 
   // 2026-11-30: the bot takes a word by voice (what Gemini hears, what is kept two days): about eighty words more in each language (what leaves for Gemini, what is kept), so the ceiling moved from 430 and 390 to 500 and 450.
+  // 2026-12-03: one more clause, the 14-day record of each message to the bot (kind and outcome, no text): about fifty words more, so the ceiling moved from 500 and 450 to 560 and 500.
   it('stays short: about half of what the first version was (854 words in English, 740 in Russian; this one is 57% and 59%)', () => {
-    expect(wordCount(en)).toBeLessThan(500)
-    expect(wordCount(ru)).toBeLessThan(450)
+    expect(wordCount(en)).toBeLessThan(560)
+    expect(wordCount(ru)).toBeLessThan(500)
   })
 
   it('names every party that gets data, in both languages: Telegram, Supabase, Vercel, Railway, Gemini', () => {
@@ -315,9 +316,10 @@ describe('the policy text and its date move together', () => {
   // the fingerprint moved and PRIVACY_UPDATED did not (the owner is told, in the commit and the report, and can move the date).
   // 2026-11-30: a phrase goes to Gemini like a word ("A word or phrase you add…"): the scope of what leaves the app grew, so the date moved.
   // 2026-12-02: the message from the app is said to be kept so that we can reply to it (answering feedback in the bot): a change of what the page says, the date is the day it ships, which is the same day as the quick word entry above, so the date did not move again.
+  // 2026-12-03: the bot keeps a short record of each message sent to it as a word for 14 days (when, voice or text, how it ended; no text) for the owner's daily summary; a message from someone with no account is recorded without an ID. A change of substance, the date moved.
   // 2026-11-30: a word sent to the bot by voice or text goes to Gemini, and the bot keeps the Spanish answers for two days (quick word): the scope of what leaves the app and of what is kept grew, so the text changed in substance; it ships on 2026-12-02, so the date moved to that day.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
-  const FINGERPRINT = 'a3f1db22d9ee0e40'
+  const FINGERPRINT = 'd178f911ff89aec6'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')
@@ -335,7 +337,7 @@ describe('the policy text and its date move together', () => {
   const raw = (privacy: { en: unknown; ru: unknown }) => JSON.stringify(privacy, (_k, v) => (typeof v === 'function' ? v('DATE') : v))
 
   it('is the text as it was when it was last dated', () => {
-    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-12-02', text: FINGERPRINT })
+    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-12-03', text: FINGERPRINT })
   })
 
   it('does not move for spelling or spacing: е and ё are the same letter, and a run of whitespace is one space', () => {
@@ -429,7 +431,7 @@ describe.skipIf(!existsSync(`${PROXY}/telegram-auth.js`))('what the proxy does, 
   it('every table the proxy reads or writes either holds no user rows (global_usage, job_runs, digest_sent) or is on the verified list, so the sentence about deletion stays true of it', () => {
     const tables = new Set<string>()
     for (const f of readdirSync(PROXY).filter((name) => name.endsWith('.js') && !name.endsWith('.test.js'))) for (const m of p(f).matchAll(/\.from\('([a-z0-9_]+)'\)/g)) tables.add(m[1])
-    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && !['enrichment_usage', 'feedback', 'quickword_sessions', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
+    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && !['enrichment_usage', 'feedback', 'quickword_events', 'quickword_sessions', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
     expect(tables.has('enrichment_usage') && tables.has('reminders') && tables.has('feedback')).toBe(true) // and the scan is looking at the right files
   })
 
@@ -455,6 +457,25 @@ describe.skipIf(!existsSync(`${PROXY}/telegram-auth.js`))('what the proxy does, 
     expect(pageText(en)).toContain('what you said is not kept, nor is the voice message')
     expect(pageText(ru)).toContain('на два дня сохраняются предложенные испанские варианты')
     expect(pageText(ru)).toContain('то, что вы сказали, не хранится, как и само голосовое сообщение')
+  })
+
+  it('quick word usage records: one row per message (when, voice or text, how it ended), under the account and gone with it, none for a stranger beyond the row itself, kept 14 days, no text, no Telegram id; the page says so', () => {
+    const sql = p('sql/quickword-events.sql')
+    const table = sql.slice(sql.indexOf('create table if not exists public.quickword_events ('), sql.indexOf('create index if not exists quickword_events_created_idx'))
+    expect([...table.matchAll(/^\s{2}([a-z_]+)\s+(?:bigint|uuid|text|timestamptz)/gm)].map((m) => m[1])).toEqual(['id', 'created_at', 'user_id', 'input', 'result', 'session_id'])
+    expect(table).toContain('user_id     uuid references auth.users (id) on delete cascade')
+    expect(table).toContain("input       text        not null check (input in ('voice', 'text', 'command', 'other'))")
+    expect(table).toContain("check ((result = 'not_registered') = (user_id is null))") // no account: no id at all
+    expect(table).not.toMatch(/telegram|chat_id|message_id|file_id|body|content/i)
+    expect(sql).toContain("delete from public.quickword_events where created_at < now() - interval '14 days';")
+    expect(sql).toContain('alter table public.quickword_events enable row level security;')
+    // the proxy writes only the ids and kinds, after it has answered, and says nothing of the content when a write fails
+    expect(p('quickword-db.js')).toContain("rpc('quickword_record_event', { p_user_id: userId, p_input: input, p_result: result, p_session_id: sessionId })")
+    expect(p('quickword.js')).toContain('could not record an event: ${')
+    expect(pageText(en)).toContain('A short record of each message you send the bot as a word is kept for 14 days under your account')
+    expect(pageText(en)).toContain('no words, no text, no recording. A message from someone with no account is recorded without any ID.')
+    expect(pageText(ru)).toContain('на 14 дней сохраняется короткая запись под вашим аккаунтом')
+    expect(pageText(ru)).toContain('слов, текста и записи в ней нет. Сообщение человека без аккаунта записывается без ID.')
   })
 
   it('quick word logs nothing of what was said, typed, heard or found: no log line of the bot names the text, the audio, the candidates or the entry', () => {
