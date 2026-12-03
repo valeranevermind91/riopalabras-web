@@ -404,7 +404,7 @@ export const en = {
         id: 'shared',
         heading: 'Who else sees it',
         paragraphs: [
-          "Telegram runs the app (the app loads its script from telegram.org) and tells it who you are. Its bot sends the reminder and passes your messages to the author; the bot's own message carries no name or ID, but the message is stored in the database under your account. Supabase holds the database and sign-in. Vercel serves the app's pages and word list. Railway runs our server, whose log has your Telegram ID at sign-in and your account ID at each lookup, not the word. Exception: if a Gemini reply cannot be parsed, it is logged in full, and it usually contains the word.",
+          "Telegram runs the app (the app loads its script from telegram.org) and tells it who you are. Its bot sends the reminder and passes your messages to the author; the bot's own message carries no name or ID, but the message is stored in the database under your account, so that we can reply to it. Supabase holds the database and sign-in. Vercel serves the app's pages and word list. Railway runs our server, whose log has your Telegram ID at sign-in and your account ID at each lookup, not the word. Exception: if a Gemini reply cannot be parsed, it is logged in full, and it usually contains the word.",
           "A word or phrase you add goes to Google's Gemini for translations and an example, with no account details; Google's terms apply. A voice message or text you send to the bot to add a word goes to Gemini too, to hear or read it, with no account details; our server does not keep the recording or what was said; the log has neither. Every host sees your IP address when the app opens, and the app does not store it.",
         ],
       },

@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'feedback-replies',
+    at: '2026-12-02T22:05',
+    en: {
+      title: 'Replies to your messages',
+      text: 'We can now reply to you right in the bot. Write to us through the app: the answer arrives in your chat with the bot, and you can continue the conversation there.',
+    },
+    ru: {
+      title: 'Ответы на ваши сообщения',
+      text: 'Теперь мы можем ответить вам прямо в боте. Напишите нам через приложение — ответ придет в чат с ботом, и там же можно продолжить разговор.',
+    },
+  },
+  {
     id: 'quick-word',
     at: '2026-12-02T21:20',
     en: {

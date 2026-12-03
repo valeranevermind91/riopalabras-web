@@ -314,9 +314,10 @@ describe('the policy text and its date move together', () => {
   // 2026-11-08: the star was renamed ("Learn sooner" → "the learning queue") and the page says so; the same data is stored under a new name, so the text changed and the policy did not:
   // the fingerprint moved and PRIVACY_UPDATED did not (the owner is told, in the commit and the report, and can move the date).
   // 2026-11-30: a phrase goes to Gemini like a word ("A word or phrase you add…"): the scope of what leaves the app grew, so the date moved.
+  // 2026-12-02: the message from the app is said to be kept so that we can reply to it (answering feedback in the bot): a change of what the page says, the date is the day it ships, which is the same day as the quick word entry above, so the date did not move again.
   // 2026-11-30: a word sent to the bot by voice or text goes to Gemini, and the bot keeps the Spanish answers for two days (quick word): the scope of what leaves the app and of what is kept grew, so the text changed in substance; it ships on 2026-12-02, so the date moved to that day.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
-  const FINGERPRINT = '3c357255959d9bd5'
+  const FINGERPRINT = 'a3f1db22d9ee0e40'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')
