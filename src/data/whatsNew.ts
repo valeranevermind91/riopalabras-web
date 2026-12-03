@@ -39,14 +39,14 @@ export const NEWS_FILE_CAP = 30
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
     id: 'quick-word',
-    at: '2026-11-30T20:38',
+    at: '2026-12-02T21:20',
     en: {
       title: 'A word by voice',
-      text: 'Send the bot a voice message or text with a word or a short phrase, in Russian or in Spanish. The bot answers in Spanish and adds the word to your learning queue. For now, up to three words a day.',
+      text: 'Don\'t know how to say something in Spanish? Tell the bot in Russian, by voice or in text: it will show the translation and add the word to your learning right away. It understands whole phrases too!',
     },
     ru: {
       title: 'Слово голосом',
-      text: 'Отправьте боту голосовое сообщение или текст со словом или короткой фразой — по-русски или по-испански. Бот ответит по-испански и добавит слово в очередь изучения. Пока можно до трех слов в день.',
+      text: 'Не знаете, как сказать по-испански? Скажите боту по-русски, голосом или текстом: он покажет перевод и сразу добавит слово в изучение. А ещё он понимает целые фразы!',
     },
   },
   {

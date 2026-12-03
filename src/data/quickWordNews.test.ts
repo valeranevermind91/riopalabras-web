@@ -4,7 +4,7 @@ import { WHATS_NEW } from './whatsNew'
 
 const PROXY = process.env.RIOPALABRAS_PROXY_DIR ?? '../riopalabras-proxy'
 
-// The "What's new" entry for adding a word by sending the bot a voice message or a line of text. The Russian is the owner's to approve; the English is drafted to match.
+// The "What's new" entry for adding a word by sending the bot a voice message or a line of text. The Russian is the owner's own wording (2026-12-02, put into the formal «вы» that whatsNew.test.ts requires); the English is drafted to match.
 
 describe('What\'s new: a word by voice', () => {
   const entry = WHATS_NEW.find((e) => e.id === 'quick-word')
@@ -16,16 +16,24 @@ describe('What\'s new: a word by voice', () => {
     for (const e of WHATS_NEW.slice(1)) expect(entry!.at >= e.at, e.id).toBe(true)
   })
 
-  it('has the Russian and the English: a voice message or text, Russian or Spanish, the bot answers in Spanish and queues the word, up to three a day for now', () => {
+  it('is dated the day it ships, 2 December 2026', () => {
+    expect(entry!.at.slice(0, 10)).toBe('2026-12-02')
+  })
+
+  it('has the Russian and the English: the point is not the translation but that the word goes straight into learning; whole phrases too; no rule that can change (no daily limit)', () => {
     expect(entry!.ru.title).toBe('Слово голосом')
-    expect(entry!.ru.text).toBe('Отправьте боту голосовое сообщение или текст со словом или короткой фразой — по-русски или по-испански. Бот ответит по-испански и добавит слово в очередь изучения. Пока можно до трех слов в день.')
+    expect(entry!.ru.text).toBe('Не знаете, как сказать по-испански? Скажите боту по-русски, голосом или текстом: он покажет перевод и сразу добавит слово в изучение. А ещё он понимает целые фразы!')
     expect(entry!.en.title).toBe('A word by voice')
-    expect(entry!.en.text).toBe('Send the bot a voice message or text with a word or a short phrase, in Russian or in Spanish. The bot answers in Spanish and adds the word to your learning queue. For now, up to three words a day.')
+    expect(entry!.en.text).toBe('Don\'t know how to say something in Spanish? Tell the bot in Russian, by voice or in text: it will show the translation and add the word to your learning right away. It understands whole phrases too!')
   })
 })
 
+// The entry no longer names the daily limit (a number that can change does not belong in dated history), so there is nothing here to keep in step with the bot's limit; what is
+// kept in step is the positioning: the bot's greeting opens with the same question as the entry.
 describe.skipIf(!existsSync(`${PROXY}/quickword-strings.js`))('the entry and the bot say the same', () => {
-  it('the daily limit the entry mentions (three) is the bot\'s', () => {
-    expect(readFileSync(`${PROXY}/quickword.js`, 'utf8')).toContain('const DAILY_LIMIT = 3;')
+  it('the bot\'s greeting opens with the entry\'s question, in both languages', () => {
+    const greeting = readFileSync(`${PROXY}/quickword-strings.js`, 'utf8')
+    expect(greeting).toContain('Не знаете, как сказать по-испански?')
+    expect(greeting).toContain('Don\\\'t know how to say something in Spanish?')
   })
 })
