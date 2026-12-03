@@ -27,6 +27,7 @@ function synthetic(esWord: string, rank: number, overrides: Partial<Word> = {}):
     esWord,
     gender: null,
     esRioplatense: null,
+    aliases: [],
     rio: null,
     fallbackExample: null,
     enTranslation: 'x',

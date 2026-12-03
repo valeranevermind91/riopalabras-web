@@ -200,8 +200,8 @@ export const en = {
         translations: 'Both translations are needed: a word with only one cannot be taught or reviewed.',
       } as Record<string, string>,
       // the word is already there: say where it matched
-      duplicate: (typed: string, existing: string, via: 'es_word' | 'es_rioplatense' | 'overlay') =>
-        via === 'es_word' ? `“${existing}” is already in your words.` : `“${typed}” is already in your words, as the Rioplatense form of “${existing}”.`,
+      duplicate: (typed: string, existing: string, via: 'es_word' | 'es_rioplatense' | 'overlay' | 'alias') =>
+        via === 'es_word' ? `“${existing}” is already in your words.` : via === 'alias' ? `“${typed}” is already in your words, as another name for “${existing}”.` : `“${typed}” is already in your words, as the Rioplatense form of “${existing}”.`,
       openExisting: (word: string) => `Open “${word}”`,
       looking: 'Looking up a translation…',
       retry: 'Try the lookup again',

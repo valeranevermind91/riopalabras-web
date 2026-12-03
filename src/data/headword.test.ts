@@ -65,10 +65,10 @@ describe('headword: falls back to es_word', () => {
     }
   })
 
-  it('applies to exactly 110 of the 130 Rioplatense entries (the audit figure)', () => {
+  it('applies to exactly 109 of the 129 Rioplatense entries (the audit figure)', () => {
     const withRio = dictionary.filter((w) => w.esRioplatense !== null)
-    expect(withRio).toHaveLength(130)
-    expect(withRio.filter((w) => headword(w).form === 'rioplatense')).toHaveLength(110)
+    expect(withRio).toHaveLength(129)
+    expect(withRio.filter((w) => headword(w).form === 'rioplatense')).toHaveLength(109)
   })
 })
 

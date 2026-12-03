@@ -5,6 +5,7 @@ export function makeWord(esWord: string, overrides: Partial<Word> = {}): Word {
     esWord,
     gender: null,
     esRioplatense: null,
+    aliases: [],
     rio: null,
     fallbackExample: null,
     enTranslation: 'x',

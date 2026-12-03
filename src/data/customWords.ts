@@ -52,7 +52,7 @@ export function ownWordFromQuery(query: string): string | null {
   return words.length <= MAX_PHRASE_WORDS && words.every((w) => /^\p{Script=Latin}+$/u.test(w)) ? word.toLocaleLowerCase('es') : null
 }
 
-export type DuplicateVia = 'es_word' | 'es_rioplatense' | 'overlay'
+export type DuplicateVia = 'es_word' | 'es_rioplatense' | 'overlay' | 'alias'
 export interface Duplicate {
   word: Word
   via: DuplicateVia
@@ -60,7 +60,7 @@ export interface Duplicate {
 
 /**
  * Whether the typed word is already there: it equals a word's es_word, its legacy es_rioplatense, or a Rioplatense form of
- * its overlay entry, the main one or the alternative (the web has overlay data the Flutter app does not). Trimmed and lowercased, no accent folding (café ≠ cafe),
+ * its overlay entry, the main one or the alternative (the web has overlay data the Flutter app does not), or another name of the word (an alias: chancho is cerdo). Trimmed and lowercased, no accent folding (café ≠ cafe),
  * against every word, hidden ones included. An exact es_word anywhere wins; failing that, the first word (in list order) with a matching Rioplatense form.
  */
 export function findDuplicate(words: readonly Word[], typed: string): Duplicate | null {
@@ -75,6 +75,7 @@ export function findDuplicate(words: readonly Word[], typed: string): Duplicate 
     if (word.esRioplatense && keyOf(word.esRioplatense) === target) return { word, via: 'es_rioplatense' }
     if (word.rio && (keyOf(word.rio.form) === target || (word.rio.altForm && keyOf(word.rio.altForm) === target))) return { word, via: 'overlay' }
   }
+  for (const word of words) if (word.aliases.some((alias) => keyOf(alias) === target)) return { word, via: 'alias' }
   return null
 }
 

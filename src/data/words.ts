@@ -57,6 +57,7 @@ export function customWordFromRow(row: UserWordRow): Word {
     esWord: row.es_word.trim(),
     gender: null, // a word the user added carries no article (nothing vouches for it)
     esRioplatense: row.es_rioplatense?.trim() || null,
+    aliases: [],
     rio: null,
     fallbackExample: null,
     enTranslation,

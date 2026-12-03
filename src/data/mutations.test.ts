@@ -10,6 +10,7 @@ function word(esWord: string, rank: number, overrides: Partial<Word> = {}): Word
     esWord,
     gender: null,
     esRioplatense: null,
+    aliases: [],
     rio: null,
     fallbackExample: null,
     enTranslation: 'x',

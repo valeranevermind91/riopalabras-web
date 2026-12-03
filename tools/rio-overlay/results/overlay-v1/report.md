@@ -1,16 +1,16 @@
 # Overlay v1 report
 
-131 entries (the 130 stage-1 words, plus conducir added by hand). Client export: 87 entries (status accepted and rio_type not none).
+131 entries (the 130 stage-1 words, plus conducir added by hand). Client export: 86 entries (status accepted and rio_type not none).
 
 ## Counts
 
 | status | entries | by rio_type |
 |---|---|---|
-| accepted | 102 | replacement 74, none 15, meaning_shift 11, regional_only 2 |
+| accepted | 101 | replacement 73, none 15, meaning_shift 11, regional_only 2 |
 | pending | 18 | replacement 7, none 7, meaning_shift 3, regional_only 1 |
-| rejected | 11 | none 11 |
+| rejected | 12 | none 12 |
 
-By rio_type overall: replacement 81, none 33, meaning_shift 14, regional_only 3.
+By rio_type overall: replacement 80, none 34, meaning_shift 14, regional_only 3.
 
 ## Base used per entry
 
@@ -32,6 +32,7 @@ Base = run A (`stage1.merged.json`; the one entry A failed validation on, aparta
 - bello: A (type none; register kept from A)
 - rostro: A (type none; register kept from A)
 - apartamento: A (form and register from B), manual accept
+- cerdo: A (type none; register kept from A)
 - escoger: A, manual accept
 - empleo: A (type none; register kept from A)
 - vacación: A (type none; register kept from A)
@@ -68,6 +69,7 @@ Base = run A (`stage1.merged.json`; the one entry A failed validation on, aparta
 - hermoso (rank 497): manual reject (Valera): not a dialect difference
 - bello (rank 1130): manual reject (Valera): not a dialect difference
 - rostro (rank 1304): manual reject (Valera): not a dialect difference
+- cerdo (rank 1391): rejected by the owner (2026-12-03): the everyday word in Uruguay is cerdo; stage 1 had replacement chancho (3-way agree, DAMER: «chancho» has Ar and Ur labels, which shows it exists there and not that it is the everyday word)
 - empleo (rank 1399): manual reject (Valera): not a dialect difference
 - vacación (rank 1432): manual reject (Valera): not a dialect difference
 - norteamericano (rank 1522): manual reject (Valera): not a dialect difference
@@ -305,7 +307,7 @@ Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose 
 - aparcar → estacionar: Peninsular verb for parking (estacionar here); no other sense (kept by hand)
 - crío → gurí: Peninsular colloquial word for a child (gurí / pibe / nene here); the "young animal" sense is rare (kept by hand)
 
-### less_common (58; card shows: no hint)
+### less_common (57; card shows: no hint)
 
 - aquí → acá: 'Acá' is the standard everyday word. 'Aquí' sounds more formal or literary, though it is still occasionally used in speech.
 - tú → vos: 'Vos' is the standard in Argentina. 'Tú' is still widely used in Uruguay (often with voseo verbs), making it less common overall.
@@ -323,7 +325,6 @@ Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose 
 - tontería → boludez: Boludez or pavada are the go-to everyday terms. Tontería is understood and sometimes used to avoid swearing, but it is much less frequent.
 - apartamento → departamento: apartamento does occur in the region, in another sense or less often, so "rarely used here" would be false (decided by hand)
 - carretera → ruta: carretera has another everyday sense in the region (decided by hand)
-- cerdo → chancho: Chancho is the everyday word for the animal, but cerdo is still used, especially when referring to pork meat or in slightly more formal contexts.
 - escoger → elegir: escoger does occur in the region, in another sense or less often, so "rarely used here" would be false (decided by hand)
 - mando → control remoto: mando has another everyday sense in the region (decided by hand)
 - cabello → pelo: Pelo is the everyday word. Cabello is understood but sounds formal, mostly restricted to shampoo commercials or literature.
@@ -373,7 +374,7 @@ Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose 
 - cigarrillo → pucho: 'Cigarrillo' is the standard, completely normal word, while 'pucho' is a very common colloquial alternative. Both are widely used.
 - cigarro → pucho: "Cigarro" is the standard everyday word for cigarette, while "pucho" is a very common informal slang term; both are widely used.
 
-Not attached (the entry changed since the answer was written): fila
+Not attached (the entry changed since the answer was written): cerdo, fila
 
 ### Final not_used list (kept only where es_word is unambiguously Peninsular-only and has no other common sense)
 

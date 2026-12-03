@@ -28,6 +28,8 @@ export function rowTitle(word: Word, via: MatchVia | null): RowTitle {
     if (via === 'rio_form') return { title: rio, alt: word.esWord }
     if (via === 'es_word') return { title: word.esWord, alt: rio }
   }
+  // Found by another name (chancho for cerdo): the row says by itself why it is there, with the name in the muted line.
+  if (via === 'alias' && word.aliases.length > 0) return { title: headword(word).text, alt: word.aliases[0] }
   const head = headword(word)
   const alt = head.secondary && differs(head.secondary, head.text) ? head.secondary : null
   return { title: head.text, alt }

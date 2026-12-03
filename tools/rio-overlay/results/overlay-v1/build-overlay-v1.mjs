@@ -112,6 +112,15 @@ for (const [w, id] of Object.entries(REJECT)) {
   handled.add(w)
 }
 
+// cerdo -> chancho: rejected by the owner (2026-12-03), after the word of the day showed «chancho». Three stage-1 passes agreed on the replacement and DAMER labels «chancho» for
+// Argentina and Uruguay, but that shows the word exists there, not that it is the everyday one; the owner, who lives in Uruguay, says the everyday word there is cerdo. The card goes
+// back to plain «cerdo» (words_enriched.json also loses its legacy es_rioplatense «chancho», which would have led the card by itself, and noun_gender.json says «el cerdo»). «chancho» stays a real word that is FOUND, never taught: public/word_aliases.json (src/data/aliases.ts) makes search, the duplicate check and the bot find cerdo by it.
+{
+  const a = A.get('cerdo')
+  make('cerdo', none(a), 'rejected', [`rejected by the owner (2026-12-03): the everyday word in Uruguay is cerdo; stage 1 had replacement ${a.rio_form} (3-way agree, DAMER: «chancho» has Ar and Ur labels, which shows it exists there and not that it is the everyday word)`], [], 'A (type none; register kept from A)')
+  handled.add('cerdo')
+}
+
 // linyera (item 30): kept despite 5/8
 {
   const d = qByWord.get('vagabundo').find((x) => x.id === 30)

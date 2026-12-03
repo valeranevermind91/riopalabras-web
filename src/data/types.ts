@@ -9,6 +9,8 @@ export interface Word {
   readonly gender: NounGender | null
   /** Legacy free-text Rioplatense form. Only set when the typed overlay failed to load (or for custom words). */
   readonly esRioplatense: string | null
+  /** Other names the word is found by (data/aliases.ts): searched and matched when typing a duplicate, never shown. Empty for a custom word and any word with none. */
+  readonly aliases: readonly string[]
   /** The typed Rioplatense overlay entry, when the word has an accepted one. */
   readonly rio: RioInfo | null
   /** A neutral sentence with es_word, for words whose dictionary example shows another word (pass 3). */

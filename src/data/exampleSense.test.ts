@@ -83,8 +83,9 @@ describe('the light verbs: the example shows the literal first gloss, not an idi
   })
 })
 
-// cerdo is glossed "pig" / «свинья» (the animal) and its Rioplatense word is chancho. DAMER lists chancho for both the animal and the meat (Ar, Ur), but a user report
-// from Uruguay says the everyday word for the meat there is cerdo ("picada de cerdo" on price tags). So the example shows the first gloss, the animal, and never the meat.
+// cerdo is glossed "pig" / «свинья» (the animal). DAMER lists chancho for both the animal and the meat (Ar, Ur), but a user report from Uruguay said the everyday word for the meat there
+// is cerdo ("picada de cerdo" on price tags), and on 2026-12-03 the owner decided the card must not lead with chancho at all (see dictionaryCorrections.test.ts): the card is cerdo, and its
+// example, still about the animal and never the meat, uses cerdo.
 describe('cerdo: the example shows the animal (the first gloss), not the meat', () => {
   const words = parseDictionary(JSON.parse(readFileSync('public/words_enriched.json', 'utf8')))
   const cerdo = words.find((w) => w.esWord === 'cerdo')!
@@ -93,7 +94,7 @@ describe('cerdo: the example shows the animal (the first gloss), not the meat', 
     const d = entry('cerdo')
     expect(d.en_translation.startsWith('pig')).toBe(true)
     expect(d.ru_translation.startsWith('свинья')).toBe(true)
-    expect(d.example_sentence).toMatch(/\bchancho\b/i)
+    expect(d.example_sentence).toMatch(/\bcerdo\b/i)
     expect(d.example_sentence).not.toMatch(/\b(carne|asado|parrilla|chorizo|milanesa|comer|comimos|compr\w*|cocin\w*)\b/i) // no food
     expect(d.example_sentence).toMatch(/\b(chacra|granja|campo|corral|establo)\b/i) // a place where the animal lives
     expect(d.example_translation_en).toMatch(/\bpig\b/i)
@@ -102,13 +103,13 @@ describe('cerdo: the example shows the animal (the first gloss), not the meat', 
     expect(d.example_translation_ru).not.toMatch(/свинин|мяс|барбекю|шашлык/i)
   })
 
-  it('the card still leads with chancho, highlights it in the sentence and can blank it in Cloze', () => {
-    expect(headword(cerdo).text).toBe('chancho')
-    expect(cerdo.wordFormInExample).toBe('chancho')
+  it('the card leads with cerdo, highlights it in the sentence and can blank it in Cloze', () => {
+    expect(headword(cerdo).text).toBe('cerdo')
+    expect(cerdo.wordFormInExample).toBe('cerdo')
     const { sentence, range } = highlightTarget(cerdo)
     expect(range).not.toBeNull()
-    expect(sentence.slice(range!.start, range!.end)).toBe('chancho')
-    expect(clozeTarget(cerdo)?.target).toBe('chancho')
+    expect(sentence.slice(range!.start, range!.end)).toBe('cerdo')
+    expect(clozeTarget(cerdo)?.target).toBe('cerdo')
   })
 })
 

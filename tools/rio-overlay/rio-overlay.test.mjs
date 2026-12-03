@@ -706,7 +706,7 @@ describe('generate.mjs against a fake Gemini', () => {
     const env = { GEMINI_API_KEY: undefined, GEMINI_BASE_URL: 'http://127.0.0.1:9' }
     const estimate = await cli(['--stage1', '--estimate'], { url: 'http://127.0.0.1:9', env })
     expect(estimate.code).toBe(0)
-    expect(estimate.stdout).toContain('Selection: 130 words -> 13 requests')
+    expect(estimate.stdout).toContain('Selection: 129 words -> 13 requests')
     expect(estimate.stdout).toContain('gemini-2.5-flash')
     expect(estimate.stdout).toMatch(/gemini-3\.5-flash-lite\s+≈ \$/)
     expect(estimate.stdout).toContain('(default)')
@@ -716,11 +716,11 @@ describe('generate.mjs against a fake Gemini', () => {
     expect(prompt.stdout).toContain('"type": "ARRAY"')
   })
 
-  it('--stage1 selects exactly the 130 entries that have es_rioplatense', async () => {
+  it('--stage1 selects exactly the 129 entries that have es_rioplatense', async () => {
     const stage1 = dictionary.filter((e) => e.es_rioplatense)
-    expect(stage1).toHaveLength(130)
+    expect(stage1).toHaveLength(129)
     const out = await cli(['--stage1', '--estimate', '--batch-size', '10'], { url: 'http://127.0.0.1:9', env: { GEMINI_API_KEY: undefined } })
-    expect(out.stdout).toContain('130 words')
+    expect(out.stdout).toContain('129 words')
   })
 })
 

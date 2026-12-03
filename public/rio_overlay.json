@@ -410,23 +410,6 @@
     "confidence": "high"
   },
   {
-    "es_word": "cerdo",
-    "rio_type": "replacement",
-    "rio_form": "chancho",
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
-    "register": "neutral",
-    "notes": null,
-    "std_meaning": null,
-    "translation": {
-      "en": "pig",
-      "ru": "свинья"
-    },
-    "std_usage": "less_common",
-    "confidence": "high"
-  },
-  {
     "es_word": "escoger",
     "rio_type": "replacement",
     "rio_form": "elegir",

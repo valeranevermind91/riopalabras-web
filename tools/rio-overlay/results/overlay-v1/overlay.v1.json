@@ -936,29 +936,24 @@
   {
     "es_word": "cerdo",
     "rank": 1391,
-    "rio_type": "replacement",
-    "rio_form": "chancho",
+    "rio_type": "none",
+    "rio_form": null,
     "alt_form": null,
     "alt_region": null,
     "region": null,
     "register": "neutral",
     "notes": null,
     "std_meaning": null,
-    "translation": {
-      "en": "pig",
-      "ru": "свинья"
-    },
+    "translation": null,
     "confidence": "high",
-    "status": "accepted",
+    "status": "rejected",
     "flags": [],
-    "std_usage": "less_common",
-    "std_usage_reason": "Chancho is the everyday word for the animal, but cerdo is still used, especially when referring to pork meat or in slightly more formal contexts.",
+    "std_usage": null,
+    "std_usage_reason": null,
     "example": null,
     "example_review": null,
     "evidence": [
-      "3-way agree",
-      "DAMER: «chancho» has Ar and Ur labels (rio_form, any sense)",
-      "std_usage less_common (gemini-3.1-pro-preview): Chancho is the everyday word for the animal, but cerdo is still used, especially when referring to pork meat or in slightly more formal contexts."
+      "rejected by the owner (2026-12-03): the everyday word in Uruguay is cerdo; stage 1 had replacement chancho (3-way agree, DAMER: «chancho» has Ar and Ur labels, which shows it exists there and not that it is the everyday word)"
     ]
   },
   {

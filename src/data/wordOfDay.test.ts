@@ -60,10 +60,10 @@ describe('function words are never the word of the day', () => {
     expect(wordOfTheDayPool(real.map((w) => (w.esWord === target.esWord ? { ...w, pos: 'n' } : w)))).toHaveLength(N) // the same word as a noun stays in
   })
 
-  it('what the pool lost: «vuestro» (headed «su»), «tú», «vos» and «vosotros»: three pronouns and a determiner, 82 to 78', () => {
+  it('what the pool lost: «vuestro» (headed «su»), «tú», «vos» and «vosotros»: three pronouns and a determiner, 82 to 78 (then 77: cerdo, headed «chancho», is no longer an overlay entry)', () => {
     const lost = real.filter((w) => w.rio && !['vulgar', 'offensive', 'pejorative'].includes(w.rio.register) && FUNCTION_WORD_POS.includes(w.pos))
     expect(lost.map((w) => `${w.esWord}:${w.pos}`).sort()).toEqual(['tú:pron', 'vos:pron', 'vosotros:pron', 'vuestro:determiner'])
-    expect(N + lost.length).toBe(82)
+    expect(N + lost.length).toBe(81)
   })
 
   it('«vuestro», the card that read «su», is no longer anyone\'s word of the day', () => {
@@ -75,9 +75,9 @@ describe('function words are never the word of the day', () => {
 describe('the pool today', () => {
   const names = new Set(pool.map((w) => w.esWord))
 
-  it('is 78 words, so the cycle is 78 days (about two and a half months)', () => {
-    expect(N).toBe(78)
-    expect(real.filter((w) => w.rio).length).toBe(87)
+  it('is 77 words, so the cycle is 77 days (about two and a half months)', () => {
+    expect(N).toBe(77)
+    expect(real.filter((w) => w.rio).length).toBe(86)
   })
 
   it('is the overlay entries whose card can highlight an example, the dictionary\'s when there is no overlay one, minus the five kept off the home screen and the four function words', () => {
@@ -210,7 +210,7 @@ describe('words the user has marked as known', () => {
     for (const w of picks(400, undefined, hide(...known))) expect(known).not.toContain(w)
   })
 
-  it('leave the cycle as long as it was: every other word still has its own day, and the known words\' days show others (3 known: 82 days, 79 different words)', () => {
+  it('leave the cycle as long as it was: every other word still has its own day, and the known words\' days show others (3 known: 77 days, 74 different words)', () => {
     const known = pool.slice(0, 3).map((w) => w.esWord)
     for (let start = 0; start < 200; start += 13) {
       const shown = picks(N, day(start), hide(...known))
@@ -351,9 +351,9 @@ describe('no two days in a row show the same word, whatever is hidden', () => {
   })
 })
 
-describe('with nothing hidden, 78 days show 78 different words', () => {
+describe('with nothing hidden, 77 days show 77 different words', () => {
   it('from any start: no repeat inside a cycle, and the same word again exactly one cycle later', () => {
-    expect(N).toBe(78)
+    expect(N).toBe(77)
     for (let start = 0; start < 400; start += 37) {
       const shown = picks(N, day(start))
       expect(new Set(shown).size, `from day ${start}`).toBe(N)

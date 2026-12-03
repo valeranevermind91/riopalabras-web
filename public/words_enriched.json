@@ -14144,8 +14144,8 @@
     "pos": "adv",
     "frequency": 45353,
     "rank": 1021,
-    "en_translation": "here",
-    "ru_translation": "здесь",
+    "en_translation": "here; (to) here",
+    "ru_translation": "здесь; сюда",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
     "example_sentence": "Vení acá, que te quiero contar algo importante.",
@@ -19158,12 +19158,12 @@
     "rank": 1391,
     "en_translation": "pig",
     "ru_translation": "свинья",
-    "es_rioplatense": "chancho",
-    "is_rioplatense_variant": true,
-    "example_sentence": "Mi abuelo tiene un **chancho** enorme en la chacra.",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Mi abuelo tiene un **cerdo** enorme en la chacra.",
     "example_translation_en": "My grandfather has a huge pig on his farm.",
     "example_translation_ru": "У моего дедушки на ферме огромная свинья.",
-    "word_form_in_example": "chancho"
+    "word_form_in_example": "cerdo"
   },
   {
     "es_word": "trampa",

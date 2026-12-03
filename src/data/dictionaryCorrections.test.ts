@@ -6,6 +6,8 @@ import { headword, highlightTarget } from './headword'
 import { clozeTarget, isPracticeWord } from './practice'
 import { isInLearnPool } from './stats'
 import { wordStatus } from './wordState'
+import { parseFallbackExamples, parseRioOverlay } from './rio'
+import { wordOfTheDayPool } from './wordOfDay'
 
 // Corrections to single dictionary entries after a word report or an evidence check. Each is a decision with its reason; the test keeps it from going stale.
 
@@ -211,5 +213,60 @@ describe('the clean-up after the gender study', () => {
       const w = word('ganas')
       expect(clozeTarget(w)?.target).toBe('ganas')
     })
+  })
+})
+
+describe('acá: "here" and "(to) here", because the example is a motion', () => {
+  // The example is «Vení acá» (come here): acá is the Rioplatense word for both "here" (where) and "(to) here" (toward), as «allá» already says "there, over there" and «там, туда».
+  // The gloss said "here" / «здесь» only, which does not translate the sentence the card shows.
+  it('reads "here; (to) here" in English and «здесь; сюда» in Russian, and the example still shows it', () => {
+    const acá = entry('acá')!
+    expect(acá.en_translation).toBe('here; (to) here')
+    expect(acá.ru_translation).toBe('здесь; сюда')
+    expect(acá.pos).toBe('adv')
+    const w = word('acá')
+    expect(w.exampleSentence).toBe('Vení acá, que te quiero contar algo importante.')
+    expect(w.exampleTranslationEn).toBe('Come here, I want to tell you something important.')
+    expect(w.exampleTranslationRu).toBe('Иди сюда, я хочу тебе кое-что важное рассказать.')
+    expect(highlightTarget(w).range).not.toBeNull()
+  })
+})
+
+describe('cerdo: the card is «cerdo», not «chancho»', () => {
+  // The word of the day showed «chancho». Why: the Rioplatense overlay had cerdo → chancho (three stage-1 passes agreed; DAMER labels chancho Ar and Ur, which shows the word EXISTS
+  // there, not that it is the everyday one), the entry is a neutral noun and its example showed chancho, so it was in the word-of-the-day pool like every overlay replacement. The owner,
+  // who lives in Uruguay, decided on 2026-12-03 that the everyday word there is cerdo: the overlay entry is rejected (tools/rio-overlay/results/overlay-v1/build-overlay-v1.mjs), the
+  // legacy es_rioplatense column is cleared (it would have led the card by itself), and the example says cerdo.
+  it('has no Rioplatense word: not in the overlay, no legacy column, and the example says cerdo', () => {
+    const overlay: { es_word: string; rio_form: string }[] = JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))
+    expect(overlay.map((e) => e.es_word)).not.toContain('cerdo')
+    expect(overlay.map((e) => e.rio_form)).not.toContain('chancho')
+    const cerdo = entry('cerdo') as unknown as { es_rioplatense: string | null; is_rioplatense_variant: boolean; example_sentence: string; word_form_in_example: string }
+    expect(cerdo.es_rioplatense).toBeNull()
+    expect(cerdo.is_rioplatense_variant).toBe(false)
+    expect(cerdo.example_sentence).toBe('Mi abuelo tiene un **cerdo** enorme en la chacra.')
+    expect(cerdo.word_form_in_example).toBe('cerdo')
+    expect(raw.filter((e) => JSON.stringify(e).includes('chancho'))).toEqual([])
+  })
+
+  it('the card leads with cerdo, with its article, highlights it and blanks it in Cloze', () => {
+    const cerdo = word('cerdo')
+    expect(cerdo.rio).toBeNull()
+    expect(headword(cerdo).text).toBe('cerdo')
+    const { sentence, range } = highlightTarget(cerdo)
+    expect(sentence.slice(range!.start, range!.end)).toBe('cerdo')
+    expect(clozeTarget(cerdo)?.target).toBe('cerdo')
+    const gender = parseNounGender(JSON.parse(readFileSync('public/noun_gender.json', 'utf8')))!
+    expect(genderArticle({ ...cerdo, gender: gender.get('cerdo') })).toBe('el')
+  })
+
+  it('is not a word of the day, and no word of the day leads with chancho', () => {
+    // the dictionary as the app builds it: with the overlay and the fallback examples
+    const shipped = parseDictionary(raw, parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))), parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8'))))
+    const pool = wordOfTheDayPool(shipped)
+    expect(pool.length).toBeGreaterThan(50) // the pool is really there
+    expect(pool.map((w) => w.esWord)).not.toContain('cerdo')
+    expect(pool.map((w) => headword(w).text)).not.toContain('chancho')
+    expect(headword(shipped.find((w) => w.esWord === 'cerdo')!).text).toBe('cerdo')
   })
 })
