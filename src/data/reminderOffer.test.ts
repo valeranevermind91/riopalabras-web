@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { REMINDER_OFFER_KEY, REMINDER_OFFER_MAX, offerOutcome, parseReminderOfferShows, reminderOfferAnsweredPatch, reminderOfferShownPatch, shouldOfferReminder } from './reminderOffer'
 import { en, type Strings } from '../strings'
 import { ru } from '../strings.ru'
+import { DEFAULT_TIMES } from './reminderTimes'
 import { mergeSettingsRaw, parseSettings } from './settings'
 
 const ready = { status: 'ready', shown: false } as const
@@ -128,11 +129,10 @@ describe('the words of the offer, its two answers, and the sentence in How it wo
   const walk = (value: unknown, path: string): { path: string; text: string }[] =>
     typeof value === 'string' ? [{ path, text: value }] : value && typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => walk(v, `${path}.${k}`)) : []
 
-  it('names the hour, the same one Settings gives, and says it only comes when something is due', () => {
+  it('names the hour the reminders start with (the one the times in Settings begin at), and says it only comes when something is due', () => {
     expect(en.learn.reminderOffer).toContain('around 20:00')
-    expect(en.settings.reminderHint).toContain('20:00')
+    expect(DEFAULT_TIMES).toEqual(['20:00']) // the offer's 20:00 is what turning the reminders on gives
     expect(ru.learn.reminderOffer).toContain('около 20:00')
-    expect(ru.settings.reminderHint).toContain('20:00')
     expect(en.learn.reminderOffer).toContain('only comes on days when something is due')
     expect(ru.learn.reminderOffer).toContain('только в те дни, когда есть что повторять')
   })

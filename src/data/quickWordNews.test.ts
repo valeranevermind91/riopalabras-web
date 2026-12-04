@@ -9,11 +9,11 @@ const PROXY = process.env.RIOPALABRAS_PROXY_DIR ?? '../riopalabras-proxy'
 describe('What\'s new: a word by voice', () => {
   const entry = WHATS_NEW.find((e) => e.id === 'quick-word')
 
-  it('is dated history: it says what the bot now takes, not what the rule is, and is newer than every entry after it (the feedback replies entry is the one newer)', () => {
+  it('is dated history: it says what the bot now takes, not what the rule is, and is newer than every entry after it (the feedback replies and reminder times entries are the ones newer)', () => {
     expect(entry).toBeDefined()
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 2)).toEqual(['feedback-replies', 'quick-word'])
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 3)).toEqual(['reminder-times', 'feedback-replies', 'quick-word'])
     expect(entry!.at).toMatch(/^2026-1[12]-\d\dT\d\d:\d\d$/)
-    for (const e of WHATS_NEW.slice(2)) expect(entry!.at >= e.at, e.id).toBe(true)
+    for (const e of WHATS_NEW.slice(3)) expect(entry!.at >= e.at, e.id).toBe(true)
   })
 
   it('is dated the day it ships, 2 December 2026', () => {

@@ -208,13 +208,13 @@ describe('the Settings screen', () => {
   })
 
   describe('notifications: the daily reminder', () => {
-    const control = (over: Partial<RemindersControl> = {}): RemindersControl => ({ status: 'ready', shown: false, busy: false, notice: null, set: async () => {}, ...over })
+    const control = (over: Partial<RemindersControl> = {}): RemindersControl => ({ status: 'ready', shown: false, busy: false, notice: null, set: async () => {}, times: ['20:00'], setTimes: async () => {}, ...over })
     const switchOf = (html: string) => html.match(/<input id="daily-reminder"[^>]*>/)![0]
 
-    it('is one labelled switch with a quiet line under the label saying 20:00 and "only when something is waiting"', () => {
+    it('is one labelled switch with a quiet line under the label saying they come only if the person has not studied yet today and something is waiting', () => {
       const html = render({}, { reminders: control() })
-      expect(html).toMatch(/<label for="daily-reminder" class="setting-label">Daily reminder<\/label>/)
-      expect(html).toContain('<span id="daily-reminder-hint" class="setting-hint">Comes around 20:00, and only when something is waiting.</span>')
+      expect(html).toMatch(/<label for="daily-reminder" class="setting-label">Reminders<\/label>/)
+      expect(html).toContain('<span id="daily-reminder-hint" class="setting-hint">They come only if you have not studied yet today and something is waiting.</span>')
       expect(switchOf(html)).toMatch(/type="checkbox" role="switch" class="switch"/)
       expect(switchOf(html)).toContain('aria-describedby="daily-reminder-hint"')
       expect(html).not.toContain('coming soon')
@@ -228,6 +228,71 @@ describe('the Settings screen', () => {
         expect(switchOf(render({}, { reminders: control(over) })), JSON.stringify(over)).toContain('disabled')
       }
       expect(switchOf(render())).toContain('disabled') // no control passed: nothing to turn on
+    })
+
+    describe('the times', () => {
+      const timesOf = (html: string) => [...html.matchAll(/<option value="(\d\d:\d\d)" selected=""/g)].map((m) => m[1])
+      const optionsOf = (html: string, index: number) => [...html.split('<select class="time-select"')[index + 1].split('</select>')[0].matchAll(/<option value="(\d\d:\d\d)"/g)].map((m) => m[1])
+      const add = (html: string) => html.includes('class="time-add"')
+      const removes = (html: string) => (html.match(/class="time-remove"/g) ?? []).length
+
+      it('are shown only while the reminders are on', () => {
+        expect(render({}, { reminders: control({ shown: false }) })).not.toContain('time-select')
+        expect(render({}, { reminders: control({ shown: true }) })).toContain('When to remind')
+      })
+
+      it('one time: a select with it, no ×, and "+ Add a time"', () => {
+        const html = render({}, { reminders: control({ shown: true }) })
+        expect(timesOf(html)).toEqual(['20:00'])
+        expect(removes(html)).toBe(0) // to stop the reminders, switch them off
+        expect(html).toContain('class="time-add"')
+        expect(html).toContain('On your clock. Up to three times a day.')
+        expect(html).toContain('aria-label="Reminder time"')
+      })
+
+      it('offers in each select only the half-hours that keep two hours from the other times, and its own', () => {
+        const html = render({}, { reminders: control({ shown: true, times: ['08:30', '20:00'] }) })
+        expect(timesOf(html)).toEqual(['08:30', '20:00'])
+        const first = optionsOf(html, 0) // against 20:00: 18:30 to 21:30 are out (a gap of exactly two hours is fine)
+        expect(first).toContain('08:30')
+        expect(first).toContain('17:30')
+        expect(first).toContain('22:00')
+        expect(first).toContain('18:00')
+        expect(first).not.toContain('18:30')
+        expect(first).not.toContain('21:30')
+        const second = optionsOf(html, 1) // against 08:30
+        expect(second).toContain('20:00')
+        expect(second).not.toContain('09:00')
+        expect(second).not.toContain('10:00')
+        expect(second).toContain('10:30')
+        expect(removes(html)).toBe(2)
+      })
+
+      it('at three: no "+ Add a time" at all, and the note that three is the most', () => {
+        const html = render({}, { reminders: control({ shown: true, times: ['08:30', '13:00', '20:00'] }) })
+        expect(add(html)).toBe(false)
+        expect(html).toContain('At most three reminders a day.')
+        expect(removes(html)).toBe(3)
+        expect(add(render({}, { reminders: control({ shown: true, times: ['08:30', '13:00'] }) }))).toBe(true)
+        expect(render({}, { reminders: control({ shown: true, times: ['08:30', '13:00'] }) })).not.toContain('At most three')
+      })
+
+      it('are disabled until the reminders have been read', () => {
+        const html = render({}, { reminders: control({ shown: true, status: 'unavailable', times: ['08:30', '13:00'] }) })
+        expect(html.match(/<select class="time-select"[^>]*disabled/g)).toHaveLength(2)
+        expect(html).toMatch(/class="time-add"[^>]*disabled/)
+      })
+
+      it('in Russian', () => {
+        setLanguage('ru')
+        try {
+          const html = render({}, { reminders: control({ shown: true, times: ['08:30', '13:00', '20:00'] }) })
+          for (const text of ['Когда напомнить', 'Время по вашим часам. До трех раз в день.', 'Время напоминания', 'Максимум — три напоминания в день.']) expect(html).toContain(text)
+          expect(render({}, { reminders: control({ shown: true }) })).toContain('+ Добавить время')
+        } finally {
+          setLanguage('en')
+        }
+      })
     })
 
     it('says that Telegram did not allow messages, and where to allow them; or that saving failed; and nothing otherwise', () => {
@@ -281,8 +346,8 @@ describe('the Settings screen', () => {
       setLanguage('ru')
       try {
         const html = render({}, { reminders: control({ notice: 'declined' }) })
-        expect(html).toContain('Ежедневное напоминание')
-        expect(html).toContain('Приходит около 20:00 и только если есть что повторять.')
+        expect(html).toContain('Напоминания')
+        expect(html).toContain('Приходят, только если вы сегодня еще не занимались и есть что повторять.')
         expect(html).toContain('Telegram не разрешил сообщения. Разрешить их можно в чате с ботом.')
         expect(render({}, { reminders: control({ notice: 'failed' }) })).toContain('Не удалось сохранить. Проверьте соединение и попробуйте еще раз.')
       } finally {

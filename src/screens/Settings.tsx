@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import { useEffect, type MouseEvent } from 'react'
 import { GoalStepper } from '../components/GoalStepper'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { hintsResetPatch } from '../data/hints'
@@ -8,6 +8,7 @@ import type { UserData } from '../data/useUserData'
 import type { WriteQueue } from '../data/writeQueue'
 import { botHandle, botLink } from '../lib/botLink'
 import { UI_LANGUAGES, effectiveLanguage, languagePatch, useLanguage, type UiLanguage } from '../lib/language'
+import { ALL_TIMES, choosableTimes, DEFAULT_TIMES, MAX_TIMES, withAddedTime, withoutTime, withTime } from '../data/reminderTimes'
 import type { RemindersControl } from '../lib/useReminders'
 import { getWebApp, haptic } from '../lib/telegram'
 import { THEME_CHOICES, type ThemeChoice } from '../lib/theme'
@@ -22,6 +23,8 @@ interface SettingsScreenProps {
   onOpenDebug: () => void
   /** The daily reminder (App owns it so the time zone is kept current at every open). Without it the Notifications section shows the toggle off and disabled. */
   reminders?: RemindersControl
+  /** Opened from a link to the reminders (the bot's "change the time" button): the Notifications section is scrolled into view. */
+  scrollToReminders?: boolean
   /** Runs the placement test on its own (Learning). Without it the row is left out. */
   onTakePlacement?: () => void
   /** Opens the About screen: who made the app, where its words come from, the privacy policy, the version. Without it the row is left out. */
@@ -56,11 +59,77 @@ interface SettingsScreenProps {
 // Read when drawn, not when the module loads: the strings follow the interface language.
 const noticeText = (notice: NonNullable<RemindersControl['notice']>) => ({ declined: t.reminderDeclined, failed: t.reminderFailed, paused: t.reminderPaused, unreachable: t.reminderUnreachable })[notice]
 
-const NO_REMINDERS: RemindersControl = { status: 'loading', shown: false, busy: false, notice: null, set: async () => {} }
+const NO_REMINDERS: RemindersControl = { status: 'loading', shown: false, busy: false, notice: null, set: async () => {}, times: [...DEFAULT_TIMES], setTimes: async () => {} }
 
-export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO_REMINDERS, onTakePlacement, onOpenAbout, onOpenHow, onOpenWhatsNew, news = WHATS_NEW, now, onRunIntro, onShowHints, onOpenFeedback, feedbackSent = false, botUsername = import.meta.env.VITE_BOT_USERNAME, onBack }: SettingsScreenProps) {
+/**
+ * The times the reminders come at: one native select per time (half-hour steps), sorted. Each select offers only the times that keep the whole list valid (at least two hours from the
+ * others), so no choice here can be refused by the server. A time can be removed while there is more than one (to stop the reminders, switch them off); one can be added until there
+ * are three, starting with the first free time three hours after the latest.
+ */
+function ReminderTimes({ times, disabled, onChange }: { times: string[]; disabled: boolean; onChange: (times: string[]) => void }) {
+  const added = withAddedTime(times)
+  return (
+    <div className="reminder-times" role="group" aria-labelledby="reminder-times-title">
+      <div className="setting-text reminder-times-head">
+        <span id="reminder-times-title" className="setting-label">
+          {t.reminderTimes}
+        </span>
+        <span className="setting-hint">{t.reminderTimesHint}</span>
+      </div>
+      {times.map((time, index) => {
+        const allowed = new Set(choosableTimes(times.filter((_, i) => i !== index)))
+        return (
+          <div className="time-row" key={index}>
+            <select
+              className="time-select"
+              aria-label={t.reminderTimeLabel}
+              value={time}
+              disabled={disabled}
+              onChange={(e) => {
+                const next = withTime(times, index, e.target.value)
+                if (next) onChange(next)
+              }}
+            >
+              {ALL_TIMES.filter((option) => allowed.has(option)).map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            {times.length > 1 && (
+              <button
+                type="button"
+                className="time-remove"
+                aria-label={`${t.reminderTimeRemove}: ${time}`}
+                disabled={disabled}
+                onClick={() => {
+                  const next = withoutTime(times, index)
+                  if (next) onChange(next)
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+        )
+      })}
+      {times.length < MAX_TIMES && added && (
+        <button type="button" className="time-add" disabled={disabled} onClick={() => onChange(added)}>
+          {t.reminderTimeAdd}
+        </button>
+      )}
+      {times.length >= MAX_TIMES && <p className="setting-note time-max">{t.reminderTimesMax}</p>}
+    </div>
+  )
+}
+
+export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO_REMINDERS, scrollToReminders = false, onTakePlacement, onOpenAbout, onOpenHow, onOpenWhatsNew, news = WHATS_NEW, now, onRunIntro, onShowHints, onOpenFeedback, feedbackSent = false, botUsername = import.meta.env.VITE_BOT_USERNAME, onBack }: SettingsScreenProps) {
   const { settings } = data
   const language = useLanguage()
+  // Opened from a link to the reminders: the section is brought into view once the screen is there (after App's own "open at the top").
+  useEffect(() => {
+    if (scrollToReminders) document.getElementById('settings-notifications')?.scrollIntoView?.({ block: 'start' })
+  }, [scrollToReminders])
   const deps = { getSettings: data.getSettings, applySettings: data.applySettings, queue }
   const goal = settings.dailyNewWordLimit
   const link = botLink(botUsername)
@@ -302,6 +371,7 @@ export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO
               {noticeText(reminders.notice)}
             </p>
           )}
+          {reminders.shown && <ReminderTimes times={reminders.times} disabled={reminders.status !== 'ready'} onChange={(next) => void reminders.setTimes(next)} />}
         </div>
       </section>
 

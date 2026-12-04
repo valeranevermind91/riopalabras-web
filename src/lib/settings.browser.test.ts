@@ -133,14 +133,14 @@ describe.skipIf(!CHROME)('Settings in a browser', () => {
     expect(heights.length).toBeGreaterThanOrEqual(8)
     for (const h of heights) expect(h).toBeGreaterThanOrEqual(48)
     // the switches: exactly one <label> each, with its text
-    expect(await page.$$eval('input.switch', (els) => els.map((e) => (e as HTMLInputElement).labels?.length === 1 ? (e as HTMLInputElement).labels![0].textContent : null))).toEqual(['Russian', 'English', 'Daily reminder'])
+    expect(await page.$$eval('input.switch', (els) => els.map((e) => (e as HTMLInputElement).labels?.length === 1 ? (e as HTMLInputElement).labels![0].textContent : null))).toEqual(['Russian', 'English', 'Reminders'])
     // the stepper: named buttons and a value tied to the "Daily goal" label
     expect(await page.$$eval('.stepper-btn', (els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(['Decrease the daily goal', 'Increase the daily goal'])
     expect(await page.$eval('output.stepper-value', (e) => document.getElementById(e.getAttribute('aria-labelledby')!)?.textContent)).toBe('Daily goal')
     // the theme control: a radio group named by its label
     expect(await page.$$eval('[role="radiogroup"]', (els) => els.map((e) => document.getElementById(e.getAttribute('aria-labelledby')!)?.textContent))).toEqual(['App language', 'Theme'])
     // the reminder switch: its hint is tied to it
-    expect(await page.$eval('#daily-reminder', (e) => document.getElementById(e.getAttribute('aria-describedby')!)?.textContent)).toBe('Comes around 20:00, and only when something is waiting.')
+    expect(await page.$eval('#daily-reminder', (e) => document.getElementById(e.getAttribute('aria-describedby')!)?.textContent)).toBe('They come only if you have not studied yet today and something is waiting.')
     await page.close()
   }, 60_000)
 
@@ -220,6 +220,85 @@ describe.skipIf(!CHROME)('Settings in a browser', () => {
       expect(await log(page)).toMatchObject({ writes: [], updates: [{ enabled: false }], asked: 0 })
       await page.close()
     }, 60_000)
+
+    describe('the times', () => {
+      const times = (page: Page) => page.$$eval('.time-select', (els) => els.map((e) => (e as HTMLSelectElement).value))
+      const options = (page: Page, index: number) => page.$$eval('.time-select', (els, i) => Array.from((els[i] as HTMLSelectElement).options).map((o) => o.value), index)
+      const updates = (page: Page) => log(page).then((l) => l.updates)
+      const present = async (query: string) => {
+        const page = await open(query)
+        await toSettings(page)
+        await settled(page)
+        return page
+      }
+
+      it('show under the switch only while it is on, and come with it when it is turned on (the evening time, which the database defaults to)', async () => {
+        const off = await present('reminder=off')
+        expect(await times(off)).toEqual([])
+        await off.click('#daily-reminder')
+        await settled(off)
+        expect(await times(off)).toEqual(['20:00'])
+        expect((await log(off)).writes).toEqual([{ enabled: true, timezone: 'America/Montevideo' }]) // the app sends no times
+        await off.close()
+      }, 60_000)
+
+      it('are read from the row, with no × when there is one time and a × on each when there are more', async () => {
+        const one = await present('reminder=on')
+        expect(await times(one)).toEqual(['20:00'])
+        expect(await one.$$('.time-remove')).toHaveLength(0)
+        await one.close()
+        const two = await present('reminder=on&times=08:30,20:00')
+        expect(await times(two)).toEqual(['08:30', '20:00'])
+        expect(await two.$$('.time-remove')).toHaveLength(2)
+        await two.close()
+      }, 60_000)
+
+      it('a changed time is saved as the whole sorted list, and a select offers nothing closer than two hours to the others', async () => {
+        const page = await present('reminder=on&times=08:30,20:00')
+        expect(await options(page, 0)).not.toContain('18:30')
+        expect(await options(page, 0)).toContain('18:00')
+        await page.select('.time-select', '13:00')
+        await page.waitForFunction(() => (window as never as { __reminders: Log }).__reminders.updates.length === 1)
+        expect(await updates(page)).toEqual([{ times: ['13:00', '20:00'] }])
+        // moved past the other: the list is sorted again
+        await page.select('.time-select', '22:00')
+        await page.waitForFunction(() => (window as never as { __reminders: Log }).__reminders.updates.length === 2)
+        expect((await updates(page))[1]).toEqual({ times: ['20:00', '22:00'] })
+        expect(await times(page)).toEqual(['20:00', '22:00'])
+        await page.close()
+      }, 60_000)
+
+      it('+ Add a time puts in the first free time three hours after the latest, wrapping past midnight; at three the button is gone and a note says why', async () => {
+        const page = await present('reminder=on&times=20:00')
+        await page.click('.time-add')
+        await page.waitForFunction(() => document.querySelectorAll('.time-select').length === 2)
+        expect(await times(page)).toEqual(['20:00', '23:00'])
+        await page.click('.time-add') // 23:00 + 3h = 02:00: three hours from 23:00 and six from 20:00 round the clock
+        await page.waitForFunction(() => document.querySelectorAll('.time-select').length === 3)
+        expect(await times(page)).toEqual(['02:00', '20:00', '23:00'])
+        expect(await page.$('.time-add')).toBeNull()
+        expect(await page.$eval('.time-max', (e) => e.textContent)).toBe('At most three reminders a day.')
+        await page.close()
+      }, 60_000)
+
+      it('x takes a time away; the last one cannot be taken', async () => {
+        const page = await present('reminder=on&times=08:30,20:00')
+        await page.click('.time-remove')
+        await page.waitForFunction(() => document.querySelectorAll('.time-select').length === 1)
+        expect(await updates(page)).toEqual([{ times: ['20:00'] }])
+        expect(await page.$$('.time-remove')).toHaveLength(0)
+        await page.close()
+      }, 60_000)
+
+      it('go back to what was saved when saving fails, with the one quiet line', async () => {
+        const page = await present('reminder=on&times=08:30,20:00&savefail=1')
+        await page.select('.time-select', '13:00')
+        await page.waitForFunction(() => document.getElementById('daily-reminder-note'))
+        expect(await note(page)).toBe('Could not save this. Check your connection and try again.')
+        expect(await times(page)).toEqual(['08:30', '20:00'])
+        await page.close()
+      }, 60_000)
+    })
 
     it('is disabled, not off, when the row cannot be read', async () => {
       const page = await open('readfail=1')
@@ -353,8 +432,8 @@ describe.skipIf(!CHROME)('Settings in a browser', () => {
         expect(m.textRight).toBeLessThanOrEqual(m.swLeft) // the text never runs under the switch
         expect(m.noteRight).toBeLessThanOrEqual(m.width)
         expect(m.row).toBeGreaterThanOrEqual(48)
-        expect(m.label).toBe(lang === 'en' ? 'Daily reminder' : 'Ежедневное напоминание')
-        expect(m.hint).toBe(lang === 'en' ? 'Comes around 20:00, and only when something is waiting.' : 'Приходит около 20:00 и только если есть что повторять.')
+        expect(m.label).toBe(lang === 'en' ? 'Reminders' : 'Напоминания')
+        expect(m.hint).toBe(lang === 'en' ? 'They come only if you have not studied yet today and something is waiting.' : 'Приходят, только если вы сегодня еще не занимались и есть что повторять.')
         await page.close()
       }, 60_000)
     }

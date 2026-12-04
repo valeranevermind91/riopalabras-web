@@ -10,7 +10,7 @@ import { toMetricsRow, toProgressRow, toReviewLogRow } from '../data/writes'
 import { emptyRow } from '../data/metrics'
 import { CRITICAL_TABLES, NON_CRITICAL_TABLES } from '../data/overlay'
 import { REVIEW_LOG_TABLE } from '../data/reviewLog'
-import { turnReminderOn, type ReminderPatch } from '../data/reminders'
+import { saveReminderTimes, turnReminderOn, type ReminderPatch } from '../data/reminders'
 import { setLanguage } from '../lib/language'
 import { resolveScheme, readThemeEnv, type ThemeChoice } from '../lib/theme'
 import { PRIVACY_UPDATED } from '../lib/privacy'
@@ -135,7 +135,7 @@ describe('what is stored: the page names every table the app touches', () => {
     user_settings: { en: ['your settings'], ru: ['настройки'] },
     user_daily_metrics: { en: ['a summary for each day'], ru: ['сводка за день'] },
     review_log: { en: ['Every answer you give is logged'], ru: ['Каждый ответ записывается'] },
-    reminders: { en: ["your device's time zone if you switch on the reminder"], ru: ['часовой пояс устройства, если включено напоминание'] },
+    reminders: { en: ["your device's time zone and the times you choose for them, if you switch on the reminders"], ru: ['часовой пояс устройства и выбранное вами время напоминаний, если они включены'] },
     feedback: { en: ['what you write to us'], ru: ['ваши обращения к нам вместе со словом, версией приложения, языком, экраном и платформой Telegram'] },
   }
 
@@ -197,11 +197,14 @@ describe('what is stored: the columns the code writes are the ones the page desc
     expect(pageText(ru)).toContain('обращение хранится в базе вместе с аккаунтом')
   })
 
-  it('the reminder: the app writes two columns, switched on and the time zone; the rest of the row is the server\'s', async () => {
+  it('the reminder: the app writes three columns, switched on, the time zone and the times; the rest of the row is the server\'s', async () => {
     const written: ReminderPatch[] = []
     await turnReminderOn({ read: async () => null, write: async (p) => void written.push(p), update: async () => {} }, async () => true, 'America/Montevideo')
-    expect(written.map((p) => Object.keys(p).sort())).toEqual([['enabled', 'timezone']])
-    expect(pageText(en)).toContain("your device's time zone if you switch on the reminder")
+    expect(written.map((p) => Object.keys(p).sort())).toEqual([['enabled', 'timezone']]) // turning on writes no times: the row starts with the database's 20:00
+    const updated: ReminderPatch[] = []
+    await saveReminderTimes({ read: async () => null, write: async () => {}, update: async (p) => void updated.push(p) }, ['08:30', '20:00'])
+    expect(updated.map((p) => Object.keys(p))).toEqual([['times']])
+    expect(pageText(en)).toContain("your device's time zone and the times you choose for them, if you switch on the reminders")
   })
 
   it('settings: the keys the app reads from the blob are these, and the page names the kinds of thing they are', () => {
@@ -319,7 +322,7 @@ describe('the policy text and its date move together', () => {
   // 2026-12-03: the bot keeps a short record of each message sent to it as a word for 14 days (when, voice or text, how it ended; no text) for the owner's daily summary; a message from someone with no account is recorded without an ID. A change of substance, the date moved.
   // 2026-11-30: a word sent to the bot by voice or text goes to Gemini, and the bot keeps the Spanish answers for two days (quick word): the scope of what leaves the app and of what is kept grew, so the text changed in substance; it ships on 2026-12-02, so the date moved to that day.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
-  const FINGERPRINT = 'd178f911ff89aec6'
+  const FINGERPRINT = 'a95781bd79b33e94'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')
@@ -470,7 +473,8 @@ describe.skipIf(!existsSync(`${PROXY}/telegram-auth.js`))('what the proxy does, 
     expect(sql).toContain("delete from public.quickword_events where created_at < now() - interval '14 days';")
     expect(sql).toContain('alter table public.quickword_events enable row level security;')
     // the proxy writes only the ids and kinds, after it has answered, and says nothing of the content when a write fails
-    expect(p('quickword-db.js')).toContain("rpc('quickword_record_event', { p_user_id: userId, p_input: input, p_result: result, p_session_id: sessionId })")
+    // (and, for a failed one only, a short code for why: gemini_error, cap, no_candidate…, sql/quickword-events-reason.sql; a code, never text)
+    expect(p('quickword-db.js')).toContain("rpc('quickword_record_event', { p_user_id: userId, p_input: input, p_result: result, p_session_id: sessionId, ...(reason ? { p_reason: reason } : {}) })")
     expect(p('quickword.js')).toContain('could not record an event: ${')
     expect(pageText(en)).toContain('A short record of each message you send the bot as a word is kept for 14 days under your account')
     expect(pageText(en)).toContain('no words, no text, no recording. A message from someone with no account is recorded without any ID.')

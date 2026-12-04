@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { deviceTimezone, reminderFlag, syncTimezone, turnReminderOff, turnReminderOn, type ReminderStore } from '../data/reminders'
+import { DEFAULT_TIMES } from '../data/reminderTimes'
+import { deviceTimezone, reminderFlag, saveReminderTimes, syncTimezone, turnReminderOff, turnReminderOn, type ReminderStore } from '../data/reminders'
 import { getWebApp, requestMessageAccess } from './telegram'
 
 /**
@@ -21,6 +22,13 @@ export interface RemindersControl {
    * over (a refusal or a failure included: they come back as `notice`, never as a rejection). A call made while another is under way does nothing.
    */
   set: (on: boolean) => Promise<void>
+  /** The times the reminders come at ('HH:MM', sorted): the saved ones, or while a change is being saved, the ones the user asked for. */
+  times: string[]
+  /**
+   * Changes the times (a valid list: the screen only offers choices that make one). Shows them at once; if saving fails they go back to the last saved ones and
+   * `notice` says so. Changes made one after another are saved in order.
+   */
+  setTimes: (times: string[]) => Promise<void>
 }
 
 interface Options {
@@ -39,6 +47,7 @@ export function useReminders(store: ReminderStore | null, options: Options = {})
   const [enabled, setEnabled] = useState(false)
   const [pending, setPending] = useState<boolean | null>(null)
   const [outcome, setOutcome] = useState<'declined' | 'failed' | null>(null)
+  const [times, setTimesState] = useState<string[]>([...DEFAULT_TIMES])
   const [flags, setFlags] = useState({ paused: false, unreachable: false })
   const busy = useRef(false)
   // The saved state as of now, for the async work in `set` (which must not read a stale render's copy).
@@ -46,6 +55,10 @@ export function useReminders(store: ReminderStore | null, options: Options = {})
   useEffect(() => {
     enabledRef.current = enabled
   }, [enabled])
+  // The times as saved (what to go back to when a save fails), and the saves still to do, one after the other.
+  const savedTimes = useRef<string[]>([...DEFAULT_TIMES])
+  const saving = useRef<Promise<void>>(Promise.resolve())
+  const latest = useRef(0)
   const opts = useRef(options)
   useEffect(() => {
     opts.current = options
@@ -64,6 +77,10 @@ export function useReminders(store: ReminderStore | null, options: Options = {})
       }
       if (cancelled) return
       setEnabled(row?.enabled === true)
+      if (row) {
+        savedTimes.current = row.times
+        setTimesState(row.times)
+      }
       setFlags({ paused: row?.paused === true, unreachable: row?.unreachable === true })
       setStatus('ready')
       await syncTimezone(store, (opts.current.timezone ?? deviceTimezone)(), row)
@@ -102,6 +119,29 @@ export function useReminders(store: ReminderStore | null, options: Options = {})
     [store],
   )
 
+  const setTimes = useCallback(
+    (next: string[]): Promise<void> => {
+      if (!store) return Promise.resolve()
+      setOutcome(null)
+      setTimesState(next)
+      const mine = ++latest.current
+      const job = saving.current.then(async () => {
+        if (await saveReminderTimes(store, next)) {
+          savedTimes.current = next
+          return
+        }
+        // Only the newest request puts the screen back: an older one that failed leaves it to the newer, which says what the person wants now.
+        if (mine === latest.current) {
+          setTimesState(savedTimes.current)
+          setOutcome('failed')
+        }
+      })
+      saving.current = job
+      return job
+    },
+    [store],
+  )
+
   const notice: ReminderNotice = outcome ?? (pending === null ? reminderFlag({ enabled, ...flags }) : null)
-  return { status, shown: pending ?? enabled, busy: pending !== null, notice, set }
+  return { status, shown: pending ?? enabled, busy: pending !== null, notice, set, times, setTimes }
 }

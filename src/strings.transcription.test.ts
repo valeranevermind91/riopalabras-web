@@ -80,6 +80,6 @@ describe('What\'s new', () => {
   })
 
   it('is still there, after the newer entries (a word by voice, the order of the Words list, phrases)', () => {
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 4)).toEqual(['feedback-replies', 'quick-word', 'words-recent', 'phrases'])
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 5)).toEqual(['reminder-times', 'feedback-replies', 'quick-word', 'words-recent', 'phrases'])
   })
 })

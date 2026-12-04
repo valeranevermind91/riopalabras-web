@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
 import { requestMessageAccess } from '../lib/telegram'
-import { deviceTimezone, reminderFlag, supabaseReminderStore, syncTimezone, turnReminderOff, turnReminderOn, type ReminderPatch, type ReminderState, type ReminderStore } from './reminders'
+import { deviceTimezone, reminderFlag, supabaseReminderStore, saveReminderTimes, syncTimezone, turnReminderOff, turnReminderOn, type ReminderPatch, type ReminderState, type ReminderStore } from './reminders'
 import { isReviewablePos } from './words'
 
 /** A store that remembers, in order, everything done to it. */
 function fakeStore(partial: Partial<ReminderState> | null = null, failing: { read?: boolean; write?: boolean; update?: boolean } = {}) {
-  const row: ReminderState | null = partial && { enabled: false, timezone: null, paused: false, unreachable: false, ...partial }
+  const row: ReminderState | null = partial && { enabled: false, timezone: null, times: ['20:00'], paused: false, unreachable: false, ...partial }
   const log: string[] = []
   const writes: ReminderPatch[] = []
   const updates: ReminderPatch[] = []
@@ -90,6 +90,16 @@ describe('turning it off', () => {
   })
 })
 
+describe('saving the times', () => {
+  it('changes the existing row only, and says whether it was saved', async () => {
+    const { store, log, updates } = fakeStore({ enabled: true, timezone: 'UTC' })
+    expect(await saveReminderTimes(store, ['08:30', '20:00'])).toBe(true)
+    expect(updates).toEqual([{ times: ['08:30', '20:00'] }])
+    expect(log).toEqual(['update'])
+    expect(await saveReminderTimes(fakeStore({ enabled: true }, { update: true }).store, ['09:00'])).toBe(false)
+  })
+})
+
 describe('why a switched-on reminder is not arriving', () => {
   it('is "unreachable" when Telegram cannot deliver, "paused" when the job paused it, and unreachable first when both', () => {
     expect(reminderFlag({ enabled: true, paused: false, unreachable: true })).toBe('unreachable')
@@ -170,29 +180,32 @@ describe('the reminders table, as the app talks to it', () => {
     return { client: client as unknown as SupabaseClient, calls }
   }
 
-  it('writes only the two columns the user owns, keyed by their id, to the reminders table and nowhere else', async () => {
+  it('writes only the three columns the user owns, keyed by their id, to the reminders table and nowhere else', async () => {
     const { client, calls } = recordingClient()
     const store = supabaseReminderStore(client, 'user-1')
     await store.write({ enabled: true, timezone: 'America/Montevideo' })
     await store.update({ timezone: 'Asia/Tokyo' })
     await store.update({ enabled: false })
+    await store.update({ times: ['08:30', '20:00'] })
     expect(calls.filter((c) => c.table !== 'reminders')).toEqual([]) // never the settings blob, never another table
     expect(calls[0]).toEqual({ table: 'reminders', op: 'upsert', args: [{ user_id: 'user-1', enabled: true, timezone: 'America/Montevideo' }, { onConflict: 'user_id' }] })
-    expect(calls.filter((c) => c.op === 'update').map((c) => c.args[0])).toEqual([{ timezone: 'Asia/Tokyo' }, { enabled: false }])
-    expect(calls.filter((c) => c.op === 'eq').map((c) => c.args)).toEqual([['user_id', 'user-1'], ['user_id', 'user-1']])
+    expect(calls.filter((c) => c.op === 'update').map((c) => c.args[0])).toEqual([{ timezone: 'Asia/Tokyo' }, { enabled: false }, { times: ['08:30', '20:00'] }])
+    expect(calls.filter((c) => c.op === 'eq').map((c) => c.args)).toEqual([['user_id', 'user-1'], ['user_id', 'user-1'], ['user_id', 'user-1']])
     for (const call of calls.filter((c) => c.op === 'upsert' || c.op === 'update')) {
       const columns = Object.keys(call.args[0] as object).filter((k) => k !== 'user_id')
-      expect(columns.every((k) => k === 'enabled' || k === 'timezone')).toBe(true)
+      expect(columns.every((k) => k === 'enabled' || k === 'timezone' || k === 'times')).toBe(true)
     }
   })
 
   it('reads its own row and nothing else of it', async () => {
-    const { client, calls } = recordingClient({ data: { enabled: true, timezone: 'UTC', paused: true, unreachable: false } })
-    expect(await supabaseReminderStore(client, 'user-1').read()).toEqual({ enabled: true, timezone: 'UTC', paused: true, unreachable: false })
-    expect(calls.find((c) => c.op === 'select')!.args).toEqual(['enabled, timezone, paused, unreachable']) // the two the user may read, and the two they may write
-    // a row from a database that has never heard of the flags reads as "not paused, reachable"
+    const { client, calls } = recordingClient({ data: { enabled: true, timezone: 'UTC', times: ['08:30', '20:00'], paused: true, unreachable: false } })
+    expect(await supabaseReminderStore(client, 'user-1').read()).toEqual({ enabled: true, timezone: 'UTC', times: ['08:30', '20:00'], paused: true, unreachable: false })
+    expect(calls.find((c) => c.op === 'select')!.args).toEqual(['enabled, timezone, times, paused, unreachable']) // the three the user may write, and the two flags they may read
+    // a row from a database that has never heard of the flags or the times reads as "not paused, reachable, 20:00"; times that are not valid read as 20:00 too
     const old = recordingClient({ data: { enabled: true, timezone: 'UTC' } })
-    expect(await supabaseReminderStore(old.client, 'user-1').read()).toEqual({ enabled: true, timezone: 'UTC', paused: false, unreachable: false })
+    expect(await supabaseReminderStore(old.client, 'user-1').read()).toEqual({ enabled: true, timezone: 'UTC', times: ['20:00'], paused: false, unreachable: false })
+    const bad = recordingClient({ data: { enabled: true, timezone: 'UTC', times: ['20:00', '21:00'] } })
+    expect((await supabaseReminderStore(bad.client, 'user-1').read())!.times).toEqual(['20:00'])
     const none = recordingClient({ data: null })
     expect(await supabaseReminderStore(none.client, 'user-1').read()).toBeNull()
   })

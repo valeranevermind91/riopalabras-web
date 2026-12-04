@@ -10,9 +10,9 @@ const PROXY = process.env.RIOPALABRAS_PROXY_DIR ?? '../riopalabras-proxy'
 describe('What\'s new: replies to feedback', () => {
   const entry = WHATS_NEW.find((e) => e.id === 'feedback-replies')
 
-  it('is the newest entry, dated the day it ships (2 December 2026)', () => {
+  it('is dated the day it ships (2 December 2026), and is newer than every entry after it (the reminder times entry is the one newer)', () => {
     expect(entry).toBeDefined()
-    expect(WHATS_NEW[0].id).toBe('feedback-replies')
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 2)).toEqual(['reminder-times', 'feedback-replies'])
     expect(entry!.at.slice(0, 10)).toBe('2026-12-02')
     for (const e of WHATS_NEW.slice(1)) expect(entry!.at >= e.at, e.id).toBe(true)
   })

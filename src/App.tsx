@@ -21,6 +21,7 @@ import { backTarget as backTargetFor, type FeedbackOrigin, type PlacementOrigin,
 import { getWebApp, nativeBackButton } from './lib/telegram'
 import { themePatch, type ThemeChoice } from './lib/theme'
 import { useRecentActivity } from './lib/useRecentActivity'
+import { readDeepLink, withoutDeepLink } from './lib/deepLink'
 import { useReminders } from './lib/useReminders'
 import { useScreenScroll } from './lib/screenScroll'
 import { useTheme } from './lib/useTheme'
@@ -154,8 +155,19 @@ function App() {
   const [replayTour, setReplayTour] = useState(false)
   // The placement test is opened from Settings' own row or from Learn's "too easy" suggestion; Back, and finishing or skipping it, return there.
   const [placementFrom, setPlacementFrom] = useState<PlacementOrigin>('settings')
+  // A link into the app (the reminder's "change the time" button opens it at /?open=reminders): read once, at the start, and taken out of the address so a reload does not repeat it.
+  // It is acted on when there is a signed-in account to show Settings to (and no intro waiting): Settings, scrolled to the reminders.
+  const [deepLink, setDeepLink] = useState(() => {
+    if (typeof window === 'undefined') return null
+    const place = readDeepLink(window.location.search)
+    const clean = withoutDeepLink(window.location.pathname, window.location.search, window.location.hash)
+    if (clean !== null) window.history.replaceState(window.history.state, '', clean)
+    return place
+  })
+  const [settingsAtReminders, setSettingsAtReminders] = useState(false)
   const setScreen = useCallback((to: Screen) => {
     setScreenNow(to)
+    if (to !== 'settings') setSettingsAtReminders(false)
     if (to !== 'settings' && to !== 'about' && to !== 'word' && to !== 'feedback') setFeedbackSent(null)
   }, [])
   // A word's detail is opened from the word of the day (back goes Home) or from the Words list (back goes to the list).
@@ -166,6 +178,12 @@ function App() {
   const go = useCallback((to: Screen) => setScreen(to), [setScreen])
   // Only a signed-in user can send one (the table takes their own rows); without a session the entry points are not there.
   const sendReport = useMemo(() => (client && userId ? (report: FeedbackReport) => sendFeedback(report, { client, userId, recoverSession: async () => (await recoverSession()) === true }) : null), [client, userId, recoverSession])
+  if (deepLink !== null && screen === 'home' && readyData && queue && !needsOnboarding(readyData.settings)) {
+    // (set during the render, before anything is drawn: Home is never shown on the way)
+    setDeepLink(null)
+    setSettingsAtReminders(true)
+    setScreenNow('settings')
+  }
   /** Where Back leads from the current screen. */
   const backTarget: Screen = backTargetFor(screen, screen === 'word' ? (open?.from ?? null) : null, feedback.esWord !== null, feedbackFrom, placementFrom)
   // A screen opens at the top of the page (the one Back leads to gets its place back), not wherever the last one was scrolled to.
@@ -290,6 +308,7 @@ function App() {
         theme={{ choice: theme.choice, set: theme.set }}
         onOpenDebug={() => setScreen('debug')}
         reminders={reminders}
+        scrollToReminders={settingsAtReminders}
         onTakePlacement={() => {
           setPlacementFrom('settings')
           setScreen('placement')

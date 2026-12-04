@@ -3,7 +3,7 @@
 // settings it is given (window.__sent.settings). Query: unlocked=1 (Debug unlocked on the account), goal=18 (or goal=default: no stored goal),
 // ru=1, en=0, fresh=1 (an account that has not finished the intro: it is shown instead of Home, as App does), lang=ru (a stored
 // interface language; without it the language follows Telegram, which here means English), ready=1 (Home with a few words, so its
-// tiles and status show), reminder=on|off|none (the daily reminder's row at the start: on, off, or no row), rtz=<zone> (the zone on that row),
+// tiles and status show), reminder=on|off|none (the daily reminder's row at the start: on, off, or no row), rtz=<zone> (the zone on that row), times=08:30,20:00 (the times on it),
 // tz=<zone> (the device's zone), access=yes|no|manual (Telegram's permission prompt: answered at once, or by window.__answerAccess(true|false)),
 // endofday=N (Home at the end of the day: N new words learned today, as a finished Learn batch leaves them, and today's allowance spent, or only todaycount=M of it; window.__taps records which Home handler each tile calls), paused=1 / unreachable=1 (the job has paused it / Telegram cannot deliver), savefail=1 (writes to the row fail), readfail=1 (reading it fails); everything written to the row is in window.__reminders. dict=1 (the real dictionary, loaded from the page: enough words for the placement test), late=1 (the settings arrive only when the page calls window.__loadSettings(), like a slow load).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'

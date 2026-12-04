@@ -330,8 +330,15 @@ export const en = {
     appearance: 'Appearance',
     theme: 'Theme',
     notifications: 'Notifications',
-    reminder: 'Daily reminder',
-    reminderHint: 'Comes around 20:00, and only when something is waiting.',
+    reminder: 'Reminders',
+    reminderHint: 'They come only if you have not studied yet today and something is waiting.',
+    // the times of the reminders (shown while they are on): one to three, on the person's own clock
+    reminderTimes: 'When to remind',
+    reminderTimesHint: 'On your clock. Up to three times a day.',
+    reminderTimeLabel: 'Reminder time',
+    reminderTimeRemove: 'Remove this time',
+    reminderTimeAdd: '+ Add a time',
+    reminderTimesMax: 'At most three reminders a day.',
     reminderDeclined: "Telegram did not allow messages. You can allow them from the bot's chat.",
     reminderFailed: 'Could not save this. Check your connection and try again.',
     // shown under a switch that is on: why nothing arrives (the user cannot change either; turning it off and on again clears them)
@@ -396,7 +403,7 @@ export const en = {
         heading: 'What it keeps',
         paragraphs: [
           'Your account comes from your Telegram ID, with your first name and username (if any) and a made-up email-style address like {email}; it is not a real mailbox and nothing is sent to it.',
-          "Under it: your progress on each word, your settings, the words you add yourself, and the words you add to the learning queue or hide. Every answer you give is logged (the word, the time, your rating, how long you took), with a summary for each day. In Cloze, what kind of answer it was is logged too: exact, an accent slip, the dictionary form, or another form of the word. Also: today's count of automatic translations and of words you send to the bot, your device's time zone if you switch on the reminder, and what you write to us, with the word, app version, language, screen and Telegram platform. For a word you send to the bot, the Spanish answers it offered are kept for two days; what you said is not kept, nor is the voice message. A short record of each message you send the bot as a word is kept for 14 days under your account: when, voice or text, and how it ended (taken, failed, over the daily limit); no words, no text, no recording. A message from someone with no account is recorded without any ID.",
+          "Under it: your progress on each word, your settings, the words you add yourself, and the words you add to the learning queue or hide. Every answer you give is logged (the word, the time, your rating, how long you took), with a summary for each day. In Cloze, what kind of answer it was is logged too: exact, an accent slip, the dictionary form, or another form of the word. Also: today's count of automatic translations and of words you send to the bot, your device's time zone and the times you choose for them, if you switch on the reminders, and what you write to us, with the word, app version, language, screen and Telegram platform. For a word you send to the bot, the Spanish answers it offered are kept for two days; what you said is not kept, nor is the voice message. A short record of each message you send the bot as a word is kept for 14 days under your account: when, voice or text, and how it ended (taken, failed, over the daily limit); no words, no text, no recording. A message from someone with no account is recorded without any ID.",
           "Not kept: your phone number, contacts, location or passwords. No cookies; unsent changes and your sign-in stay in Telegram's browser storage.",
         ],
       },
@@ -570,7 +577,7 @@ export const en = {
       {
         id: 'reminders',
         heading: 'Reminders',
-        text: 'A reminder comes around 20:00, only on days when words are due; you switch it on in Settings → Notifications.',
+        text: 'Reminders come at the times you choose, 20:00 until you change it, up to three a day, and only if you have not studied yet that day and words are due; you switch them on in Settings → Notifications.',
       },
     ],
   },
