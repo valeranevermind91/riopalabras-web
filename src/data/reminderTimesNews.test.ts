@@ -4,10 +4,10 @@ import { WHATS_NEW } from './whatsNew'
 describe("What's new: choosing the reminder times", () => {
   const entry = WHATS_NEW.find((e) => e.id === 'reminder-times')
 
-  it('is the newest entry, dated the day it ships (3 December 2026)', () => {
+  it('is the newest entry, dated the day it ships (4 December 2026)', () => {
     expect(entry).toBeDefined()
     expect(WHATS_NEW[0].id).toBe('reminder-times')
-    expect(entry!.at.slice(0, 10)).toBe('2026-12-03')
+    expect(entry!.at.slice(0, 10)).toBe('2026-12-04')
     for (const e of WHATS_NEW.slice(1)) expect(entry!.at >= e.at, e.id).toBe(true)
   })
 

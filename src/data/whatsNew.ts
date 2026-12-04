@@ -39,7 +39,7 @@ export const NEWS_FILE_CAP = 30
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
     id: 'reminder-times',
-    at: '2026-12-03T23:36',
+    at: '2026-12-04T00:07',
     en: {
       title: 'Choose when to be reminded',
       text: 'You can now choose when to be reminded: up to three times a day, in half-hour steps (Settings → Notifications).',
