@@ -80,6 +80,14 @@ node tools/icon/make-icon.mjs --avatar avatar.png    # and renders the 512x512 P
 
 **Every change is asked whether it needs a "What's new" entry.** The question, before each commit: *does this change what a person sees or how a rule works?* If yes, an entry is written in `src/data/whatsNew.ts`, in both languages, and the Russian is proofread by the owner before it ships. If no, the commit message says "no entry". Entries are written by hand for changes a person would notice and are never generated from commits; invisible plumbing, fixes and copy edits are not entries, however much work they were. An entry is dated history and never states a current rule ("From 29 October, new accounts start at 5", not "the default is 5"): the rules as they stand live in "How it works". Entries stop being shown 90 days after their date, so the failure mode is silence and not a stale list; the file needs no pruning for that, only to stay under `NEWS_FILE_CAP`. `src/data/whatsNew.test.ts` pins the shape (both languages, newest first, dated `YYYY-MM-DDTHH:mm`, no current-rule wording, the app's names for things).
 
+## Feature flags
+
+A feature ships dark, behind a flag, is switched on for the admin, then for everyone. The model is in the proxy repo's `sql/feature-flags.sql`: a flag has a **rollout** (`off` / `admin` / `all`, one value for the whole product) and, apart from it, **per-user rows** (testers let in or kept out; later entitlements such as paid access). The database works out which flags are on for the signed-in person and the app reads them with one request at start (`my_feature_flags()`, `src/data/featureFlags.ts`); nothing in the app can read or write the tables.
+
+- To use one in the app: add its name to `FEATURE_FLAGS` in `src/data/featureFlags.ts`, ship the flag's row with the feature's SQL (off), and ask `useFlag('name')` from `src/lib/featureFlags.ts`. A flag that is unknown, not yet loaded, or whose request failed is **off**; a feature behind a flag must simply not be there then.
+- To flip one: from the admin's chat with the bot, `/flag name off|admin|all` (and `/flag name tester <Telegram id> on|off|clear`), or one line of SQL (see the end of `sql/feature-flags.sql`). The app sees a flip at its next open.
+- Something visible that appears when a flag goes to `all` is a What's new entry on that day, not on the day it was merged.
+
 ## Tests
 
 ```bash

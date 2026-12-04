@@ -434,7 +434,10 @@ describe.skipIf(!existsSync(`${PROXY}/telegram-auth.js`))('what the proxy does, 
   it('every table the proxy reads or writes either holds no user rows (global_usage, job_runs, digest_sent) or is on the verified list, so the sentence about deletion stays true of it', () => {
     const tables = new Set<string>()
     for (const f of readdirSync(PROXY).filter((name) => name.endsWith('.js') && !name.endsWith('.test.js'))) for (const m of p(f).matchAll(/\.from\('([a-z0-9_]+)'\)/g)) tables.add(m[1])
-    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && !['enrichment_usage', 'feedback', 'quickword_events', 'quickword_sessions', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
+    // feature_flags holds no user rows. feature_overrides does (testers, later entitlements) and cascades with the account: the SQL says so (asserted below) and the owner's catalogue
+    // query at the end of sql/feature-flags.sql confirms it on the live database; nothing is ever shown to the person from it but the names of their own flags.
+    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && t !== 'feature_flags' && !['enrichment_usage', 'feedback', 'feature_overrides', 'quickword_events', 'quickword_sessions', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
+    expect(p('sql/feature-flags.sql')).toMatch(/create table if not exists public\.feature_overrides \(\s+user_id\s+uuid\s+not null references auth\.users \(id\) on delete cascade/)
     expect(tables.has('enrichment_usage') && tables.has('reminders') && tables.has('feedback')).toBe(true) // and the scan is looking at the right files
   })
 

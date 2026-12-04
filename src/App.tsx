@@ -21,6 +21,8 @@ import { backTarget as backTargetFor, type FeedbackOrigin, type PlacementOrigin,
 import { getWebApp, nativeBackButton } from './lib/telegram'
 import { themePatch, type ThemeChoice } from './lib/theme'
 import { useRecentActivity } from './lib/useRecentActivity'
+import { fetchFlags } from './data/featureFlags'
+import { flagStore } from './lib/featureFlags'
 import { readDeepLink, withoutDeepLink } from './lib/deepLink'
 import { useReminders } from './lib/useReminders'
 import { useScreenScroll } from './lib/screenScroll'
@@ -105,6 +107,11 @@ function App() {
   // The daily reminder lives here, not in Settings: the time zone on its row is kept current at every open.
   const reminderStore = useMemo(() => (client && userId ? supabaseReminderStore(client, userId) : null), [client, userId])
   const reminders = useReminders(reminderStore)
+  // The feature flags that are on for this person: asked once when they are known (src/lib/featureFlags.ts), all off until the answer is in or when it fails.
+  useEffect(() => {
+    if (client && userId) void flagStore.load(userId, () => fetchFlags(client))
+    else flagStore.clear()
+  }, [client, userId])
   const readyData = data.status === 'ready' ? data.data : null
   // Debug has one way in: seven taps on the version row in Settings, remembered in the account's settings (debug_unlocked), and one way out ("Lock Debug").
   const debugUnlocked = readyData?.settings.debugUnlocked ?? false
