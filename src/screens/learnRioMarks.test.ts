@@ -112,10 +112,10 @@ describe('every overlay entry carries the pill, and an ordinary dictionary word 
     expect(card).not.toContain('wc-relation')
   })
 
-  it('the country tag: five overlay entries carry one (three UY, two AR; gafas → lentes is the new UY), the meaning shifts and the regional-only words none', () => {
+  it('the country tag: five overlay entries show one (piscina\'s on its «pileta» line, not by the headword), the meaning shifts and the regional-only words none', () => {
     const tagged = overlay.filter((w) => cardElsewhere(w).includes('wc-tag'))
     expect(tagged).toHaveLength(5)
-    expect(tagged.map((w) => headwordRegion(w)).sort()).toEqual(['ar', 'ar', 'uy', 'uy', 'uy'])
+    expect(tagged.map((w) => headwordRegion(w)).sort()).toEqual(['ar', null, 'uy', 'uy', 'uy'].sort())
     for (const word of [...shifts, ...regionalOnly]) expect(cardElsewhere(word), word.esWord).not.toContain('wc-tag')
   })
 

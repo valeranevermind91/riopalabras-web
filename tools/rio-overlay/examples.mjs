@@ -51,6 +51,10 @@ const lower = (s) => (s ?? '').toLowerCase()
  *      a string match proves nothing about the sense).
  * `overlay` is overlay.v1.json, `dictionary` public/words_enriched.json.
  */
+// Replacements whose STANDARD word leads the card by decision: their dictionary example shows es_word, and a generated sentence with the Rioplatense form would flip the card back.
+// piscina (the owner, 2026-12-07): Uruguay says piscina more; pileta is the Argentine word and stays a line on the card.
+export const STANDARD_LEADS = new Set(['piscina'])
+
 export function selectScope(overlay, dictionary) {
   const byWord = new Map(dictionary.map((d) => [d.es_word, d]))
   const scope = []
@@ -60,6 +64,7 @@ export function selectScope(overlay, dictionary) {
     if (!d) continue
     let reason = null
     if (e.rio_type === 'replacement') {
+      if (STANDARD_LEADS.has(e.es_word)) continue
       if (!findFormRange(stripMarkers(d.example_sentence), e.rio_form, d.pos)) reason = 'replacement: dictionary example lacks the form'
     } else reason = `${e.rio_type}: the sense needs an example`
     if (!reason) continue

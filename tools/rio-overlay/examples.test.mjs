@@ -25,6 +25,7 @@ describe('selectScope', () => {
   it('takes replacements only when the dictionary example lacks the form', () => {
     expect(words).toEqual(expect.arrayContaining(['autobús', 'cigarrillo', 'chico', 'guay', 'portero', 'asilo', 'ayuntamiento', 'armario', 'gafas', 'crío', 'conducir']))
     for (const shown of ['aquí', 'periódico', 'metro', 'coger', 'vuestro', 'trozo', 'vaquero', 'enhorabuena', 'píldora', 'baloncesto', 'sanidad']) expect(words).not.toContain(shown) // the example already shows the form
+    expect(words).not.toContain('piscina') // its example shows piscina on purpose (STANDARD_LEADS)
     expect(scope.filter((s) => s.type === 'replacement').map((s) => s.reason)).toEqual(Array(11).fill('replacement: dictionary example lacks the form'))
   })
 

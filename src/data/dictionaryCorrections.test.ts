@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { findDuplicate } from './customWords'
 import { parseDictionary } from './dictionary'
 import { genderArticle, parseNounGender } from './gender'
 import { headword, highlightTarget } from './headword'
 import { clozeTarget, isPracticeWord } from './practice'
+import { headwordRegion, relationFor } from './relation'
+import { searchWords } from './search'
 import { isInLearnPool } from './stats'
 import { wordStatus } from './wordState'
 import { parseFallbackExamples, parseRioOverlay } from './rio'
@@ -268,5 +271,36 @@ describe('cerdo: the card is «cerdo», not «chancho»', () => {
     expect(pool.map((w) => w.esWord)).not.toContain('cerdo')
     expect(pool.map((w) => headword(w).text)).not.toContain('chancho')
     expect(headword(shipped.find((w) => w.esWord === 'cerdo')!).text).toBe('cerdo')
+  })
+})
+
+describe('piscina: the card is «piscina», «pileta» is the Argentine word', () => {
+  // The owner, 2026-12-07: both are said; Uruguay says piscina more, Argentina says pileta more. The overlay entry stays (replacement pileta, AR), so the card still names pileta and
+  // search, "Add a word" and the bot still find piscina by it. The card leads with piscina because its example now says piscina: a replacement leads only when the sentence shows it.
+  const shipped = parseDictionary(raw, parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))), parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8'))))
+  const piscina = shipped.find((w) => w.esWord === 'piscina')!
+
+  it('leads with piscina, highlights it, blanks it in Cloze and has the article «la»', () => {
+    expect(headword(piscina).text).toBe('piscina')
+    const { sentence, range } = highlightTarget(piscina)
+    expect(sentence).toBe('En verano, siempre vamos a la piscina del club para refrescarnos.')
+    expect(sentence.slice(range!.start, range!.end)).toBe('piscina')
+    expect(clozeTarget(piscina)?.target).toBe('piscina')
+    const gender = parseNounGender(JSON.parse(readFileSync('public/noun_gender.json', 'utf8')))!
+    expect(genderArticle({ ...piscina, gender: gender.get('piscina') })).toBe('la')
+  })
+
+  it('names pileta as the Argentine word, and puts no country tag on piscina', () => {
+    expect(relationFor(piscina)).toMatchObject({ type: 'replacement', rioForm: 'pileta', region: 'ar' })
+    expect(headwordRegion(piscina)).toBeNull()
+  })
+
+  it('is still found by pileta: search, and the duplicate check of "Add a word"', () => {
+    expect(searchWords(shipped, 'pileta').map((h) => [h.word.esWord, h.via])).toContainEqual(['piscina', 'rio_form'])
+    expect(findDuplicate(shipped, 'pileta')?.word.esWord).toBe('piscina')
+  })
+
+  it('leads with piscina when the overlay fails to load, too', () => {
+    expect(headword(word('piscina')).text).toBe('piscina')
   })
 })

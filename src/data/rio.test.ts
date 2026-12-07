@@ -286,9 +286,9 @@ describe('headword with the overlay', () => {
     expect(headwordRegion(w)).toBeNull()
   })
 
-  it('country tags are only on the entries two independent sources support: gurí and ómnibus (UY), subte and pileta (AR); the questionnaire alone sets none, and departamento has none because Uruguayans say it too (decided by hand)', () => {
+  it('country tags are only on the entries two independent sources support: gurí and ómnibus (UY), subte (AR), and none on piscina, whose AR word is a line; the questionnaire alone sets none, and departamento has none because Uruguayans say it too (decided by hand)', () => {
     const tag = (esWord: string) => headwordRegion(entry(esWord))
-    expect([tag('chico'), tag('autobús'), tag('metro'), tag('apartamento'), tag('piscina')]).toEqual(['uy', 'uy', 'ar', null, 'ar'])
+    expect([tag('chico'), tag('autobús'), tag('metro'), tag('apartamento'), tag('piscina')]).toEqual(['uy', 'uy', 'ar', null, null])
     // asked of Uruguayans only, so no tag: Uruguayans saying they use a word does not say Argentines do not
     for (const esWord of ['recoger', 'boleto', 'maya', 'cigarro', 'chance', 'marcador', 'foco', 'guay', 'portero', 'asilo']) expect(tag(esWord), esWord).toBeNull()
   })
@@ -789,15 +789,15 @@ describe('firstGloss over the bundled data: only the glosses with " / " change',
 })
 
 describe('what the overlay does to the dictionary', () => {
-  it('73 words lead with a Rioplatense headword (every replacement), 13 show a note only (meaning_shift, regional_only), 4663 are untouched', () => {
+  it('72 words lead with a Rioplatense headword (every replacement but piscina), 14 show a note only (piscina, meaning_shift, regional_only), 4663 are untouched', () => {
     const withOverlay = words.filter((w) => w.rio)
     const led = withOverlay.filter((w) => headword(w).form === 'rioplatense')
     const noteOnly = withOverlay.filter((w) => headword(w).form === 'standard' && relationFor(w))
-    expect(led).toHaveLength(73)
+    expect(led).toHaveLength(72)
     expect(led.every((w) => w.rio!.type === 'replacement')).toBe(true)
     expect(withOverlay.filter((w) => w.rio!.type === 'replacement')).toHaveLength(73)
-    expect(noteOnly).toHaveLength(13)
-    expect(noteOnly.every((w) => w.rio!.type !== 'replacement')).toBe(true)
+    expect(noteOnly).toHaveLength(14)
+    expect(noteOnly.filter((w) => w.rio!.type === 'replacement').map((w) => w.esWord)).toEqual(['piscina'])
     expect(withOverlay.filter((w) => headword(w).form === 'standard' && !relationFor(w))).toHaveLength(0)
     expect(words.filter((w) => !w.rio)).toHaveLength(words.length - 86)
     for (const w of words.filter((x) => !x.rio)) {

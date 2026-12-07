@@ -99,12 +99,12 @@ describe('the pool today', () => {
   })
 
   it('shows a card on the dictionary\'s example for such an entry: its sentence and the highlighted form', () => {
-    const word = real.find((w) => w.esWord === 'piscina')!
-    const day = Array.from({ length: 142 }, (_, i) => i).map((i) => pickWordOfTheDay(real, new Date(2026, 0, 1 + i, 12))!).findIndex((w) => w.esWord === 'piscina')
+    const word = real.find((w) => w.esWord === 'aquí')!
+    const day = Array.from({ length: 142 }, (_, i) => i).map((i) => pickWordOfTheDay(real, new Date(2026, 0, 1 + i, 12))!).findIndex((w) => w.esWord === 'aquí')
     const card = wordOfTheDay(real, parseSettings({}), new Date(2026, 0, 1 + day, 12))!
     expect(card.word.esWord).toBe(word.esWord)
-    expect(card.headword).toBe('pileta')
-    expect(card.sentence.slice(card.range.start, card.range.end).toLowerCase()).toBe('pileta')
+    expect(card.headword).toBe('acá')
+    expect(card.sentence.slice(card.range.start, card.range.end).toLowerCase()).toBe('acá')
   })
 })
 
