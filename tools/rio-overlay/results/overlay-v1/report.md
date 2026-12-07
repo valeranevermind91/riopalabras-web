@@ -211,6 +211,8 @@ A `region` (and an `alt_region` with its `alt_form`) is set only when at least t
   - country label uy kept for «gurí»: B + Claude (2 independent families) say the other country does not use it
 - **metro** → subte (accepted): ar → ar
   - country label ar kept for «subte» by an extralinguistic reason, NOT by the two-source rule (Claude says it; against: A + B have it in both countries; DAMER labels it for both countries (any sense)): there is no subway in Uruguay, so "subte" can only name a foreign system there
+- **apartamento** → departamento (accepted): ar → ar
+  - country label ar kept for «departamento»: A + Claude (2 independent families) say the other country does not use it; against: B has it in both countries; DAMER labels it for both countries (any sense)
 - **autobús** → ómnibus (accepted): uy + colectivo @ar → uy + colectivo @ar
   - country label uy kept for «ómnibus»: A + B + Claude (2 independent families) say the other country does not use it
   - alt_form «colectivo» (ar) kept: A + B + Claude say the other country does not use it
@@ -323,7 +325,7 @@ Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose 
 - periódico → diario: Diario is the everyday word for newspaper. Periódico is understood but sounds formal, bookish, or like a translation.
 - alcalde → intendente: Intendente is the traditional title. Alcalde sounds foreign in Argentina, though Uruguay recently introduced it for a lower municipal role.
 - tontería → boludez: Boludez or pavada are the go-to everyday terms. Tontería is understood and sometimes used to avoid swearing, but it is much less frequent.
-- apartamento → departamento: apartamento does occur in the region, in another sense or less often, so "rarely used here" would be false (decided by hand)
+- apartamento → departamento @ar: apartamento does occur in the region, in another sense or less often, so "rarely used here" would be false (decided by hand)
 - carretera → ruta: carretera has another everyday sense in the region (decided by hand)
 - escoger → elegir: escoger does occur in the region, in another sense or less often, so "rarely used here" would be false (decided by hand)
 - mando → control remoto: mando has another everyday sense in the region (decided by hand)

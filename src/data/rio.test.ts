@@ -250,7 +250,7 @@ describe('headword with the overlay', () => {
   it.each([
     ['aquí', 'acá'],
     ['periódico', 'diario'],
-    ['metro', 'subte'],
+    ['carretera', 'ruta'],
     ['vosotros', 'ustedes'],
     ['vuestro', 'su'],
     ['coger', 'agarrar'],
@@ -272,10 +272,11 @@ describe('headword with the overlay', () => {
     expect(highlighted(w)).toBe('pucho')
   })
 
-  it('metro → subte carries the AR tag; aquí → acá carries none', () => {
-    expect(headwordRegion(entry('metro'))).toBe('ar')
+  it('metro keeps its headword and names subte on an AR line; aquí → acá carries no tag', () => {
+    expect(headword(entry('metro')).text).toBe('metro')
+    expect(headwordRegion(entry('metro'))).toBeNull()
+    expect(relationFor(entry('metro'))).toMatchObject({ rioForm: 'subte', region: 'ar' })
     expect(headwordRegion(entry('aquí'))).toBeNull()
-    expect(entry('metro').rio?.region).toBe('ar')
   })
 
   it('foco is a meaning_shift: headword stays, there is no alternative form and no country tag (both countries use it)', () => {
@@ -286,9 +287,10 @@ describe('headword with the overlay', () => {
     expect(headwordRegion(w)).toBeNull()
   })
 
-  it('country tags are only on the entries two independent sources support: gurí and ómnibus (UY), subte (AR), and none on piscina, whose AR word is a line; the questionnaire alone sets none, and departamento has none because Uruguayans say it too (decided by hand)', () => {
+  it('country tags are only on the entries two independent sources support: gurí and ómnibus (UY); none on metro, apartamento and piscina, whose AR word is a line under them; the questionnaire alone sets none', () => {
     const tag = (esWord: string) => headwordRegion(entry(esWord))
-    expect([tag('chico'), tag('autobús'), tag('metro'), tag('apartamento'), tag('piscina')]).toEqual(['uy', 'uy', 'ar', null, null])
+    expect([tag('chico'), tag('autobús'), tag('metro'), tag('apartamento'), tag('piscina')]).toEqual(['uy', 'uy', null, null, null])
+    expect(['metro', 'apartamento', 'piscina'].map((w) => entry(w).rio?.region)).toEqual(['ar', 'ar', 'ar'])
     // asked of Uruguayans only, so no tag: Uruguayans saying they use a word does not say Argentines do not
     for (const esWord of ['recoger', 'boleto', 'maya', 'cigarro', 'chance', 'marcador', 'foco', 'guay', 'portero', 'asilo']) expect(tag(esWord), esWord).toBeNull()
   })
@@ -406,7 +408,7 @@ describe('highlight with the overlay', () => {
     ['periódico', 'diario'],
     ['vosotros', 'Ustedes'],
     ['vuestro', 'su'],
-    ['metro', 'subte'],
+    ['metro', 'metro'],
     ['cigarrillo', 'pucho'],
     ['autobús', 'ómnibus'],
     ['foco', 'foco'],
@@ -789,15 +791,15 @@ describe('firstGloss over the bundled data: only the glosses with " / " change',
 })
 
 describe('what the overlay does to the dictionary', () => {
-  it('72 words lead with a Rioplatense headword (every replacement but piscina), 14 show a note only (piscina, meaning_shift, regional_only), 4663 are untouched', () => {
+  it('70 words lead with a Rioplatense headword (every replacement but metro, apartamento and piscina), 16 show a note only (those three, meaning_shift, regional_only), 4663 are untouched', () => {
     const withOverlay = words.filter((w) => w.rio)
     const led = withOverlay.filter((w) => headword(w).form === 'rioplatense')
     const noteOnly = withOverlay.filter((w) => headword(w).form === 'standard' && relationFor(w))
-    expect(led).toHaveLength(72)
+    expect(led).toHaveLength(70)
     expect(led.every((w) => w.rio!.type === 'replacement')).toBe(true)
     expect(withOverlay.filter((w) => w.rio!.type === 'replacement')).toHaveLength(73)
-    expect(noteOnly).toHaveLength(14)
-    expect(noteOnly.filter((w) => w.rio!.type === 'replacement').map((w) => w.esWord)).toEqual(['piscina'])
+    expect(noteOnly).toHaveLength(16)
+    expect(noteOnly.filter((w) => w.rio!.type === 'replacement').map((w) => w.esWord)).toEqual(['metro', 'apartamento', 'piscina'])
     expect(withOverlay.filter((w) => headword(w).form === 'standard' && !relationFor(w))).toHaveLength(0)
     expect(words.filter((w) => !w.rio)).toHaveLength(words.length - 86)
     for (const w of words.filter((x) => !x.rio)) {

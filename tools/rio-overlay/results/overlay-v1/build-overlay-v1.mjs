@@ -177,7 +177,7 @@ for (const [w, id] of Object.entries(REJECT)) {
 // manual triage (Valera): accepted replacements, rejected non-dialect differences, and words deliberately left pending
 const MANUAL_ACCEPT = {
   aquí: { form: 'acá' }, quizá: { form: 'capaz' }, quizás: { form: 'capaz' }, vuestro: { form: 'su' }, vosotros: { form: 'ustedes' },
-  metro: { form: 'subte', region: 'ar' }, apartamento: { form: 'departamento' }, escoger: { form: 'elegir' },
+  metro: { form: 'subte', region: 'ar' }, apartamento: { form: 'departamento', region: 'ar' }, escoger: { form: 'elegir' },
   cabello: { form: 'pelo' }, carro: { form: 'auto' },
   // tú / contigo: type changed from "form" to "replacement" by decision, so the card leads with vos / con vos.
   // The notes are written here, by hand, as asked: they name the standard (Peninsular) form.
@@ -429,6 +429,19 @@ for (const w of words) {
   regionLog.push({ es_word: w, rio_form: o.rio_form, status: o.status, before, after: { region: o.region, alt_form: o.alt_form, alt_region: o.alt_region }, lines: r.log })
 }
 for (const w of Object.keys(EXTRALINGUISTIC_LABELS)) if (!usedExceptions.has(w)) throw new Error(`extralinguistic label for ${w} was not used: remove it or fix the entry`)
+
+// An "also" form set by the owner, who lives in Uruguay. Applied AFTER rule 4c, which would drop it (none of the sources was asked about it).
+// apartamento (2026-12-07): Uruguay says apartamento, and «apto» for short; «departamento» there is mainly the administrative division, and is the Argentine word for a flat.
+const OWNER_ALTS = {
+  apartamento: { alt_form: 'apto', alt_region: 'uy', reason: 'Uruguay says apartamento, also «apto»; «departamento» there is mainly the administrative division (2026-12-07)' },
+}
+for (const [w, ov] of Object.entries(OWNER_ALTS)) {
+  const o = result.get(w)
+  if (!o || o.status !== 'accepted' || !o.region) throw new Error(`owner alt for ${w}: expected an accepted entry with a country label`)
+  o.alt_form = ov.alt_form
+  o.alt_region = ov.alt_region
+  o.evidence.push(`alt_form «${ov.alt_form}» (${ov.alt_region}) by the owner's decision, NOT by the two-source rule: ${ov.reason}`)
+}
 
 // ---------------------------------------------------------------- rule 5: validator
 const validatorIssues = []

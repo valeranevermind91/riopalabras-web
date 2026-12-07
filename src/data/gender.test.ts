@@ -49,7 +49,7 @@ describe('the data file', () => {
     expect(gender.get('estudiante')?.article).toBe('el/la')
     expect(gender.get('gafas')).toEqual({ article: 'los', form: 'lentes' }) // plural, and the Rioplatense word leads
     expect(gender.get('gracias')).toEqual({ article: 'las', form: 'gracias' })
-    expect(gender.get('metro')).toEqual({ article: 'el', form: 'subte' }) // the Rioplatense form leads, so it is the form the article belongs to
+    expect(gender.get('metro')).toEqual({ article: 'el', form: 'metro' }) // «metro» leads its card; subte is a line under it
   })
 
   it('has the owner\'s decisions: these get the article given, the words he listed get none', () => {
@@ -116,11 +116,11 @@ describe('genderArticle: the article of the word as the card shows it', () => {
   })
 
   it('is null when the card shows another form than the one the entry was made for (the overlay did not lead, so the Rioplatense word\'s article would be wrong)', () => {
-    const metro = word('metro')
-    expect(headword(metro).text).toBe('subte')
-    expect(genderArticle(metro)).toBe('el')
-    const withoutOverlay = noun('metro', 'el', 'subte') // the same entry on a card whose headword is "metro"
-    expect(headword(withoutOverlay).text).toBe('metro')
+    const gafas = word('gafas')
+    expect(headword(gafas).text).toBe('lentes')
+    expect(genderArticle(gafas)).toBe('los')
+    const withoutOverlay = noun('gafas', 'los', 'lentes') // the same entry on a card whose headword is "gafas"
+    expect(headword(withoutOverlay).text).toBe('gafas')
     expect(genderArticle(withoutOverlay)).toBeNull()
   })
 

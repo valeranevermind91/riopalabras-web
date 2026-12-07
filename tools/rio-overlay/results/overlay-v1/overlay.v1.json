@@ -847,9 +847,9 @@
     "rank": 1339,
     "rio_type": "replacement",
     "rio_form": "departamento",
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
+    "alt_form": "apto",
+    "alt_region": "uy",
+    "region": "ar",
     "register": "neutral",
     "notes": null,
     "std_meaning": null,
@@ -871,6 +871,8 @@
       "B: replacement: departamento (high)",
       "Claude: replacement: departamento @ar (high)",
       "legacy: departamento",
+      "country label ar kept for «departamento»: A + Claude (2 independent families) say the other country does not use it; against: B has it in both countries; DAMER labels it for both countries (any sense)",
+      "alt_form «apto» (uy) by the owner's decision, NOT by the two-source rule: Uruguay says apartamento, also «apto»; «departamento» there is mainly the administrative division (2026-12-07)",
       "std_usage not_used (gemini-3.1-pro-preview): Argentines exclusively say departamento or depto. Apartamento sounds like a translation or foreign Spanish.",
       "std_usage less_common by manual override (Valera): apartamento does occur in the region, in another sense or less often, so \"rarely used here\" would be false (decided by hand)"
     ]

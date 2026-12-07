@@ -72,7 +72,7 @@ describe('headwordDecision (what the preview explains)', () => {
   const by = (w: string) => words.find((x) => x.esWord === w)!
   it.each([
     ['aquí', true, 'dictionary-example-has-form', 'acá', 'dictionary'],
-    ['metro', true, 'dictionary-example-has-form', 'subte', 'dictionary'],
+    ['metro', false, 'no-example-has-form', null, 'dictionary'],
     ['cigarrillo', true, 'overlay-example-has-form', 'pucho', 'overlay'],
     ['autobús', true, 'overlay-example-has-form', 'ómnibus', 'overlay'],
     ['guapo', false, 'not-replacement', null, 'overlay'],

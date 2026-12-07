@@ -10980,14 +10980,14 @@
     "pos": "n",
     "frequency": 57423,
     "rank": 792,
-    "en_translation": "subway, meter (unit of measurement)",
-    "ru_translation": "метро, метр",
+    "en_translation": "meter (unit of measurement), subway",
+    "ru_translation": "метр, метро",
     "es_rioplatense": "subte",
     "is_rioplatense_variant": true,
-    "example_sentence": "Vamos en **subte** para evitar el tráfico.",
-    "example_translation_en": "Let's go by subway to avoid traffic.",
-    "example_translation_ru": "Поедем на метро, чтобы избежать пробок.",
-    "word_form_in_example": "subte"
+    "example_sentence": "La mesa mide un **metro** de largo.",
+    "example_translation_en": "The table is one meter long.",
+    "example_translation_ru": "Длина стола — один метр.",
+    "word_form_in_example": "metro"
   },
   {
     "es_word": "entrada",
@@ -18460,10 +18460,10 @@
     "ru_translation": "квартира",
     "es_rioplatense": "departamento",
     "is_rioplatense_variant": true,
-    "example_sentence": "Me mudé a un **departamento** más grande en Palermo.",
+    "example_sentence": "Me mudé a un **apartamento** más grande en Palermo.",
     "example_translation_en": "I moved to a bigger apartment in Palermo.",
     "example_translation_ru": "Я переехал в большую квартиру в Палермо.",
-    "word_form_in_example": "departamento"
+    "word_form_in_example": "apartamento"
   },
   {
     "es_word": "acceso",

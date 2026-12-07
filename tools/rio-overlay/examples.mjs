@@ -53,7 +53,8 @@ const lower = (s) => (s ?? '').toLowerCase()
  */
 // Replacements whose STANDARD word leads the card by decision: their dictionary example shows es_word, and a generated sentence with the Rioplatense form would flip the card back.
 // piscina (the owner, 2026-12-07): Uruguay says piscina more; pileta is the Argentine word and stays a line on the card.
-export const STANDARD_LEADS = new Set(['piscina'])
+// metro and apartamento (the same day): in Uruguay metro is mostly the meter and a flat is an apartamento; subte and departamento are the Argentine words.
+export const STANDARD_LEADS = new Set(['piscina', 'metro', 'apartamento'])
 
 export function selectScope(overlay, dictionary) {
   const byWord = new Map(dictionary.map((d) => [d.es_word, d]))

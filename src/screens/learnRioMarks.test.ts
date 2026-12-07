@@ -26,6 +26,7 @@ const queue = createWriteQueue({ sendProgress: async () => {}, sendSettings: asy
 const learnable = words.filter((w) => w.rio && isInLearnPool(w))
 
 const withRegion = (region: 'uy' | 'ar') => learnable.find((w) => headword(w).form === 'rioplatense' && headwordRegion(w) === region)!
+const arLine = learnable.find((w) => w.esWord === 'metro')! // keeps its headword; the Argentine word, with its tag, is a line under it
 const noRegion = learnable.find((w) => headword(w).form === 'rioplatense' && headwordRegion(w) === null)!
 const boleto = learnable.find((w) => w.esWord === 'boleto')! // a meaning shift: it looks ordinary and means something else here
 const ordinary = words.find((w) => w.esWord === 'casa' && !w.rio)! // an ordinary dictionary word
@@ -41,7 +42,7 @@ afterEach(() => setLanguage('en'))
 
 describe('the Learn card shows what makes a word Rioplatense, as the other surfaces do', () => {
   it('there are real words of each kind to check (so none of this is vacuous)', () => {
-    for (const word of [withRegion('uy'), withRegion('ar'), noRegion, boleto, ordinary]) expect(word).toBeDefined()
+    for (const word of [withRegion('uy'), arLine, noRegion, boleto, ordinary]) expect(word).toBeDefined()
     expect([shifts.length, regionalOnly.length]).toEqual([11, 2])
   })
 
@@ -50,9 +51,10 @@ describe('the Learn card shows what makes a word Rioplatense, as the other surfa
     expect(uy).toContain('<span class="wc-rio">Rioplatense</span>')
     expect(uy).toContain('<span class="wc-tag" title="Used in Uruguay">UY</span>')
     expect(uy.indexOf('wc-rio')).toBeLessThan(uy.indexOf('wc-tag')) // the pill first, then the region
-    const ar = metaOf(learnCard(withRegion('ar')))
-    expect(ar).toContain('<span class="wc-rio">Rioplatense</span>')
-    expect(ar).toContain('<span class="wc-tag" title="Used in Argentina">AR</span>')
+    const ar = learnCard(arLine) // no headword carries AR today: it is on the line of the Argentine word
+    expect(metaOf(ar)).toContain('<span class="wc-rio">Rioplatense</span>')
+    expect(metaOf(ar)).not.toContain('wc-tag')
+    expect(ar).toContain('<span>subte</span> <span class="wc-tag" title="Used in Argentina">AR</span>')
   })
 
   it('a Rioplatense word with no region: the pill, and nothing in place of the region (no tag, no "unknown")', () => {
@@ -70,7 +72,7 @@ describe('the Learn card shows what makes a word Rioplatense, as the other surfa
   })
 
   it('the marks are exactly the ones every other surface draws for the same word: Learn\'s card holds the card the word has elsewhere', () => {
-    for (const word of [withRegion('uy'), withRegion('ar'), noRegion, boleto, ordinary]) {
+    for (const word of [withRegion('uy'), arLine, noRegion, boleto, ordinary]) {
       const learn = learnCard(word)
       expect(learn, word.esWord).toContain(cardElsewhere(word)) // the very same markup, from the same component
       expect(metaOf(learn)).toBe(metaOf(cardElsewhere(word)))
@@ -95,7 +97,7 @@ describe('the Learn card shows what makes a word Rioplatense, as the other surfa
 describe('every overlay entry carries the pill, and an ordinary dictionary word carries nothing', () => {
   const overlay = words.filter((w) => w.rio)
 
-  it('all 86 overlay entries do: the local headwords (73), the meaning shifts (11) and the two regional-only words', () => {
+  it('all 86 overlay entries do: the local headwords (70), the three that keep the standard word, the meaning shifts (11) and the two regional-only words', () => {
     expect(overlay).toHaveLength(86)
     for (const word of overlay) expect(isRioplatenseWord(word), word.esWord).toBe(true)
     for (const word of overlay) expect(cardElsewhere(word), word.esWord).toContain('<span class="wc-rio">Rioplatense</span>')
@@ -112,10 +114,10 @@ describe('every overlay entry carries the pill, and an ordinary dictionary word 
     expect(card).not.toContain('wc-relation')
   })
 
-  it('the country tag: five overlay entries show one (piscina\'s on its «pileta» line, not by the headword), the meaning shifts and the regional-only words none', () => {
+  it('the country tag: six overlay entries show one (metro, apartamento and piscina on the line under the word, not by it), the meaning shifts and the regional-only words none', () => {
     const tagged = overlay.filter((w) => cardElsewhere(w).includes('wc-tag'))
-    expect(tagged).toHaveLength(5)
-    expect(tagged.map((w) => headwordRegion(w)).sort()).toEqual(['ar', null, 'uy', 'uy', 'uy'].sort())
+    expect(tagged).toHaveLength(6)
+    expect(tagged.map((w) => headwordRegion(w)).sort()).toEqual([null, null, null, 'uy', 'uy', 'uy'].sort())
     for (const word of [...shifts, ...regionalOnly]) expect(cardElsewhere(word), word.esWord).not.toContain('wc-tag')
   })
 
@@ -132,7 +134,7 @@ describe('every overlay entry carries the pill, and an ordinary dictionary word 
   })
 
   it('only a meaning shift says it: not a local headword, not a regional-only word, not an ordinary word', () => {
-    for (const word of [withRegion('uy'), withRegion('ar'), noRegion, ...regionalOnly, ordinary]) expect(cardElsewhere(word), word.esWord).not.toContain('wc-shift')
+    for (const word of [withRegion('uy'), arLine, noRegion, ...regionalOnly, ordinary]) expect(cardElsewhere(word), word.esWord).not.toContain('wc-shift')
   })
 
   it('in Russian: the pill «риоплатское» and the line «В этом регионе другое значение», above «Обычное значение»', () => {

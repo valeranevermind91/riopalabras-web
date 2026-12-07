@@ -304,3 +304,33 @@ describe('piscina: the card is «piscina», «pileta» is the Argentine word', (
     expect(headword(word('piscina')).text).toBe('piscina')
   })
 })
+
+describe('metro and apartamento: the card is the standard word, subte and departamento are the Argentine ones', () => {
+  // The owner, 2026-12-07, the same change as piscina. In Uruguay «metro» is the normal word and mostly the meter (there is no subway); a flat is an «apartamento», «apto» for short, and
+  // «departamento» is mainly the administrative division (Maldonado). The overlay entries stay, so the cards still name the Argentine word and it still finds them.
+  const shipped = parseDictionary(raw, parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))), parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8'))))
+  const card = (esWord: string) => shipped.find((w) => w.esWord === esWord)!
+  const gender = parseNounGender(JSON.parse(readFileSync('public/noun_gender.json', 'utf8')))!
+
+  it.each(['metro', 'apartamento'])('%s leads its card, is highlighted, blanked in Cloze and has «el»', (esWord) => {
+    const w = card(esWord)
+    expect(headword(w).text).toBe(esWord)
+    const { sentence, range } = highlightTarget(w)
+    expect(sentence.slice(range!.start, range!.end)).toBe(esWord)
+    expect(clozeTarget(w)?.target).toBe(esWord)
+    expect(headwordRegion(w)).toBeNull()
+    expect(genderArticle({ ...w, gender: gender.get(esWord) })).toBe('el')
+    expect(headword(word(esWord)).text).toBe(esWord) // and when the overlay fails to load
+  })
+
+  it('metro gives the meter again, first, with an example of it', () => {
+    expect(entry('metro')).toMatchObject({ en_translation: 'meter (unit of measurement), subway', ru_translation: 'метр, метро', example_sentence: 'La mesa mide un **metro** de largo.' })
+    expect(relationFor(card('metro'))).toMatchObject({ rioForm: 'subte', region: 'ar' })
+    expect(findDuplicate(shipped, 'subte')?.word.esWord).toBe('metro')
+  })
+
+  it('apartamento names departamento (AR) and also apto (UY)', () => {
+    expect(relationFor(card('apartamento'))).toMatchObject({ rioForm: 'departamento', region: 'ar', altForm: 'apto', altRegion: 'uy' })
+    expect(findDuplicate(shipped, 'apto')?.word.esWord).toBe('apartamento')
+  })
+})

@@ -65,10 +65,10 @@ describe('headword: falls back to es_word', () => {
     }
   })
 
-  it('applies to exactly 108 of the 129 Rioplatense entries (the audit figure)', () => {
+  it('applies to exactly 106 of the 129 Rioplatense entries (the audit figure)', () => {
     const withRio = dictionary.filter((w) => w.esRioplatense !== null)
     expect(withRio).toHaveLength(129)
-    expect(withRio.filter((w) => headword(w).form === 'rioplatense')).toHaveLength(108) // 109 until piscina's example said piscina
+    expect(withRio.filter((w) => headword(w).form === 'rioplatense')).toHaveLength(106) // 109 until the examples of piscina, metro and apartamento said the standard word
   })
 })
 

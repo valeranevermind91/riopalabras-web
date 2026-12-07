@@ -53,8 +53,8 @@ describe('the article before the headword', () => {
   })
 
   it('the article is the one of the form the card leads with: the Rioplatense word\'s article on a card that leads with it, none on one that does not', () => {
-    expect(headword(word('metro')).text).toBe('subte')
-    expect(card(word('metro'))).toContain('<span class="wc-article">el</span> subte</h2>')
+    expect(headword(word('gafas')).text).toBe('lentes')
+    expect(card(word('gafas'))).toContain('<span class="wc-article">los</span> lentes</h2>')
     expect(card(word('tontería'))).not.toContain('wc-article') // the entry is for another word than the one the card leads with
   })
 
