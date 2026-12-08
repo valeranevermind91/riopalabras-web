@@ -42,14 +42,6 @@ describe('words removed from the dictionary', () => {
   })
 })
 
-describe('jo: a short gloss, not a sentence', () => {
-  it('reads like a gloss in both languages and says it is mild and from Spain', () => {
-    const jo = entry('jo')!
-    expect(jo.en_translation).toBe('damn!, darn! (mild; Spain)')
-    expect(jo.ru_translation).toBe('чёрт!, блин! (мягко; Испания)')
-  })
-})
-
 describe('pa: a preposition ("para" shortened), not a noun', () => {
   it('is a preposition like para, so it is reference only: not offered in Learn, not in Review or practice', () => {
     expect(entry('pa')!.pos).toBe('prep')
@@ -113,8 +105,8 @@ describe('the clean-up after the gender study', () => {
       expect(entry(taught)).toBeDefined()
     })
 
-    it('the dictionary has 4743 entries: the 4749 it had, less these six and repente, which came back as "de repente"', () => {
-      expect(raw.length).toBe(4743)
+    it('the dictionary has 4742 entries: the 4749 it had, less these six and jo (removed later), and repente, which came back as "de repente"', () => {
+      expect(raw.length).toBe(4742)
     })
   })
 
@@ -405,5 +397,36 @@ describe('malla (was keyed "maya") and the sentences that still had the Argentin
     expect(clozeTarget(word('utilizar'))?.target).toBe('utilizar') // the sentence uses the card's own word
     expect(entry('conveniente')).toMatchObject({ example_sentence: 'A esa hora es más **conveniente** ir en ómnibus que en auto.', example_translation_ru: 'В это время удобнее ехать на автобусе, чем на машине.' })
     expect((entry('complejo') as unknown as { example_sentence: string }).example_sentence).toContain('tiene piscina')
+  })
+})
+
+describe('vacaciones and profundizar (renamed), jo (removed)', () => {
+  // The owner, 2026-12-07. «vacación» was taught with the plural everyone says, so the plural is the key (as with ganas). «profundar» is a rare variant of «profundizar», whose
+  // sentence the card already carried. «jo» is an exclamation from Spain, not said in Uruguay.
+  const shipped = parseDictionary(raw, parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))), parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8'))), parseNounGender(JSON.parse(readFileSync('public/noun_gender.json', 'utf8'))))
+  const card = (esWord: string) => shipped.find((w) => w.esWord === esWord)!
+
+  it.each(['vacación', 'profundar', 'jo'])('%s is in no shipped data file, not in the fallback source and has no article', (esWord) => {
+    expect(entry(esWord), 'dictionary').toBeUndefined()
+    expect((JSON.parse(readFileSync('public/examples_fallback.json', 'utf8')) as { es_word: string }[]).map((e) => e.es_word)).not.toContain(esWord)
+    expect(Object.keys(JSON.parse(readFileSync('tools/rio-overlay/results/overlay-v1/examples.fallback.json', 'utf8')).examples)).not.toContain(esWord)
+    expect((JSON.parse(readFileSync('public/rio_overlay.json', 'utf8')) as { es_word: string }[]).map((e) => e.es_word)).not.toContain(esWord)
+    expect(Object.keys(JSON.parse(readFileSync('public/noun_gender.json', 'utf8')).e)).not.toContain(esWord)
+  })
+
+  it.each([
+    ['vacaciones', 'n', 'vacation, holidays', 'отпуск, каникулы', 'Nos vamos de vacaciones a la costa en enero.'],
+    ['profundizar', 'v', 'to deepen, to delve into', 'углублять, углубляться', 'Tenemos que profundizar en el tema para entenderlo bien.'],
+  ])('%s is the key, and its card shows, highlights and blanks it', (esWord, pos, en, ru, sentence) => {
+    expect(entry(esWord)).toMatchObject({ pos, en_translation: en, ru_translation: ru, es_rioplatense: null, is_rioplatense_variant: false })
+    expect(headword(card(esWord)).text).toBe(esWord)
+    const shown = highlightTarget(card(esWord))
+    expect(shown.sentence).toBe(sentence)
+    expect(shown.sentence.slice(shown.range!.start, shown.range!.end)).toBe(esWord)
+    expect(clozeTarget(card(esWord))?.target).toBe(esWord)
+  })
+
+  it('vacaciones is said with «las»', () => {
+    expect(genderArticle(card('vacaciones'))).toBe('las')
   })
 })

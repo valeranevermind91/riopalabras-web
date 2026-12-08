@@ -317,7 +317,7 @@ describe('headword with the overlay', () => {
     expect(headword(w)).toEqual({ text: 'mona', form: 'standard', secondary: null })
     expect(relationFor(w)).toBeNull()
     expect(translationsFor(w)).toEqual({ en: w.enTranslation, ru: w.ruTranslation })
-    for (const rejected of ['polla', 'picado', 'puto', 'hermoso', 'bello', 'rostro', 'empleo', 'vacación', 'norteamericano']) {
+    for (const rejected of ['polla', 'picado', 'puto', 'hermoso', 'bello', 'rostro', 'empleo', 'norteamericano']) {
       expect(entry(rejected).rio).toBeNull()
     }
   })
@@ -572,9 +572,9 @@ describe('fallback examples (pass 3)', () => {
   const withFallback = words.filter((w) => w.fallbackExample)
   const SAMPLE = ['niño', 'esposo', 'mona', 'tarta', 'deprisa', 'garaje', 'muchacho', 'hermoso', 'sofá']
 
-  it('the file has 33 examples (32 generated, plus fila written by hand), none for an overlay word', () => {
-    expect(rawFallback).toHaveLength(33)
-    expect(withFallback).toHaveLength(33)
+  it('the file has 31 examples (30 generated, plus fila written by hand), none for an overlay word', () => {
+    expect(rawFallback).toHaveLength(31)
+    expect(withFallback).toHaveLength(31)
     expect(withFallback.filter((w) => w.rio)).toEqual([])
     expect(entry('casa').fallbackExample).toBeNull()
     expect(entry('ser').fallbackExample).toBeNull() // an irregular form of itself (sos): nothing to fix

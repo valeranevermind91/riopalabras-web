@@ -65,10 +65,10 @@ describe('headword: falls back to es_word', () => {
     }
   })
 
-  it('applies to exactly 104 of the 128 Rioplatense entries (the audit figure)', () => {
+  it('applies to exactly 101 of the 125 Rioplatense entries (the audit figure)', () => {
     const withRio = dictionary.filter((w) => w.esRioplatense !== null)
-    expect(withRio).toHaveLength(128)
-    expect(withRio.filter((w) => headword(w).form === 'rioplatense')).toHaveLength(104) // 109 until the examples of piscina, metro, apartamento and utilizar said the standard word, and maya became malla
+    expect(withRio).toHaveLength(125)
+    expect(withRio.filter((w) => headword(w).form === 'rioplatense')).toHaveLength(101) // 109 until the examples of piscina, metro, apartamento and utilizar said the standard word, maya became malla, vacación and profundar were renamed and jo removed
   })
 })
 

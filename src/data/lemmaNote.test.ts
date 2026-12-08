@@ -82,9 +82,8 @@ describe('nothing is said when it would not be true', () => {
     expect(lemmaOfForm(makeWord('comer', { pos: 'v' }), 'comer algo')).toBeNull()
   })
 
-  it('a plural that the dictionary lists as a replacement is still a plural: vacaciones / vacación (the overlay failed to load, the legacy field names it)', () => {
-    expect(noteFor(legacy, 'vacación')).toBe('vacación')
-    expect(noteFor(dictionary, 'vacación')).toBe('vacación')
+  it('a plural that is also listed as a replacement is still a plural: vacaciones / vacación (no dictionary word is listed this way since vacación was renamed)', () => {
+    expect(lemmaOfForm(makeWord('vacación', { pos: 'n', esRioplatense: 'vacaciones' }), 'vacaciones')).toBe('vacación')
   })
 
   it('the legacy field is read when the overlay is not there: auto / coche is still left out', () => {

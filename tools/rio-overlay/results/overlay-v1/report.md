@@ -1,16 +1,16 @@
 # Overlay v1 report
 
-130 entries (the 129 stage-1 words, plus conducir added by hand). Client export: 85 entries (status accepted and rio_type not none).
+127 entries (the 126 stage-1 words, plus conducir added by hand). Client export: 85 entries (status accepted and rio_type not none).
 
 ## Counts
 
 | status | entries | by rio_type |
 |---|---|---|
-| accepted | 100 | replacement 72, none 15, meaning_shift 11, regional_only 2 |
+| accepted | 98 | replacement 72, none 13, meaning_shift 11, regional_only 2 |
 | pending | 18 | replacement 7, none 7, meaning_shift 3, regional_only 1 |
-| rejected | 12 | none 12 |
+| rejected | 11 | none 11 |
 
-By rio_type overall: replacement 79, none 34, meaning_shift 14, regional_only 3.
+By rio_type overall: replacement 79, none 31, meaning_shift 14, regional_only 3.
 
 ## Base used per entry
 
@@ -35,7 +35,6 @@ Base = run A (`stage1.merged.json`; the one entry A failed validation on, aparta
 - cerdo: A (type none; register kept from A)
 - escoger: A, manual accept
 - empleo: A (type none; register kept from A)
-- vacación: A (type none; register kept from A)
 - norteamericano: A (type none; register kept from A)
 - cabello: A, manual accept
 - puto: A (type none; register kept from A)
@@ -70,7 +69,6 @@ Base = run A (`stage1.merged.json`; the one entry A failed validation on, aparta
 - rostro (rank 1304): manual reject (Valera): not a dialect difference
 - cerdo (rank 1391): rejected by the owner (2026-12-03): the everyday word in Uruguay is cerdo; stage 1 had replacement chancho (3-way agree, DAMER: «chancho» has Ar and Ur labels, which shows it exists there and not that it is the everyday word)
 - empleo (rank 1399): manual reject (Valera): not a dialect difference
-- vacación (rank 1432): manual reject (Valera): not a dialect difference
 - norteamericano (rank 1522): manual reject (Valera): not a dialect difference
 - puto (rank 1747): questionnaire n=8, yes=5 (REMOVE), rejected by decision
 - fila (rank 1973): manual reject (Valera): not a dialect difference

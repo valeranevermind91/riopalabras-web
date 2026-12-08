@@ -1045,33 +1045,6 @@
     ]
   },
   {
-    "es_word": "vacación",
-    "rank": 1432,
-    "rio_type": "none",
-    "rio_form": null,
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
-    "register": "neutral",
-    "notes": null,
-    "std_meaning": null,
-    "translation": null,
-    "confidence": "high",
-    "status": "rejected",
-    "flags": [],
-    "std_usage": null,
-    "std_usage_reason": null,
-    "example": null,
-    "example_review": null,
-    "evidence": [
-      "manual reject (Valera): not a dialect difference",
-      "rejected proposal context, A: none (high)",
-      "rejected proposal context, B: form: vacaciones (high)",
-      "rejected proposal context, Claude: none (high)",
-      "rejected proposal context, legacy: vacaciones"
-    ]
-  },
-  {
     "es_word": "mando",
     "rank": 1472,
     "rio_type": "replacement",
@@ -1306,29 +1279,6 @@
       "3-way agree",
       "std_usage not_used (gemini-3.1-pro-preview): 'Pastel' refers to specific savory dishes like pastel de papa. For sweet cakes, it sounds like a TV dub; 'torta' is the true everyday word.",
       "std_usage less_common by manual override (Valera): pastel does occur in the region, in another sense or less often, so \"rarely used here\" would be false (decided by hand)"
-    ]
-  },
-  {
-    "es_word": "profundar",
-    "rank": 1789,
-    "rio_type": "none",
-    "rio_form": null,
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
-    "register": "neutral",
-    "notes": null,
-    "std_meaning": null,
-    "translation": null,
-    "confidence": "high",
-    "status": "accepted",
-    "flags": [],
-    "std_usage": null,
-    "std_usage_reason": null,
-    "example": null,
-    "example_review": null,
-    "evidence": [
-      "3-way agree"
     ]
   },
   {
@@ -2240,29 +2190,6 @@
       "A: replacement: coger (high)",
       "std_usage not_used (gemini-3.1-pro-preview): Follar is recognized as slang from Spain; locals use coger or other regional slang for sexual intercourse.",
       "std_usage less_common by manual override (Valera): follar does occur in the region, in another sense or less often, so \"rarely used here\" would be false (decided by hand)"
-    ]
-  },
-  {
-    "es_word": "jo",
-    "rank": 3029,
-    "rio_type": "none",
-    "rio_form": null,
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
-    "register": "informal",
-    "notes": null,
-    "std_meaning": null,
-    "translation": null,
-    "confidence": "high",
-    "status": "accepted",
-    "flags": [],
-    "std_usage": null,
-    "std_usage_reason": null,
-    "example": null,
-    "example_review": null,
-    "evidence": [
-      "3-way agree"
     ]
   },
   {

@@ -229,7 +229,7 @@ for (const [w, m] of Object.entries(MANUAL_ACCEPT)) {
   handled.add(w)
 }
 // fila: "hacer cola" is ordinary in Spain too, so cola for fila was never a Rioplatense difference (decided by hand)
-for (const w of ['hermoso', 'bello', 'rostro', 'empleo', 'vacación', 'norteamericano', 'fila']) {
+for (const w of ['hermoso', 'bello', 'rostro', 'empleo', 'norteamericano', 'fila']) {
   if (handled.has(w)) throw new Error(`${w} is already handled by an earlier rule`)
   make(w, none(A.get(w)), 'rejected', ['manual reject (Valera): not a dialect difference', ...proposalEvidence(w).map((e) => 'rejected proposal context, ' + e)], [], 'A (type none; register kept from A)')
   handled.add(w)

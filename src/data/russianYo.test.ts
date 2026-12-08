@@ -63,7 +63,7 @@ describe('«ё» in the Russian text the app ships', () => {
   it('keeps the «ё» of the pairs it was kept for: none of them has been written without it', () => {
     const count = (form: string) => yo.filter((t) => t.form === form).length
     // at least this many today: a «всё» that loses its «ё» turns into «все» and the count drops
-    const atLeast: [string, number][] = [['всё', 68], ['всём', 9], ['чёрт', 8], ['чёрта', 2], ['чём', 3], ['мёд', 2], ['осёл', 2], ['узнаёт', 1], ['слёз', 1], ['нём', 1], ['лёгкие', 1]]
+    const atLeast: [string, number][] = [['всё', 68], ['всём', 8], ['чёрт', 7], ['чёрта', 2], ['чём', 3], ['мёд', 2], ['осёл', 2], ['узнаёт', 1], ['слёз', 1], ['нём', 1], ['лёгкие', 1]]
     for (const [form, n] of atLeast) expect(count(form), form).toBeGreaterThanOrEqual(n)
     const at = (where: string, text: string) => expect(pieces.find((p) => p.where === where)?.text, where).toContain(text)
     at('estar · example_translation_ru', 'Всё хорошо?')
@@ -77,7 +77,6 @@ describe('«ё» in the Russian text the app ships', () => {
     at('intelectual · example_translation_ru', 'узнаёт')
     at('padre · example_translation_ru', 'во всём')
     at('relacionado · example_translation_ru', 'о чём мы')
-    at('fallback jo · ru', 'во всём районе')
   })
 
   it('does not use the «ё»-less spelling for the word that needs it: «во всем», «о чем», «черт возьми», «осел» (the animal), «все будет»', () => {
