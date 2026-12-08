@@ -10,6 +10,7 @@ import { searchWords } from './search'
 import { isInLearnPool } from './stats'
 import { wordStatus } from './wordState'
 import { parseFallbackExamples, parseRioOverlay } from './rio'
+import { rowTitle } from './rowTitle'
 import { wordOfTheDayPool } from './wordOfDay'
 
 // Corrections to single dictionary entries after a word report or an evidence check. Each is a decision with its reason; the test keeps it from going stale.
@@ -332,5 +333,36 @@ describe('metro and apartamento: the card is the standard word, subte and depart
   it('apartamento names departamento (AR) and also apto (UY)', () => {
     expect(relationFor(card('apartamento'))).toMatchObject({ rioForm: 'departamento', region: 'ar', altForm: 'apto', altRegion: 'uy' })
     expect(findDuplicate(shipped, 'apto')?.word.esWord).toBe('apartamento')
+  })
+})
+
+describe('departamento is the administrative division, a flat is an apartamento', () => {
+  // The owner, 2026-12-07: the departamento card gains the division (first, with an example of it, as an example shows the first sense), every sentence that meant a flat says
+  // apartamento, metro's card says that «subte» is not a meter, and the Words search finds the "also" forms.
+  const overlay = parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8')))
+  const shipped = parseDictionary(raw, overlay, parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8'))))
+
+  it('the departamento card gives the division first, with an example of it, and keeps the flat', () => {
+    expect(entry('departamento')).toMatchObject({ en_translation: 'department, province — e.g. Maldonado; apartment', ru_translation: 'департамент, область — напр. Мальдонадо; квартира', example_sentence: 'Maldonado es un **departamento** de Uruguay con playas muy lindas.' })
+    const { sentence, range } = highlightTarget(word('departamento'))
+    expect(sentence.slice(range!.start, range!.end)).toBe('departamento')
+    expect(clozeTarget(word('departamento'))?.target).toBe('departamento')
+  })
+
+  it('no other sentence says departamento: not in the dictionary, the overlay examples or the fallback examples', () => {
+    const says = (value: unknown) => /\bdepartamentos?\b/i.test(JSON.stringify(value ?? ''))
+    expect(raw.filter((e) => says((e as unknown as { example_sentence: string }).example_sentence)).map((e) => e.es_word)).toEqual(['departamento'])
+    expect([...overlay!].filter(([, info]) => says(info.example)).map(([key]) => key)).toEqual([])
+    expect(says(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8')))).toBe(false)
+  })
+
+  it('the metro card has the note that «subte» is not a meter, in both languages', () => {
+    expect(overlay!.get('metro')!.notes).toEqual({ en: '"Subte" is only the subway (the trains). A meter is always "metro".', ru: 'Subte — только метро (поезда). Метр — всегда metro.' })
+  })
+
+  it.each([['apto', 'apartamento'], ['colectivo', 'autobús'], ['anteojos', 'gafas']])('the Words search finds the "also" form %s, and the row leads with it beside %s', (typed, esWord) => {
+    const hit = searchWords(shipped, typed, 8, { translations: true }).find((h) => h.word.esWord === esWord)!
+    expect(hit.via).toBe('alt_form')
+    expect(rowTitle(hit.word, hit.via)).toEqual({ title: typed, alt: esWord })
   })
 })

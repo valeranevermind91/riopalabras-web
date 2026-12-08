@@ -145,7 +145,7 @@
     "std_usage": "less_common",
     "std_usage_reason": "pequeño is understood and common everywhere, but chico is the everyday word for small in both countries (decided by hand).",
     "example": {
-      "es": "Mirá, este departamento es muy chico para cuatro personas.",
+      "es": "Mirá, este apartamento es muy chico para cuatro personas.",
       "en": "Look, this apartment is too small for four people.",
       "ru": "Смотри, эта квартира слишком маленькая для четырех человек.",
       "word_form": "chico"
@@ -640,7 +640,10 @@
     "alt_region": null,
     "region": "ar",
     "register": "neutral",
-    "notes": null,
+    "notes": {
+      "en": "\"Subte\" is only the subway (the trains). A meter is always \"metro\".",
+      "ru": "Subte — только метро (поезда). Метр — всегда metro."
+    },
     "std_meaning": null,
     "translation": {
       "en": "subway",
@@ -660,6 +663,7 @@
       "B: replacement: subte (high)",
       "Claude: replacement: subte @ar (medium)",
       "legacy: subte",
+      "manual override (Valera): a note; reason: the card gives the meter first, so the «subte» line must not read as a word for it (the owner, 2026-12-07)",
       "country label ar kept for «subte» by an extralinguistic reason, NOT by the two-source rule (Claude says it; against: A + B have it in both countries; DAMER labels it for both countries (any sense)): there is no subway in Uruguay, so \"subte\" can only name a foreign system there",
       "std_usage not_used (gemini-3.1-pro-preview): In Argentina, the local subway is exclusively called subte. Metro is only used when referring to subway systems in other countries.",
       "std_usage less_common by manual override (Valera): metro has another everyday sense in the region (decided by hand)"

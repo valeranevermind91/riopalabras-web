@@ -323,6 +323,12 @@ const CIGARRO_NOTE = {
   },
 }
 const MANUAL_OVERRIDES = {
+  metro: {
+    form: 'subte',
+    register: 'neutral',
+    reason: 'the card gives the meter first, so the «subte» line must not read as a word for it (the owner, 2026-12-07)',
+    notes: { en: '"Subte" is only the subway (the trains). A meter is always "metro".', ru: 'Subte — только метро (поезда). Метр — всегда metro.' },
+  },
   vagabundo: {
     form: 'linyera',
     register: 'pejorative',

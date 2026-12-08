@@ -66,7 +66,7 @@ describe('pequeño → chico (adjective): the everyday word for "small" leads, p
   it('is a replacement with no country, neutral, less common, and carries its own example about size', () => {
     const entry = overlayEntry('pequeño') as Record<string, unknown>
     expect(entry).toMatchObject({ rio_type: 'replacement', rio_form: 'chico', region: null, alt_form: null, register: 'neutral', std_usage: 'less_common' })
-    expect(entry.example).toEqual({ es: 'Mirá, este departamento es muy chico para cuatro personas.', en: 'Look, this apartment is too small for four people.', ru: 'Смотри, эта квартира слишком маленькая для четырех человек.', word_form: 'chico' })
+    expect(entry.example).toEqual({ es: 'Mirá, este apartamento es muy chico para cuatro personas.', en: 'Look, this apartment is too small for four people.', ru: 'Смотри, эта квартира слишком маленькая для четырех человек.', word_form: 'chico' })
   })
 
   it('the card leads with chico, the standard word is pequeño, and the example is about physical size, in the voseo', () => {
@@ -77,7 +77,7 @@ describe('pequeño → chico (adjective): the everyday word for "small" leads, p
     expect(headwordRegion(pequeno)).toBeNull()
     expect(translationsFor(pequeno)).toEqual({ en: 'small', ru: 'маленький' })
     const example = effectiveExample(pequeno)
-    expect(example).toMatchObject({ source: 'overlay', sentence: 'Mirá, este departamento es muy chico para cuatro personas.', wordForm: 'chico' })
+    expect(example).toMatchObject({ source: 'overlay', sentence: 'Mirá, este apartamento es muy chico para cuatro personas.', wordForm: 'chico' })
     expect(example.sentence).not.toMatch(/\bpequeñ/i)
     expect(example.en).toMatch(/\bsmall\b/) // the first gloss, a size, not an age
     expect(example.ru).toMatch(/маленьк/)

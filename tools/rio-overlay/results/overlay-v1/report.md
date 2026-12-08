@@ -244,6 +244,7 @@ A `region` (and an `alt_region` with its `alt_form`) is set only when at least t
 
 Reason recorded for each: questionnaire free-text (Salto respondent).
 
+- metro → subte: register neutral → neutral; note added (EN and RU)
 - vagabundo → linyera: register informal → pejorative; note added (EN and RU)
 - cigarrillo → pucho: register informal → informal; note added (EN and RU)
 - cigarro → pucho: register informal → informal; note added (EN and RU)
@@ -263,7 +264,7 @@ Shipped to the client: 28 (9 replacements that passed the automatic checks, 19 c
 |---|---|---|---|---|---|---|
 | tú | vos | replacement | confirmed | Vos siempre llegás tarde a las reuniones del trabajo. | You always arrive late to work meetings. | Ты всегда опаздываешь на рабочие встречи. |
 | chico | gurí | replacement | auto | El gurí estaba jugando a la pelota en la rambla. | The kid was playing ball on the promenade. | Мальчишка играл в мяч на набережной. |
-| pequeño | chico | replacement | confirmed | Mirá, este departamento es muy chico para cuatro personas. | Look, this apartment is too small for four people. | Смотри, эта квартира слишком маленькая для четырех человек. |
+| pequeño | chico | replacement | confirmed | Mirá, este apartamento es muy chico para cuatro personas. | Look, this apartment is too small for four people. | Смотри, эта квартира слишком маленькая для четырех человек. |
 | contigo | con vos | replacement | confirmed | Mañana voy a la feria con vos a comprar verduras. | Tomorrow I'm going to the street market with you to buy vegetables. | Завтра я пойду с тобой на рынок за овощами. |
 | conducir | manejar | replacement | confirmed | ¿Vos manejás de noche? A mí no me gusta, hay mucho tránsito. | Do you drive at night? I don't like it, there's a lot of traffic. | Ты водишь ночью? Мне не нравится, там очень много движения. |
 | guapo | guapo | meaning_shift | confirmed | Hay que ser muy guapo para caminar solo por ese barrio. | You have to be very brave to walk alone in that neighborhood. | Нужно быть очень смелым, чтобы гулять одному по этому району. |

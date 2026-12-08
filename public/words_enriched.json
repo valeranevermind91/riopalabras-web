@@ -1030,7 +1030,7 @@
     "ru_translation": "наш",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Este es nuestro departamento, lo compramos el año pasado.",
+    "example_sentence": "Este es nuestro apartamento, lo compramos el año pasado.",
     "example_translation_en": "This is our apartment, we bought it last year.",
     "example_translation_ru": "Это наша квартира, мы купили ее в прошлом году.",
     "word_form_in_example": "nuestro"
@@ -1156,7 +1156,7 @@
     "ru_translation": "мужчина, человек",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Ese hombre es mi vecino, vive en el departamento de al lado.",
+    "example_sentence": "Ese hombre es mi vecino, vive en el apartamento de al lado.",
     "example_translation_en": "That man is my neighbor, he lives in the apartment next door.",
     "example_translation_ru": "Этот мужчина — мой сосед, он живет в соседней квартире.",
     "word_form_in_example": "hombre"
@@ -11988,13 +11988,13 @@
     "pos": "n",
     "frequency": 52763,
     "rank": 866,
-    "en_translation": "apartment",
-    "ru_translation": "квартира",
+    "en_translation": "department, province — e.g. Maldonado; apartment",
+    "ru_translation": "департамент, область — напр. Мальдонадо; квартира",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Mi departamento está en el quinto piso de ese edificio.",
-    "example_translation_en": "My apartment is on the fifth floor of that building.",
-    "example_translation_ru": "Моя квартира находится на пятом этаже того здания.",
+    "example_sentence": "Maldonado es un **departamento** de Uruguay con playas muy lindas.",
+    "example_translation_en": "Maldonado is a department of Uruguay with very nice beaches.",
+    "example_translation_ru": "Мальдонадо — департамент Уругвая с очень красивыми пляжами.",
     "word_form_in_example": "departamento"
   },
   {
@@ -17004,7 +17004,7 @@
     "ru_translation": "контракт",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Firmamos el contrato de alquiler del departamento.",
+    "example_sentence": "Firmamos el contrato de alquiler del apartamento.",
     "example_translation_en": "We signed the apartment rental contract.",
     "example_translation_ru": "Мы подписали договор аренды квартиры.",
     "word_form_in_example": "contrato"
@@ -30808,7 +30808,7 @@
     "ru_translation": "комплекс (здание, психологический)",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "El nuevo **complejo** de departamentos tiene pileta y gimnasio para los vecinos.",
+    "example_sentence": "El nuevo **complejo** de apartamentos tiene pileta y gimnasio para los vecinos.",
     "example_translation_en": "The new apartment complex has a pool and a gym for the residents.",
     "example_translation_ru": "В новом жилом комплексе есть бассейн и тренажерный зал для жильцов.",
     "word_form_in_example": "complejo"
@@ -34350,7 +34350,7 @@
     "ru_translation": "арендовать, снимать",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Vamos a **alquilar** un departamento en la costa para las vacaciones.",
+    "example_sentence": "Vamos a **alquilar** un apartamento en la costa para las vacaciones.",
     "example_translation_en": "We're going to rent an apartment on the coast for the holidays.",
     "example_translation_ru": "Мы собираемся снять квартиру на побережье на время отпуска.",
     "word_form_in_example": "alquilar"
@@ -36968,7 +36968,7 @@
     "ru_translation": "инвестировать, вкладывать",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Estoy pensando en invertir mis ahorros en un departamento.",
+    "example_sentence": "Estoy pensando en invertir mis ahorros en un apartamento.",
     "example_translation_en": "I'm thinking of investing my savings in an apartment.",
     "example_translation_ru": "Я думаю инвестировать свои сбережения в квартиру.",
     "word_form_in_example": "invertir"
@@ -38284,7 +38284,7 @@
     "ru_translation": "кредит, заем",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Sacamos un préstamo para comprar el departamento.",
+    "example_sentence": "Sacamos un préstamo para comprar el apartamento.",
     "example_translation_en": "We took out a loan to buy the apartment.",
     "example_translation_ru": "Мы взяли кредит, чтобы купить квартиру.",
     "word_form_in_example": "préstamo"
@@ -39712,7 +39712,7 @@
     "ru_translation": "блок, квартал",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Vivimos en el mismo **bloque** de departamentos.",
+    "example_sentence": "Vivimos en el mismo **bloque** de apartamentos.",
     "example_translation_en": "We live in the same apartment block.",
     "example_translation_ru": "Мы живем в одном и том же квартале домов.",
     "word_form_in_example": "bloque"
@@ -39894,7 +39894,7 @@
     "ru_translation": "аренда",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "El alquiler del departamento es bastante caro en esta zona.",
+    "example_sentence": "El alquiler del apartamento es bastante caro en esta zona.",
     "example_translation_en": "The apartment rent is quite expensive in this area.",
     "example_translation_ru": "Аренда квартиры довольно дорогая в этом районе.",
     "word_form_in_example": "alquiler"
@@ -43394,7 +43394,7 @@
     "ru_translation": "шестой",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Mi departamento está en el sexto piso.",
+    "example_sentence": "Mi apartamento está en el sexto piso.",
     "example_translation_en": "My apartment is on the sixth floor.",
     "example_translation_ru": "Моя квартира находится на шестом этаже.",
     "word_form_in_example": "sexto"
@@ -44150,7 +44150,7 @@
     "ru_translation": "пятый, пятая часть",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Mi departamento está en el **quinto** piso de un edificio antiguo.",
+    "example_sentence": "Mi apartamento está en el **quinto** piso de un edificio antiguo.",
     "example_translation_en": "My apartment is on the fifth floor of an old building.",
     "example_translation_ru": "Моя квартира находится на пятом этаже старого здания.",
     "word_form_in_example": "quinto"
@@ -55938,7 +55938,7 @@
     "ru_translation": "общий, разделенный",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Tenemos un departamento **compartido** con otros estudiantes.",
+    "example_sentence": "Tenemos un apartamento **compartido** con otros estudiantes.",
     "example_translation_en": "We have a shared apartment with other students.",
     "example_translation_ru": "У нас общая квартира с другими студентами.",
     "word_form_in_example": "compartido"

@@ -70,7 +70,7 @@
     "std_usage": "less_common",
     "confidence": "medium",
     "example": {
-      "es": "Mirá, este departamento es muy chico para cuatro personas.",
+      "es": "Mirá, este apartamento es muy chico para cuatro personas.",
       "en": "Look, this apartment is too small for four people.",
       "ru": "Смотри, эта квартира слишком маленькая для четырех человек.",
       "word_form": "chico"
@@ -269,7 +269,10 @@
     "alt_region": null,
     "region": "ar",
     "register": "neutral",
-    "notes": null,
+    "notes": {
+      "en": "\"Subte\" is only the subway (the trains). A meter is always \"metro\".",
+      "ru": "Subte — только метро (поезда). Метр — всегда metro."
+    },
     "std_meaning": null,
     "translation": {
       "en": "subway",

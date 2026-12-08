@@ -173,7 +173,7 @@ export function WordPreview({ defaultLang }: { defaultLang: Lang }) {
                 <li key={word.esWord}>
                   <button type="button" className={selected?.esWord === word.esWord ? 'wp-hit is-selected' : 'wp-hit'} onClick={() => select(word)}>
                     <span>{word.esWord}</span>
-                    {word.rio && <span className="wp-hit-rio">{via === 'rio_form' ? t.viaRioForm(word.rio.form) : `→ ${word.rio.form}`}</span>}
+                    {word.rio && <span className="wp-hit-rio">{via === 'rio_form' ? t.viaRioForm(word.rio.form) : via === 'alt_form' ? t.viaRioForm(word.rio.altForm ?? word.rio.form) : `→ ${word.rio.form}`}</span>}
                   </button>
                 </li>
               ))}

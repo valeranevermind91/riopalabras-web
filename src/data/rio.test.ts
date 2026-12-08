@@ -363,7 +363,7 @@ describe('notes, alternatives and translations', () => {
     expect([headwordRegion(entry('portero')), relationFor(entry('portero'))?.altForm]).toEqual([null, undefined])
     expect([entry('balón').rio!.stdUsage, entry('quizás').rio!.stdUsage]).toEqual(['less_common', 'less_common'])
     // the entries that carry a note at all
-    expect(words.filter((w) => w.rio?.notes).map((w) => w.esWord).sort()).toEqual(['balón', 'cigarrillo', 'cigarro', 'coger', 'contigo', 'follar', 'mando', 'pastel', 'portero', 'píldora', 'quizá', 'quizás', 'tú', 'vagabundo'])
+    expect(words.filter((w) => w.rio?.notes).map((w) => w.esWord).sort()).toEqual(['balón', 'cigarrillo', 'cigarro', 'coger', 'contigo', 'follar', 'mando', 'metro', 'pastel', 'portero', 'píldora', 'quizá', 'quizás', 'tú', 'vagabundo'])
   })
 
   it('does not apply a replacement\'s override when the headword stayed the standard word', () => {

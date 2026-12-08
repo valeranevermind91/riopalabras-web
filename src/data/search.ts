@@ -6,7 +6,7 @@ export function foldText(text: string): string {
 }
 
 /** Which field a hit matched through. */
-export type MatchVia = 'es_word' | 'rio_form' | 'alias' | 'en' | 'ru'
+export type MatchVia = 'es_word' | 'rio_form' | 'alt_form' | 'alias' | 'en' | 'ru'
 
 export interface SearchHit<T> {
   word: T
@@ -39,6 +39,7 @@ function score(field: string, q: string): number | null {
 interface Folded {
   es: string
   rio: string | null
+  alt: string | null
   aliases: string[]
   en: string
   ru: string
@@ -49,18 +50,18 @@ const foldedCache = new WeakMap<object, Folded>()
 function foldedFields(word: Searchable): Folded {
   let folded = foldedCache.get(word)
   if (!folded) {
-    folded = { es: searchFold(word.esWord), rio: word.rio ? searchFold(word.rio.form) : null, aliases: (word.aliases ?? []).map(searchFold), en: foldText(word.enTranslation ?? ''), ru: foldText(word.ruTranslation ?? '') }
+    folded = { es: searchFold(word.esWord), rio: word.rio ? searchFold(word.rio.form) : null, alt: word.rio?.altForm ? searchFold(word.rio.altForm) : null, aliases: (word.aliases ?? []).map(searchFold), en: foldText(word.enTranslation ?? ''), ru: foldText(word.ruTranslation ?? '') }
     foldedCache.set(word, folded)
   }
   return folded
 }
 
-const PRIORITY: Record<MatchVia, number> = { es_word: 0, rio_form: 1, alias: 2, en: 3, ru: 4 }
+const PRIORITY: Record<MatchVia, number> = { es_word: 0, rio_form: 1, alt_form: 2, alias: 3, en: 4, ru: 5 }
 
 /**
- * Up to `limit` words whose es_word, overlay rio_form or other name (an alias: chancho finds cerdo) (and, with `translations`, English or Russian translation)
+ * Up to `limit` words whose es_word, overlay rio_form or alt_form (the "also" word: colectivo) or other name (an alias: chancho finds cerdo) (and, with `translations`, English or Russian translation)
  * matches the query, accent- and case-insensitively. Better matches first (exact, prefix, word start, substring), then
- * Spanish before Rioplatense before another name before English before Russian, then by frequency rank.
+ * Spanish before Rioplatense before the "also" form before another name before English before Russian, then by frequency rank.
  */
 export function searchWords<T extends Searchable>(words: readonly T[], query: string, limit = 8, options: SearchOptions = {}): SearchHit<T>[] {
   const q = searchFold(query)
@@ -77,6 +78,7 @@ export function searchWords<T extends Searchable>(words: readonly T[], query: st
     }
     consider('es_word', f.es)
     consider('rio_form', f.rio)
+    consider('alt_form', f.alt)
     for (const alias of f.aliases) consider('alias', alias)
     if (options.translations) {
       consider('en', f.en)
