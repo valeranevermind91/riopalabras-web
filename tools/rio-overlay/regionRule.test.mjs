@@ -166,7 +166,7 @@ describe('the overlay that was built', () => {
       expect(byWord.get(w).evidence.some((l) => l.startsWith('country label uy dropped')), w).toBe(true)
     }
     for (const w of ['guay', 'portero', 'asilo']) expect(byWord.get(w).alt_form, w).toBeNull()
-    for (const w of ['recoger', 'boleto', 'maya', 'cigarro', 'chance', 'marcador']) expect(shipped.find((e) => e.es_word === w).region, w).toBeNull()
+    for (const w of ['recoger', 'boleto', 'cigarro', 'chance', 'marcador']) expect(shipped.find((e) => e.es_word === w).region, w).toBeNull()
   })
 
   it('the report has the section, and the by-rule wording is gone', () => {

@@ -1091,20 +1091,6 @@
     "confidence": "high"
   },
   {
-    "es_word": "maya",
-    "rio_type": "replacement",
-    "rio_form": "malla",
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
-    "register": "neutral",
-    "notes": null,
-    "std_meaning": null,
-    "translation": null,
-    "std_usage": "less_common",
-    "confidence": "medium"
-  },
-  {
     "es_word": "gilipollas",
     "rio_type": "replacement",
     "rio_form": "boludo",

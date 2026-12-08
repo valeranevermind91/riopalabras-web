@@ -1,16 +1,16 @@
 # Overlay v1 report
 
-131 entries (the 130 stage-1 words, plus conducir added by hand). Client export: 86 entries (status accepted and rio_type not none).
+130 entries (the 129 stage-1 words, plus conducir added by hand). Client export: 85 entries (status accepted and rio_type not none).
 
 ## Counts
 
 | status | entries | by rio_type |
 |---|---|---|
-| accepted | 101 | replacement 73, none 15, meaning_shift 11, regional_only 2 |
+| accepted | 100 | replacement 72, none 15, meaning_shift 11, regional_only 2 |
 | pending | 18 | replacement 7, none 7, meaning_shift 3, regional_only 1 |
 | rejected | 12 | none 12 |
 
-By rio_type overall: replacement 80, none 34, meaning_shift 14, regional_only 3.
+By rio_type overall: replacement 79, none 34, meaning_shift 14, regional_only 3.
 
 ## Base used per entry
 
@@ -48,7 +48,6 @@ Base = run A (`stage1.merged.json`; the one entry A failed validation on, aparta
 - boleto: B (A said none), confidence medium
 - gafas: A, manual accept
 - vaquero: A, manual accept
-- maya: Claude (A said none), confidence medium
 - enhorabuena: A, manual accept
 - píldora: A, manual accept
 - portero: A, rio_form/alt_form swapped by decision
@@ -194,7 +193,6 @@ Either the form came from a proposal where A said none (confidence medium, no co
 - galleta → galletita (high): questionnaire n=8, yes=8
 - feria → feria (high): questionnaire n=8, yes=8
 - boleto → boleto (medium): questionnaire n=8, yes=8; proposal from B (A said none); no country label from the questionnaire (it only asked Uruguayans); the proposal's own region, if any, is judged by rule 4c
-- maya → malla (medium): questionnaire n=8, yes=8; proposal from Claude (A said none); no country label from the questionnaire (it only asked Uruguayans); the proposal's own region, if any, is judged by rule 4c
 - portero → golero (high): questionnaire n=8, yes=8 (item 24: golero); questionnaire item 23: «arquero» n=8, yes=8
 - cigarro → pucho (medium): questionnaire n=8, yes=8; proposal from legacy (A said none); no country label from the questionnaire (it only asked Uruguayans); the proposal's own region, if any, is judged by rule 4c
 - chance → chance (medium): questionnaire n=8, yes=8; proposal from B (A said none); no country label from the questionnaire (it only asked Uruguayans); the proposal's own region, if any, is judged by rule 4c
@@ -293,7 +291,7 @@ Shipped to the client: 28 (9 replacements that passed the automatic checks, 19 c
 
 ## Standard-word usage (pass 4)
 
-Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose form differs from es_word: is es_word itself used in everyday speech in that region? 63 answered, 0 failed, cost about $0.3433. Overrides applied: 33.
+Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose form differs from es_word: is es_word itself used in everyday speech in that region? 63 answered, 0 failed, cost about $0.3433. Overrides applied: 32.
 
 ### not_used (12; card shows: hint "rarely used here")
 
@@ -310,7 +308,7 @@ Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose 
 - aparcar → estacionar: Peninsular verb for parking (estacionar here); no other sense (kept by hand)
 - crío → gurí: Peninsular colloquial word for a child (gurí / pibe / nene here); the "young animal" sense is rare (kept by hand)
 
-### less_common (57; card shows: no hint)
+### less_common (56; card shows: no hint)
 
 - aquí → acá: 'Acá' is the standard everyday word. 'Aquí' sounds more formal or literary, though it is still occasionally used in speech.
 - tú → vos: 'Vos' is the standard in Argentina. 'Tú' is still widely used in Uruguay (often with voseo verbs), making it less common overall.
@@ -354,7 +352,6 @@ Question asked of `gemini-3.1-pro-preview` (run `p4-stdusage`), per entry whose 
 - coste → costo: coste: unsure: a standard variant of costo that does appear in formal and written Spanish in the region; not unambiguously Peninsular-only, so downgraded from not_used (decided by hand)
 - cojón → huevo: cojón does occur in the region, in another sense or less often, so "rarely used here" would be false (decided by hand)
 - balón → pelota: balón has another everyday sense in the region (decided by hand)
-- maya → malla: maya has another everyday sense in the region (decided by hand)
 - falda → pollera: falda has another everyday sense in the region (decided by hand)
 - píldora → pastilla: píldora has another everyday sense in the region (decided by hand)
 - portero → golero: portero has another everyday sense in the region (decided by hand)

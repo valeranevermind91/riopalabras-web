@@ -32,6 +32,7 @@ for (const inv of merged.invalid) A.set(inv.es_word, outA.get(inv.es_word))
 // A stage-1 word spelled differently from its dictionary entry only by case (Gil, now gil: the capital was a leftover of the surname) is looked up by the dictionary's spelling.
 const byLowerCase = new Map([...dictionary.values()].map((d) => [d.es_word.toLowerCase(), d]))
 for (const w of A.keys()) if (!dictionary.has(w) && byLowerCase.has(w.toLowerCase())) dictionary.set(w, byLowerCase.get(w.toLowerCase()))
+// maya is gone too (2026-12-07): the card taught the swimsuit, so its key is now malla, a plain word with no entry here (stage 1's maya -> malla made «maya» the "standard" word).
 const REMOVED_FROM_DICTIONARY = [...A.keys()].filter((w) => !dictionary.has(w))
 for (const w of REMOVED_FROM_DICTIONARY) A.delete(w)
 const byRank = (x, y) => dictionary.get(x).rank - dictionary.get(y).rank
@@ -536,7 +537,7 @@ const STD_USAGE_OVERRIDES = {
   ...Object.fromEntries(['pastel', 'carro', 'escoger', 'apartamento', 'coger', 'follar', 'coño', 'cojón'].map((w) => [w, { std_usage: 'less_common', reason: `${w} ${OCCURS_IN_REGION}` }])),
   // contigo is said here as well as con vos, so its card says "also common"
   contigo: { std_usage: 'equally_used', reason: 'contigo is said in the region too, next to con vos (decided by hand)' },
-  ...Object.fromEntries(['pluma', 'falda', 'cubo', 'maya', 'portero', 'balón', 'condón', 'metro', 'mando', 'carretera', 'mantequilla', 'vaquero', 'píldora'].map((w) => [w, { std_usage: 'less_common', reason: `${w} ${ANOTHER_SENSE}` }])),
+  ...Object.fromEntries(['pluma', 'falda', 'cubo', 'portero', 'balón', 'condón', 'metro', 'mando', 'carretera', 'mantequilla', 'vaquero', 'píldora'].map((w) => [w, { std_usage: 'less_common', reason: `${w} ${ANOTHER_SENSE}` }])),
   ...Object.fromEntries(Object.entries(DOWNGRADED_BY_PRINCIPLE).map(([w, why]) => [w, { std_usage: 'less_common', reason: `${w}: ${why}; not unambiguously Peninsular-only, so downgraded from not_used (decided by hand)` }])),
 } // { es_word: { std_usage: 'not_used' | 'less_common' | 'equally_used', reason } }
 const usagePath = path.join(HERE, 'std-usage.v1.json')

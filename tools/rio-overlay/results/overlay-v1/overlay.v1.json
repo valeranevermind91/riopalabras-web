@@ -2683,33 +2683,6 @@
     ]
   },
   {
-    "es_word": "maya",
-    "rank": 3580,
-    "rio_type": "replacement",
-    "rio_form": "malla",
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
-    "register": "neutral",
-    "notes": null,
-    "std_meaning": null,
-    "translation": null,
-    "confidence": "medium",
-    "status": "accepted",
-    "flags": [],
-    "std_usage": "less_common",
-    "std_usage_reason": "maya has another everyday sense in the region (decided by hand)",
-    "example": null,
-    "example_review": null,
-    "evidence": [
-      "questionnaire n=8, yes=8",
-      "proposal from Claude (A said none); no country label from the questionnaire (it only asked Uruguayans); the proposal's own region, if any, is judged by rule 4c",
-      "DAMER: «malla» has Ar and Ur labels (rio_form, any sense)",
-      "std_usage not_used (gemini-3.1-pro-preview): Maya refers to the Mayan people. The word for swimsuit is malla. They sound identical due to yeísmo, but maya is not used for the garment.",
-      "std_usage less_common by manual override (Valera): maya has another everyday sense in the region (decided by hand)"
-    ]
-  },
-  {
     "es_word": "gilipollas",
     "rank": 3583,
     "rio_type": "replacement",

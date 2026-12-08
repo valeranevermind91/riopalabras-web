@@ -42,9 +42,9 @@ describe('what a word report names', () => {
     expect(reportFor(byKey('neumático'))).toEqual({ shown: 'cubierta', named: 'cubierta (standard: neumático)' })
   })
 
-  it('70 cards lead with a Rioplatense form, every one of them an overlay replacement, and each report names both words', () => {
+  it('69 cards lead with a Rioplatense form, every one of them an overlay replacement, and each report names both words', () => {
     const different = words.filter(differs)
-    expect(different).toHaveLength(70) // 73 replacements; metro, apartamento and piscina lead with the standard word
+    expect(different).toHaveLength(69) // 72 replacements; metro, apartamento and piscina lead with the standard word
     for (const w of different) {
       expect(w.rio?.type, w.esWord).toBe('replacement')
       expect(reportedWord(w)).toContain(w.rio!.form)

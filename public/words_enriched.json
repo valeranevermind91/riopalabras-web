@@ -7078,10 +7078,10 @@
     "ru_translation": "использовать, применять",
     "es_rioplatense": "usar",
     "is_rioplatense_variant": true,
-    "example_sentence": "Vos tenés que usar el subte para llegar más rápido.",
-    "example_translation_en": "You have to use the subway to get there faster.",
-    "example_translation_ru": "Ты должен использовать метро, чтобы добраться быстрее.",
-    "word_form_in_example": "usar"
+    "example_sentence": "Para llegar más rápido, podés utilizar el ómnibus.",
+    "example_translation_en": "To get there faster, you can use the bus.",
+    "example_translation_ru": "Чтобы добраться быстрее, можно воспользоваться автобусом.",
+    "word_form_in_example": "utilizar"
   },
   {
     "es_word": "varios",
@@ -30808,7 +30808,7 @@
     "ru_translation": "комплекс (здание, психологический)",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "El nuevo **complejo** de apartamentos tiene pileta y gimnasio para los vecinos.",
+    "example_sentence": "El nuevo **complejo** de apartamentos tiene piscina y gimnasio para los vecinos.",
     "example_translation_en": "The new apartment complex has a pool and a gym for the residents.",
     "example_translation_ru": "В новом жилом комплексе есть бассейн и тренажерный зал для жильцов.",
     "word_form_in_example": "complejo"
@@ -44346,9 +44346,9 @@
     "ru_translation": "удобный",
     "es_rioplatense": null,
     "is_rioplatense_variant": false,
-    "example_sentence": "Es más **conveniente** ir en subte que en colectivo a esa hora.",
-    "example_translation_en": "It's more convenient to go by subway than by bus at that time.",
-    "example_translation_ru": "В это время удобнее ехать на метро, чем на автобусе.",
+    "example_sentence": "A esa hora es más **conveniente** ir en ómnibus que en auto.",
+    "example_translation_en": "At that time it's more convenient to go by bus than by car.",
+    "example_translation_ru": "В это время удобнее ехать на автобусе, чем на машине.",
     "word_form_in_example": "conveniente"
   },
   {
@@ -48230,15 +48230,15 @@
     "word_form_in_example": "caramelo"
   },
   {
-    "es_word": "maya",
+    "es_word": "malla",
     "pos": "n",
     "frequency": 8849,
     "rank": 3580,
-    "en_translation": "swimsuit (female), mesh, Mayan (person/language)",
-    "ru_translation": "купальник, сетка, майя",
-    "es_rioplatense": "malla",
-    "is_rioplatense_variant": true,
-    "example_sentence": "Me voy a poner la **malla** para ir a la pileta.",
+    "en_translation": "swimsuit (female), mesh",
+    "ru_translation": "купальник, сетка",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Me voy a poner la **malla** para ir a la piscina.",
     "example_translation_en": "I'm going to put on my swimsuit to go to the pool.",
     "example_translation_ru": "Я надену купальник, чтобы пойти в бассейн.",
     "word_form_in_example": "malla"

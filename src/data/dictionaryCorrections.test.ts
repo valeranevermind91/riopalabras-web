@@ -366,3 +366,44 @@ describe('departamento is the administrative division, a flat is an apartamento'
     expect(rowTitle(hit.word, hit.via)).toEqual({ title: typed, alt: esWord })
   })
 })
+
+describe('malla (was keyed "maya") and the sentences that still had the Argentine words', () => {
+  // The owner, 2026-12-07. The card keyed "maya" taught the swimsuit: it was headed «malla», with «maya» (which is the Maya, not a garment) as its "standard" word. The key is now
+  // malla and the Maya sense is gone, with the overlay entry. Four sentences said subte, pileta or colectivo: Uruguay has no subway and says piscina and ómnibus.
+  const overlay: { es_word: string; rio_form: string }[] = JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))
+  const shipped = parseDictionary(raw, parseRioOverlay(overlay), parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8'))), parseNounGender(JSON.parse(readFileSync('public/noun_gender.json', 'utf8'))))
+
+  it('is keyed malla, glosses the swimsuit and the mesh, and has no maya left anywhere', () => {
+    expect(entry('maya')).toBeUndefined()
+    expect(entry('malla')).toMatchObject({ pos: 'n', en_translation: 'swimsuit (female), mesh', ru_translation: 'купальник, сетка', es_rioplatense: null, is_rioplatense_variant: false, example_sentence: 'Me voy a poner la **malla** para ir a la piscina.' })
+    expect(overlay.map((e) => e.es_word)).not.toContain('maya')
+    expect(overlay.map((e) => e.rio_form)).not.toContain('malla')
+  })
+
+  it('the card leads with «la malla», highlights it and blanks it in Cloze', () => {
+    const malla = shipped.find((w) => w.esWord === 'malla')!
+    expect(headword(malla).text).toBe('malla')
+    expect(relationFor(malla)).toBeNull()
+    expect(genderArticle(malla)).toBe('la')
+    const { sentence, range } = highlightTarget(malla)
+    expect(sentence.slice(range!.start, range!.end)).toBe('malla')
+    expect(clozeTarget(malla)?.target).toBe('malla')
+  })
+
+  it('these are the sentences the cards SHOW: no replacement sentence (examples_fallback.json) covers one of them', () => {
+    for (const w of ['utilizar', 'conveniente', 'complejo', 'malla']) {
+      const { sentence } = highlightTarget(shipped.find((x) => x.esWord === w)!)
+      expect(sentence, w).toBe((entry(w) as unknown as { example_sentence: string }).example_sentence.replace(/\*/g, ''))
+    }
+  })
+
+  it('no example sentence says subte, pileta or colectivo (bus) any more', () => {
+    const says = /\b(subtes?|piletas?|colectivos?)\b/i
+    const sentences = (raw as unknown as { es_word: string; example_sentence: string }[]).filter((e) => says.test(e.example_sentence)).map((e) => e.es_word)
+    expect(sentences.filter((w) => ['utilizar', 'conveniente', 'complejo', 'malla'].includes(w))).toEqual([])
+    expect(entry('utilizar')).toMatchObject({ example_sentence: 'Para llegar más rápido, podés utilizar el ómnibus.', example_translation_en: 'To get there faster, you can use the bus.', word_form_in_example: 'utilizar' })
+    expect(clozeTarget(word('utilizar'))?.target).toBe('utilizar') // the sentence uses the card's own word
+    expect(entry('conveniente')).toMatchObject({ example_sentence: 'A esa hora es más **conveniente** ir en ómnibus que en auto.', example_translation_ru: 'В это время удобнее ехать на автобусе, чем на машине.' })
+    expect((entry('complejo') as unknown as { example_sentence: string }).example_sentence).toContain('tiene piscina')
+  })
+})
