@@ -8,7 +8,7 @@
   "example": "¿Cuánto sale? Voy a llevar dos.",
   "example_ru": "Сколько стоит? Я возьму два.",
   "example_en": "How much is it? I'll take two.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "Cuánto sale"
  },
@@ -31,9 +31,9 @@
   "pos": "phrase",
   "ru": "двести пятьдесят граммов",
   "en": "a quarter of",
-  "example": "Deme un cuarto de queso dambo.",
-  "example_ru": "Дайте мне двести пятьдесят граммов сыра дамбо.",
-  "example_en": "Give me a quarter kilo of dambo cheese.",
+  "example": "Deme un cuarto de queso cremoso.",
+  "example_ru": "Дайте мне двести пятьдесят граммов сливочного сыра.",
+  "example_en": "Give me a quarter kilo of creamy cheese.",
   "region": "general",
   "register": "neutral",
   "form": "un cuarto de"
@@ -47,7 +47,7 @@
   "example": "Con tarjeta de crédito en un pago, por favor.",
   "example_ru": "Кредитной картой без рассрочки, пожалуйста.",
   "example_en": "With a credit card in a single payment, please.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "en un pago"
  },
@@ -164,7 +164,7 @@
   "example": "No voy a llevar asado hoy porque está re caro.",
   "example_ru": "Я сегодня не буду брать асадо, потому что это очень дорого.",
   "example_en": "I'm not buying ribs today because it's super expensive.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "está re caro"
  },
@@ -177,7 +177,7 @@
   "example": "A veces no me queda otra que pedir fiado en el almacén.",
   "example_ru": "Иногда мне не остается ничего другого, кроме как просить в долг в магазинчике.",
   "example_en": "Sometimes I have no choice but to ask for credit at the shop.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "pedir fiado"
  },
@@ -203,7 +203,7 @@
   "example": "Aprovechá la oferta, llevate tres por cien pesos.",
   "example_ru": "Воспользуйтесь акцией, возьмите три за сто песо.",
   "example_en": "Take advantage of the offer, take three for a hundred pesos.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "llevate tres por"
  },
@@ -229,7 +229,7 @@
   "example": "¡Perdón, mozo! ¿Nos limpia la mesa?",
   "example_ru": "Извините, официант! Не протрете нам стол?",
   "example_en": "Excuse me, waiter! Could you clean the table for us?",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "Perdón, mozo"
  },
@@ -268,7 +268,7 @@
   "example": "¿Qué me recomendás de la parrillada?",
   "example_ru": "Что вы порекомендуете из блюд на гриле?",
   "example_en": "What do you recommend from the grill?",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "Qué me recomendás"
  },
@@ -320,7 +320,7 @@
   "example": "Queremos una cerveza de litro, bien fría.",
   "example_ru": "Мы хотим литровую бутылку пива, очень холодную.",
   "example_en": "We want a liter bottle of beer, very cold.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "cerveza de litro"
  },
@@ -346,7 +346,7 @@
   "example": "Para mí, la carne a punto, por favor.",
   "example_ru": "Мне, пожалуйста, мясо средней прожарки.",
   "example_en": "For me, the meat medium, please.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "a punto"
  },
@@ -385,7 +385,7 @@
   "example": "¿Me cobrás? Ya nos tenemos que ir.",
   "example_ru": "Рассчитаете меня? Нам уже пора идти.",
   "example_en": "Can I pay? We have to go now.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "Me cobrás"
  },
@@ -411,7 +411,7 @@
   "example": "¿Cobran cubierto en este restaurante o es sin recargo?",
   "example_ru": "В этом ресторане берут плату за куверт или наценки нет?",
   "example_en": "Do you charge a cover in this restaurant or is there no surcharge?",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "Cobran cubierto"
  },
@@ -424,7 +424,7 @@
   "example": "Para empezar traenos una picada para dos.",
   "example_ru": "Для начала принесите нам тарелку закусок на двоих.",
   "example_en": "To start, bring us a snack platter for two.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "una picada para dos"
  },
@@ -502,7 +502,7 @@
   "example": "Tengo que comprar unos remedios.",
   "example_ru": "Мне нужно купить кое-какие лекарства.",
   "example_en": "I have to buy some medicine.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "comprar unos remedios"
  },
@@ -567,7 +567,7 @@
   "example": "¿Tomaste algo para el dolor de panza?",
   "example_ru": "Вы что-нибудь принимали от боли в животе?",
   "example_en": "Did you take anything for the stomachache?",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "Tomaste algo"
  },
@@ -655,9 +655,9 @@
   "pos": "phrase",
   "ru": "пополнить карту",
   "en": "top up the card",
-  "example": "Tengo que ir a Abitab para cargar la tarjeta.",
-  "example_ru": "Мне нужно зайти в Абитаб, чтобы пополнить карту.",
-  "example_en": "I have to go to Abitab to top up the card.",
+  "example": "Tengo que cargar la tarjeta antes de subir al colectivo.",
+  "example_ru": "Мне нужно пополнить карту, прежде чем сесть в автобус.",
+  "example_en": "I have to top up the card before I get on the bus.",
   "region": "general",
   "register": "neutral",
   "form": "cargar la tarjeta"
@@ -684,7 +684,7 @@
   "example": "Disculpá, ¿me dejás acá?",
   "example_ru": "Извини, высадишь меня здесь?",
   "example_en": "Excuse me, can you drop me off here?",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "me dejás acá"
  },
@@ -762,7 +762,7 @@
   "example": "Para ir al centro hay que seguir derecho.",
   "example_ru": "Чтобы поехать в центр, нужно ехать прямо.",
   "example_en": "To go downtown you have to go straight.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "seguir derecho"
  },
@@ -775,7 +775,7 @@
   "example": "Voy a la estación a cargar nafta.",
   "example_ru": "Я еду на заправку, чтобы заправить машину.",
   "example_en": "I'm going to the station to get gas.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "cargar nafta"
  },
@@ -814,7 +814,7 @@
   "example": "La estación está a un par de cuadras.",
   "example_ru": "Станция находится в паре кварталов.",
   "example_en": "The station is a couple of blocks away.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "a un par de cuadras"
  },
@@ -827,7 +827,7 @@
   "example": "Necesito una garantía de alquiler para mudarme.",
   "example_ru": "Мне нужна гарантия аренды, чтобы въехать.",
   "example_en": "I need a rent guarantee to move in.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "garantía de alquiler"
  },
@@ -892,7 +892,7 @@
   "example": "El apartamento da al contrafrente, así que es silencioso.",
   "example_ru": "Окна квартиры выходят во двор, поэтому там тихо.",
   "example_en": "The apartment faces the back, so it is quiet.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "da al contrafrente"
  },
@@ -944,7 +944,7 @@
   "example": "Me baño con agua fría porque se rompió el calefón.",
   "example_ru": "Я моюсь холодной водой, потому что сломался бойлер.",
   "example_en": "I'm showering with cold water because the water heater broke.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "se rompió el calefón"
  },
@@ -957,7 +957,7 @@
   "example": "Llamé al sanitario para arreglar la cisterna del baño.",
   "example_ru": "Я вызвал сантехника, чтобы починить сливной бачок в ванной.",
   "example_en": "I called the plumber to fix the bathroom toilet tank.",
-  "region": "general",
+  "region": "uy",
   "register": "neutral",
   "form": "arreglar la cisterna"
  },
@@ -967,9 +967,9 @@
   "pos": "phrase",
   "ru": "не иметь задолженностей по",
   "en": "to be up to date with",
-  "example": "Es fundamental estar al día con los gastos comunes.",
-  "example_ru": "Крайне важно не иметь задолженностей по коммунальным платежам.",
-  "example_en": "It is essential to be up to date with the common expenses.",
+  "example": "Es fundamental estar al día con el alquiler.",
+  "example_ru": "Крайне важно не иметь задолженностей по аренде.",
+  "example_en": "It is essential to be up to date with the rent.",
   "region": "general",
   "register": "neutral",
   "form": "estar al día con"
@@ -996,7 +996,7 @@
   "example": "Hace mucho frío en el cuarto y no anda la estufa.",
   "example_ru": "В комнате очень холодно, а обогреватель не работает.",
   "example_en": "It's very cold in the room and the heater doesn't work.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "no anda la estufa"
  },
@@ -1061,7 +1061,7 @@
   "example": "Me depositan el sueldo en la caja de ahorro.",
   "example_ru": "Мне переводят зарплату на сберегательный счет.",
   "example_en": "They deposit my salary into the savings account.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "caja de ahorro"
  },
@@ -1087,7 +1087,7 @@
   "example": "Me llegó el estado de cuenta de la tarjeta.",
   "example_ru": "Мне пришла выписка по счету кредитной карты.",
   "example_en": "I received the credit card account statement.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "estado de cuenta"
  },
@@ -1100,7 +1100,7 @@
   "example": "Prefiero pagar en cuotas con tarjeta de crédito.",
   "example_ru": "Я предпочитаю платить в рассрочку кредитной картой.",
   "example_en": "I prefer to pay in installments with a credit card.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "pagar en cuotas"
  },
@@ -1269,7 +1269,7 @@
   "example": "Hacer este trámite largo es un embole total.",
   "example_ru": "Делать эту долгую процедуру - сплошная скука.",
   "example_en": "Doing this long procedure is a total drag.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "es un embole"
  },
@@ -1347,7 +1347,7 @@
   "example": "Por suerte en el barrio está todo piola.",
   "example_ru": "К счастью, в районе все спокойно.",
   "example_en": "Luckily in the neighborhood everything's cool.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "todo piola"
  },
@@ -1360,7 +1360,7 @@
   "example": "En la fila del súper siempre se hace el vivo.",
   "example_ru": "В очереди в супермаркете он всегда умничает.",
   "example_en": "In the supermarket line he is always being a smartass.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "se hace el vivo"
  },
@@ -1386,7 +1386,7 @@
   "example": "Hola, ¿cómo andás?",
   "example_ru": "Здравствуйте, как ваши дела?",
   "example_en": "Hello, how are you doing?",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "cómo andás"
  },
@@ -1412,7 +1412,7 @@
   "example": "Chau, que pases lindo.",
   "example_ru": "До свидания, хорошего вам дня.",
   "example_en": "Bye, have a good time.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "que pases lindo"
  },
@@ -1451,7 +1451,7 @@
   "example": "Disculpá, ¿me hacés un favor?",
   "example_ru": "Извините, сделаете мне одолжение?",
   "example_en": "Excuse me, can you do me a favor?",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "me hacés un favor"
  },
@@ -1464,7 +1464,7 @@
   "example": "Disculpá la molestia, ¿dónde está el baño?",
   "example_ru": "Извините за беспокойство, где находится туалет?",
   "example_en": "Sorry to bother you, where is the bathroom?",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "Disculpá la molestia"
  },
@@ -1490,7 +1490,7 @@
   "example": "Nos encontramos a las cinco, ¡dale, buenísimo!",
   "example_ru": "Встречаемся в пять, да, отлично!",
   "example_en": "We'll meet at five, okay, great!",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "dale, buenísimo"
  },
@@ -1542,7 +1542,7 @@
   "example": "Disculpá, ¿me podés ayudar con esto?",
   "example_ru": "Извините, можете мне помочь с этим?",
   "example_en": "Excuse me, can you help me with this?",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "me podés ayudar"
  },
@@ -1565,9 +1565,9 @@
   "pos": "expression",
   "ru": "Тысяча извинений",
   "en": "A thousand apologies",
-  "example": "Mil disculpas, llegué tarde por el ómnibus.",
-  "example_ru": "Тысяча извинений, я опоздал из-за автобуса.",
-  "example_en": "A thousand apologies, I arrived late because of the bus.",
+  "example": "Mil disculpas, llegué tarde por el tránsito.",
+  "example_ru": "Тысяча извинений, я опоздал из-за пробок.",
+  "example_en": "A thousand apologies, I arrived late because of the traffic.",
   "region": "general",
   "register": "neutral",
   "form": "Mil disculpas"
@@ -1581,7 +1581,7 @@
   "example": "Hola Marcos, ¿qué contás?",
   "example_ru": "Здравствуйте, Маркос, что у вас нового?",
   "example_en": "Hi Marcos, what's new?",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "qué contás"
  },
@@ -1607,7 +1607,7 @@
   "example": "Cualquier cosa que necesites, a las órdenes.",
   "example_ru": "Если что-то понадобится, я к вашим услугам.",
   "example_en": "Anything you need, at your service.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "a las órdenes"
  },
@@ -1659,7 +1659,7 @@
   "example": "Necesito presentar el último recibo de sueldo para alquilar.",
   "example_ru": "Мне нужно предоставить последний расчетный листок, чтобы арендовать жилье.",
   "example_en": "I need to present the latest payslip to rent.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "recibo de sueldo"
  },
@@ -1672,7 +1672,7 @@
   "example": "No puedo hablar ahora, voy a estar a full todo el día.",
   "example_ru": "Не могу сейчас говорить, я буду очень занят весь день.",
   "example_en": "I can't talk right now, I'm going to be super busy all day.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "estar a full"
  },
@@ -1685,7 +1685,7 @@
   "example": "En diciembre vamos a cobrar el aguinaldo y nos vamos.",
   "example_ru": "В декабре мы получим тринадцатую зарплату и уедем.",
   "example_en": "In December we will get our bonus and leave.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "cobrar el aguinaldo"
  },
@@ -1698,7 +1698,7 @@
   "example": "Tengo que dar un examen muy difícil la semana que viene.",
   "example_ru": "На следующей неделе мне нужно сдавать очень сложный экзамен.",
   "example_en": "I have to take a very difficult exam next week.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "dar un examen"
  },
@@ -1737,7 +1737,7 @@
   "example": "Los profesores van a hacer un paro mañana.",
   "example_ru": "Завтра учителя будут бастовать.",
   "example_en": "The teachers are going to go on strike tomorrow.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "hacer un paro"
  },
@@ -1802,7 +1802,7 @@
   "example": "Este semestre quiero cursar una materia más fácil.",
   "example_ru": "В этом семестре я хочу изучать более легкий предмет.",
   "example_en": "This semester I want to take an easier course.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "cursar una materia"
  },
@@ -1854,7 +1854,7 @@
   "example": "Para festejar el cumpleaños, ¿sale un asadito?",
   "example_ru": "Чтобы отпраздновать день рождения, устроим барбекю?",
   "example_en": "To celebrate the birthday, are we doing a barbecue?",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "sale un asadito"
  },
@@ -1867,7 +1867,7 @@
   "example": "Salgamos un rato, está re lindo afuera.",
   "example_ru": "Давайте выйдем ненадолго, на улице прекрасная погода.",
   "example_en": "Let's go out for a while, the weather is very nice outside.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "está re lindo"
  },
@@ -1880,7 +1880,7 @@
   "example": "Pónganse la campera que hace un frío bárbaro.",
   "example_ru": "Наденьте куртку, потому что ужасно холодно.",
   "example_en": "Put on your jacket because it is freezing.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "hace un frío bárbaro"
  },
@@ -1893,7 +1893,7 @@
   "example": "Entremos rápido que se largó a llover.",
   "example_ru": "Давайте быстро зайдем, потому что пошел дождь.",
   "example_en": "Let's go inside quickly because it started raining.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "se largó a llover"
  },
@@ -1906,7 +1906,7 @@
   "example": "No vayamos a la costa, hay un viento bárbaro.",
   "example_ru": "Давайте не пойдем на побережье, там дует сильный ветер.",
   "example_en": "Let's not go to the coast, there is a strong wind.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "hay un viento bárbaro"
  },
@@ -1945,7 +1945,7 @@
   "example": "Este viernes queremos salir de joda por el centro.",
   "example_ru": "В эту пятницу мы хотим пойти тусоваться в центр.",
   "example_en": "This Friday we want to go out partying downtown.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "salir de joda"
  },
@@ -1958,7 +1958,7 @@
   "example": "Hay que cambiar la yerba porque el mate quedó lavado.",
   "example_ru": "Нужно поменять йербу, потому что мате потерял вкус.",
   "example_en": "We have to change the yerba because the mate lost its flavor.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "quedó lavado"
  },
@@ -1984,7 +1984,7 @@
   "example": "¡Pa, qué calor! No se puede estar en la calle.",
   "example_ru": "Ну и жара! На улице просто невозможно находиться.",
   "example_en": "Wow, what a heat! You can't be out on the street.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "Pa, qué calor"
  },
@@ -1997,7 +1997,7 @@
   "example": "Busquemos un buen lugar para armar la carpa antes de que oscurezca.",
   "example_ru": "Давайте найдем хорошее место, чтобы поставить палатку до наступления темноты.",
   "example_en": "Let's find a good spot to pitch the tent before it gets dark.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "armar la carpa"
  },
@@ -2036,7 +2036,7 @@
   "example": "Voy al club a hacer fierros tres veces por semana.",
   "example_ru": "Я хожу в клуб качаться три раза в неделю.",
   "example_en": "I go to the club to lift weights three times a week.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "hacer fierros"
  },
@@ -2088,7 +2088,7 @@
   "example": "¿Querés jugar un fulbito este sábado?",
   "example_ru": "Вы хотите сыграть в футбол в эту субботу?",
   "example_en": "Do you want to play a casual football game this Saturday?",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "jugar un fulbito"
  },
@@ -2101,7 +2101,7 @@
   "example": "Es normal quedar hecho pelota tras el partido.",
   "example_ru": "После матча нормально быть выжатым как лимон.",
   "example_en": "It is normal to be exhausted after the match.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "quedar hecho pelota"
  },
@@ -2114,7 +2114,7 @@
   "example": "El profe nos pidió hacer un pique corto.",
   "example_ru": "Тренер попросил нас сделать короткий рывок.",
   "example_en": "The coach asked us to do a short sprint.",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "hacer un pique"
  },
@@ -2153,7 +2153,7 @@
   "example": "Hola, ¿cuánto sale la cuota mensual?",
   "example_ru": "Здравствуйте, сколько стоит месячный абонемент?",
   "example_en": "Hello, how much is the monthly fee?",
-  "region": "uy",
+  "region": "general",
   "register": "neutral",
   "form": "cuánto sale la cuota"
  },
@@ -2189,10 +2189,10 @@
   "pos": "phrase",
   "ru": "быть болельщиком",
   "en": "to be a fan of",
-  "example": "Es difícil no ser hincha de Peñarol.",
-  "example_ru": "Трудно не быть болельщиком Пеньяроля.",
-  "example_en": "It is hard not to be a fan of Peñarol.",
-  "region": "uy",
+  "example": "Es lindo ser hincha de un club desde chico.",
+  "example_ru": "Приятно болеть за клуб с детства.",
+  "example_en": "It is nice to be a fan of a club from childhood.",
+  "region": "general",
   "register": "neutral",
   "form": "ser hincha de"
  },
@@ -2218,7 +2218,7 @@
   "example": "Los jueves vamos a jugar un picado con los del trabajo.",
   "example_ru": "По четвергам мы ходим погонять в футбол с коллегами.",
   "example_en": "On Thursdays we go for a kickabout with the people from work.",
-  "region": "uy",
+  "region": "general",
   "register": "informal",
   "form": "jugar un picado"
  }

@@ -44,6 +44,12 @@ describe('the row on Home', () => {
 })
 
 describe('the list of topics', () => {
+  it('says the topics are for life in both countries, in both languages', () => {
+    expect(list('ready')).toContain('Words and phrases for life in Uruguay and Argentina.')
+    setLanguage('ru')
+    expect(list('ready')).toContain('Слова и фразы для жизни в Уругвае и Аргентине.')
+  })
+
   it('shows every topic with its numbers of words and phrases, as one button each', () => {
     const html = list('ready')
     expect(html.match(/class="topic-card"/g)).toHaveLength(11)

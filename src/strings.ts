@@ -130,7 +130,7 @@ export const en = {
     rowTitle: 'Words and phrases by situation',
     rowAria: 'New: topics. Words and phrases by situation',
     title: 'Topics',
-    intro: 'Words and phrases for life in Uruguay. Add what you need now: they arrive at your usual pace, together with the rest.',
+    intro: 'Words and phrases for life in Uruguay and Argentina. Add what you need now: they arrive at your usual pace, together with the rest.',
     loading: 'Loading topics…',
     loadFailed: "Couldn't load the topics. Check your connection and try again.",
     summary: (words: number, phrases: number, learned: number) =>
@@ -346,11 +346,6 @@ export const en = {
     days: (n: number) => `${n}d`,
     months: (n: number) => `${n}mo`,
     years: (n: number) => `${n}y`,
-  },
-
-  theme: {
-    names: { system: 'System', light: 'Light', dark: 'Dark' } as Record<string, string>,
-  },
     // under a rating button: when the word comes back (see formatWhen)
     when: {
       minutes: (n: number) => `${n} min`,
@@ -359,6 +354,11 @@ export const en = {
       weeks: (n: number) => `${n} wk`,
       months: (n: number) => `${n} mo`,
     },
+  },
+
+  theme: {
+    names: { system: 'System', light: 'Light', dark: 'Dark' } as Record<string, string>,
+  },
 
   // The Settings screen. English chrome.
   settings: {

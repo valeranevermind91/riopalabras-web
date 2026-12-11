@@ -148,7 +148,7 @@ describe.skipIf(!CHROME)('topic sets', () => {
     await page.waitForSelector('.snackbar')
     let s = await sent(page)
     expect(s.words).toHaveLength(1)
-    expect(s.words[0].row).toMatchObject({ es_word: '¿Cuánto sale?', pos: 'expression', word_form_in_example: 'Cuánto sale', region: 'uy' })
+    expect(s.words[0].row).toMatchObject({ es_word: '¿Cuánto sale?', pos: 'expression', word_form_in_example: 'Cuánto sale', region: null })
     expect(s.favorites).toEqual([{ esWord: '¿Cuánto sale?', favorite: true }])
     expect(await page.$$eval('.topic-state', (els) => els.map((e) => e.textContent))).toEqual(['Queued'])
 

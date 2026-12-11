@@ -111,6 +111,20 @@ describe('public/topics.json', () => {
     for (const w of ['bravo', 'tirado', 'plomo', 'colgado']) expect(slang).not.toContain(w)
   })
 
+  it('says where each phrase is used, for both countries: what is Uruguayan stays «Уругвай» (UTE, OSE, cédula, ta, ANDA, RUT, the mutualista, ómnibus, hora for an appointment), and nothing shown as "both" names a Uruguayan thing', () => {
+    const all = topics.flatMap((t) => t.phrases)
+    const region = (es: string) => all.find((p) => p.es === es)?.region
+    for (const es of ['factura de UTE', 'pagar la OSE', 'sacar la cédula', 'ta, dale', 'garantía de ANDA', 'número de RUT', 'me atiendo en la mutualista', 'parada de ómnibus', 'sacar hora', '¿tenés hora?', 'carné de salud', 'chivito canadiense', 'comprar bizcochos']) expect(region(es), es).toBe('uy')
+    // the toilet tank is «cisterna» and the plumber «sanitario» only in Uruguay
+    expect(region('arreglar la cisterna')).toBe('uy')
+    // said in Buenos Aires as in Montevideo
+    for (const es of ['¿Cuánto sale?', 'recibo de sueldo', 'cobrar el aguinaldo', 'caja de ahorro', 'estado de cuenta', '¿Cobran cubierto?', 'se rompió el calefón', 'da al contrafrente']) expect(region(es), es).toBeNull()
+    const uruguayOnly = /[Óó]mnibus|gastos comunes|Abitab|dambo|\bUTE\b|\bOSE\b|mutualista|cédula|\bANDA\b|\bRUT\b|Peñarol|Montevideo|Punta del|sanitario|bizcocho/
+    for (const p of all) if (p.region === null) expect(`${p.es} ${p.example}`, p.es).not.toMatch(uruguayOnly)
+    expect(all.filter((p) => p.region === 'uy')).toHaveLength(46)
+    expect(all.filter((p) => p.region === null)).toHaveLength(125)
+  })
+
   it('the phrases the owner restored, changed and moved are as decided', () => {
     const phrases = (id: string) => topics.find((t) => t.id === id)!.phrases.map((p) => p.es)
     expect(phrases('health')).toEqual(expect.arrayContaining(['sacar hora', 'dolor de garganta', 'certificado médico']))

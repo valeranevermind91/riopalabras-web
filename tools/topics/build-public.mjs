@@ -46,7 +46,7 @@ const topics = TOPICS.map(([id, icon, ru, en]) => {
         exampleRu: p.example_ru,
         exampleEn: p.example_en,
         form: p.form,
-        region: p.region === 'uy' ? 'uy' : null,
+        region: p.region === 'uy' || p.region === 'ar' ? p.region : null, // "general" is both countries
         register: REGISTERS.has(p.register) ? p.register : null,
       })),
   }
