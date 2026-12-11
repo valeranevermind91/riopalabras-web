@@ -27,8 +27,10 @@ const step = (id: string, raw: Record<string, unknown> = {}) => {
 }
 
 describe('the seven steps', () => {
-  it('are, in order: the language, what this is, what is inside, translations, the placement test, the daily goal, pronunciation', () => {
-    expect(STEPS.map((s) => s.id)).toEqual(['language', 'about', 'inside', 'translation', 'placement', 'goal', 'pronunciation'])
+  const SEVEN = ['language', 'about', 'inside', 'translation', 'placement', 'goal', 'pronunciation']
+  it('are, in order: the language, what this is, what is inside, translations, the placement test, the daily goal, pronunciation (and a topics step after the goal where the topic_sets flag is on)', () => {
+    expect(STEPS.filter((s) => s.id !== 'topics').map((s) => s.id)).toEqual(SEVEN)
+    expect(STEPS.map((s) => s.id)).toEqual(['language', 'about', 'inside', 'translation', 'placement', 'goal', 'topics', 'pronunciation'])
   })
 
   it('open on step 1 with a progress indicator: "Step 1 of 7" and a progress bar', () => {
@@ -53,8 +55,7 @@ describe('the seven steps', () => {
   })
 
   it('the thought on vocabulary is in step 2 and nowhere else in the intro, and it did not add a step', () => {
-    expect(STEPS).toHaveLength(7)
-    expect(STEPS.map((s) => s.id)).toEqual(['language', 'about', 'inside', 'translation', 'placement', 'goal', 'pronunciation'])
+    expect(STEPS.filter((s) => s.id !== 'topics')).toHaveLength(7)
     for (const id of STEPS.map((s) => s.id).filter((id) => id !== 'about')) expect(step(id)).not.toContain('unbroken stream')
   })
 
@@ -144,7 +145,7 @@ describe('Continue on the language step', () => {
   it('is the first step, and has something to do on Continue', () => {
     expect(first.id).toBe('language')
     expect(typeof first.onContinue).toBe('function')
-    expect(STEPS.slice(1).some((s) => s.onContinue)).toBe(false) // no other step writes just by being left
+    expect(STEPS.slice(1).filter((s) => s.onContinue).map((s) => s.id)).toEqual(['topics']) // no other step writes just by being left (the topics step marks the Home card as seen)
   })
 
   it('writes ui_language with the preselected language when none is stored (here English: no Telegram)', () => {
@@ -239,5 +240,45 @@ describe('Settings, About', () => {
 
   it('no longer says there is no onboarding', () => {
     expect(about({})).not.toContain('no onboarding')
+  })
+})
+
+describe('the topics step (topic_sets flag)', () => {
+  const shellWith = (topicsOn: boolean) =>
+    renderToStaticMarkup(createElement(Onboarding, { data: { settings: parseSettings({}), getSettings: () => parseSettings({}), applySettings: noop } as never, queue, mode: 'first', topicsOn }))
+
+  it('is left out of the intro unless the flag is on: seven steps, as before', () => {
+    expect(shellWith(false)).toContain('Step 1 of 7')
+    expect(shellWith(true)).toContain('Step 1 of 8')
+  })
+
+  it('is the step after the goal and before pronunciation', () => {
+    const ids = STEPS.map((s) => s.id)
+    expect(ids.indexOf('topics')).toBe(ids.indexOf('goal') + 1)
+    expect(ids.indexOf('topics')).toBe(ids.indexOf('pronunciation') - 1)
+  })
+
+  it('asks what matters, then words or phrases, with the mixer\'s own three labels (the topic tiles come once the file is read)', () => {
+    const html = step('topics')
+    expect(html).toContain('Mark what matters to you')
+    expect(html).toContain('data-step="topics"')
+    setLanguage('ru')
+    try {
+      const ru = step('topics')
+      expect(ru).toContain('Отметьте, что вам важно')
+    } finally {
+      setLanguage('en')
+    }
+  })
+
+  it('Continue marks the card on Home as seen, once', () => {
+    const entry = STEPS.find((s) => s.id === 'topics')!
+    const written: Record<string, unknown>[] = []
+    const props = { settings: parseSettings({}), saveSetting: (patch: Record<string, unknown>) => written.push(patch) } as never
+    entry.onContinue?.(props)
+    expect(JSON.stringify(written)).toContain('topics-card')
+    written.length = 0
+    entry.onContinue?.({ settings: parseSettings({ hints_seen: ['topics-card'] }), saveSetting: (p: Record<string, unknown>) => written.push(p) } as never)
+    expect(written).toEqual([])
   })
 })

@@ -126,17 +126,50 @@ export const en = {
 
   // Topic sets (behind the topic_sets flag): words and phrases by situation, opened from a row on Home.
   topics: {
-    rowLabel: 'New · Topics',
-    rowTitle: 'Words and phrases by situation',
-    rowAria: 'New: topics. Words and phrases by situation',
-    title: 'Topics',
-    intro: 'Words and phrases for life in Uruguay and Argentina. Add what you need now: they arrive at your usual pace, together with the rest.',
+    // Home: the row that shows how the topics stand, and the card that tells people who already learn about the mixer
+    row: {
+      label: 'Your topics',
+      learned: (n: number, total: number) => `Learned ${n} of ${total}`,
+      usual: 'All topics evenly',
+      important: (names: string) => `Important: ${names}`,
+      custom: 'Set up for you',
+      aria: (learned: string, line: string) => `Your topics. ${learned}. ${line}`,
+    },
+    card: { text: 'Choose which topics matter to you', open: 'Choose', close: 'Close' },
+    // Settings → Learning: the row that opens the mixer
+    settingsRow: 'Topics',
+    settingsUsual: 'All topics evenly. Choose which matter to you.',
+    settingsCustom: 'Set up for you. Change which topics come first.',
+    // the mixer: where each topic stands, and the share of phrases
+    mixer: {
+      title: 'Your topics',
+      intro: 'What do you need first? Move a slider right and the words and phrases of that topic come up more often, left and they come up less often or not at all.',
+      phraseTitle: 'Words and phrases',
+      phraseLabel: 'Share of phrases',
+      phraseSteps: ['No phrases', 'A few', 'Half'],
+      phraseHints: [
+        'Only words. You can still add phrases yourself on a topic page.',
+        'About one new item in four from the topics is a phrase.',
+        'About one new item in two from the topics is a phrase.',
+      ],
+      legend: ['not needed', 'usual', 'important'],
+      levels: ['Not needed', 'Less often', 'Usual', 'More often', 'Important'],
+      sliderLabel: (name: string) => `${name}: how often`,
+      openTopic: (name: string) => `Open topic: ${name}`,
+      reset: 'Reset: everything as usual',
+      note: 'Topics give about half of the new words each day; the rest are the most common words, as before. When the words of a topic run out, learning goes back to the usual order.',
+    },
+    // the step of the intro
+    onboarding: {
+      title: 'Mark what matters to you',
+      text: 'Tap what you need first: those words will come up more often.',
+      phraseQuestion: 'What matters more: words or conversational phrases?',
+      loading: 'Loading the topics…',
+      failed: "Couldn't load the topics. You can choose them later on Home.",
+    },
     loading: 'Loading topics…',
     loadFailed: "Couldn't load the topics. Check your connection and try again.",
-    summary: (words: number, phrases: number, learned: number) =>
-      `${words} ${plural(words, { one: 'word', other: 'words' })} · ${phrases} ${plural(phrases, { one: 'phrase', other: 'phrases' })}${learned > 0 ? ` · learned ${learned}` : ''}`,
     openTopic: (name: string) => `Open topic: ${name}`,
-    progress: (learned: number, total: number) => `Learned ${learned} of ${total}`,
     // the chips at the top of a topic: a count, then what it counts
     chips: {
       learned: (n: number) => `${n} learned`,

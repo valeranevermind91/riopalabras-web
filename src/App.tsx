@@ -17,7 +17,7 @@ import { createSupabaseWriteQueue } from './data/writeQueue'
 import { ensureSession, watchSessionLost, type AuthState } from './lib/auth'
 import { effectiveLanguage, setLanguage, useLanguage } from './lib/language'
 import { getSupabase } from './lib/supabase'
-import { backTarget as backTargetFor, type FeedbackOrigin, type PlacementOrigin, type Screen } from './lib/nav'
+import { backTarget as backTargetFor, type FeedbackOrigin, type PlacementOrigin, type Screen, type TopicsOrigin } from './lib/nav'
 import { getWebApp, nativeBackButton } from './lib/telegram'
 import { themePatch, type ThemeChoice } from './lib/theme'
 import { useRecentActivity } from './lib/useRecentActivity'
@@ -42,7 +42,8 @@ import { Onboarding } from './screens/Onboarding'
 import { needsOnboarding } from './data/onboarding'
 import { WordDetail } from './screens/WordDetail'
 import { WordsScreen } from './screens/Words'
-import { TopicsRoute } from './screens/Topics'
+import type { Topic } from './data/topics'
+import { TopicsRoute, WithTopics } from './screens/Topics'
 import { NotAvailable } from './screens/NotAvailable'
 import { ReviewScreen } from './screens/Review'
 
@@ -166,6 +167,7 @@ function App() {
   const [replayTour, setReplayTour] = useState(false)
   // The placement test is opened from Settings' own row or from Learn's "too easy" suggestion; Back, and finishing or skipping it, return there.
   const [placementFrom, setPlacementFrom] = useState<PlacementOrigin>('settings')
+  const [topicsFrom, setTopicsFrom] = useState<TopicsOrigin>('home')
   // A link into the app (the reminder's "change the time" button opens it at /?open=reminders): read once, at the start, and taken out of the address so a reload does not repeat it.
   // It is acted on when there is a signed-in account to show Settings to (and no intro waiting): Settings, scrolled to the reminders.
   const [deepLink, setDeepLink] = useState(() => {
@@ -196,7 +198,7 @@ function App() {
     setScreenNow('settings')
   }
   /** Where Back leads from the current screen. */
-  const backTarget: Screen = backTargetFor(screen, screen === 'word' ? (open?.from ?? null) : null, feedback.esWord !== null, feedbackFrom, placementFrom)
+  const backTarget: Screen = backTargetFor(screen, screen === 'word' ? (open?.from ?? null) : null, feedback.esWord !== null, feedbackFrom, placementFrom, topicsFrom)
   // A screen opens at the top of the page (the one Back leads to gets its place back), not wherever the last one was scrolled to.
   useScreenScroll(screen, open?.from ?? null)
   // A screen with something open on top of it (a bottom sheet) can take the back press first: it closes that and says so.
@@ -324,6 +326,14 @@ function App() {
           setPlacementFrom('settings')
           setScreen('placement')
         }}
+        onOpenTopics={
+          topicsOn
+            ? () => {
+                setTopicsFrom('settings')
+                setScreen('topics')
+              }
+            : undefined
+        }
         onOpenAbout={() => setScreen('about')}
         onOpenHow={(section) => {
           setHowSection(section)
@@ -406,7 +416,7 @@ function App() {
 
   // "Run the intro again": from step 1, with the current values; finishing or leaving it goes back to Settings.
   if (screen === 'onboarding' && readyData && queue) {
-    return <Onboarding data={readyData} queue={queue} mode="replay" onExit={() => setScreen('settings')} registerBack={registerBack} />
+    return <Onboarding data={readyData} queue={queue} mode="replay" onExit={() => setScreen('settings')} registerBack={registerBack} topicsOn={topicsOn} />
   }
 
   if (screen === 'debug') {
@@ -426,7 +436,7 @@ function App() {
   }
 
   if (screen === 'learn' && readyData && queue) {
-    return (
+    const learn = (topics: readonly Topic[] | null) => (
       <LearnScreen
         data={readyData}
         queue={queue}
@@ -442,8 +452,10 @@ function App() {
         }}
         onBack={inPageBack}
         registerBack={registerBack}
+        topics={topics}
       />
     )
+    return topicsOn ? <WithTopics>{learn}</WithTopics> : learn(null)
   }
 
   if (screen === 'review' && readyData && queue) {
@@ -541,7 +553,7 @@ function App() {
 
   // The first open of an account that has not finished the intro: it is shown instead of Home, and finishing it writes onboarding_done.
   if (screen === 'home' && readyData && queue && needsOnboarding(readyData.settings)) {
-    return <Onboarding data={readyData} queue={queue} mode="first" registerBack={registerBack} />
+    return <Onboarding data={readyData} queue={queue} mode="first" registerBack={registerBack} topicsOn={topicsOn} />
   }
 
   return (
@@ -576,7 +588,14 @@ function App() {
           : undefined
       }
       onWords={() => setScreen('words')}
-      onTopics={topicsOn ? () => setScreen('topics') : undefined}
+      onTopics={
+        topicsOn
+          ? () => {
+              setTopicsFrom('home')
+              setScreen('topics')
+            }
+          : undefined
+      }
       onSettings={() => setScreen('settings')}
       activity={activity}
       onOpenWord={(word) => {

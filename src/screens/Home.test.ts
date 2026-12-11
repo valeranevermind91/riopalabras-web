@@ -1106,24 +1106,40 @@ describe('the advice card and the word-of-the-day row are told apart', () => {
 })
 
 
-describe('the topics row (topic_sets flag)', () => {
+describe('the topics card (topic_sets flag)', () => {
   it('is not there unless App gives Home a way to open the topics (that is the flag: App gives it only where the flag is on)', () => {
-    expect(render({ onOpenWord: () => {} }, real)).not.toContain('topics-row')
-    expect(render({ onOpenWord: () => {} }, real)).not.toContain('Topics')
+    expect(render({ onOpenWord: () => {} }, real)).not.toContain('topics-card')
+    expect(render({ onOpenWord: () => {} }, real)).not.toContain('Choose which topics')
   })
 
-  it('is one button right under the word of the day and before the spacer that holds the tiles down, named for the hints', () => {
+  it('is one block right under the word of the day and before the spacer that holds the tiles down, named for the hints, with a button and a close button', () => {
     setLanguage('en')
     const html = render({ onOpenWord: () => {}, onTopics: () => {} }, real)
-    const order = ['class="wotd"', 'topics-row', 'class="home-spacer"'].map((c) => html.indexOf(c))
+    const order = ['class="wotd"', 'class="topics-card"', 'class="home-spacer"'].map((c) => html.indexOf(c))
     expect(order.every((i) => i >= 0), JSON.stringify(order)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
-    expect(html).toMatch(/<button[^>]*class="wotd topics-row"[^>]*data-hint="topics"[^>]*>/)
-    expect(html).toContain('New · Topics')
+    expect(html).toMatch(/<div[^>]*class="topics-card"[^>]*data-hint="topics"[^>]*>/)
+    expect(html).toContain('Choose which topics matter to you')
+    expect(html).toMatch(/<button[^>]*class="topics-card-open"[^>]*>Choose<\/button>/)
+    expect(html).toMatch(/<button[^>]*class="topics-card-close"[^>]*aria-label="Close"/)
+  })
+
+  it('is gone for a person who closed it or opened the mixer (the row takes its place once the topics are read)', () => {
+    const html = render({ onOpenWord: () => {}, onTopics: () => {} }, real, { hints_seen: ['topics-card'] })
+    expect(html).not.toContain('topics-card')
   })
 
   it('does not change what the word-of-the-day row is (still the only element with exactly that class)', () => {
     expect(render({ onOpenWord: () => {}, onTopics: () => {} }, real).match(/class="wotd"/g)).toHaveLength(1)
+  })
+
+  it('the bot card waits for it: never two cards at once; the bot card shows once the topics card is gone', () => {
+    const both = render({ botUrl: 'https://t.me/riopalabras_bot', onOpenWord: () => {}, onTopics: () => {} }, real)
+    expect(both).toContain('class="topics-card"')
+    expect(both).not.toContain('bot-card')
+    const after = render({ botUrl: 'https://t.me/riopalabras_bot', onOpenWord: () => {}, onTopics: () => {} }, real, { hints_seen: ['topics-card'] })
+    expect(after).not.toContain('topics-card')
+    expect(after).toContain('class="bot-card"')
   })
 })
 
@@ -1135,8 +1151,8 @@ describe('the card about the bot', () => {
 
   it('is there from the first day, once the data is, after the word of the day and before the spacer, as one block with a button and a close button', () => {
     setLanguage('en')
-    const html = render({ botUrl: 'https://t.me/riopalabras_bot', onOpenWord: () => {}, onTopics: () => {} }, real)
-    const order = ['class="wotd"', 'topics-row', 'class="bot-card"', 'class="home-spacer"'].map((c) => html.indexOf(c))
+    const html = render({ botUrl: 'https://t.me/riopalabras_bot', onOpenWord: () => {} }, real)
+    const order = ['class="wotd"', 'class="bot-card"', 'class="home-spacer"'].map((c) => html.indexOf(c))
     expect(order.every((i) => i >= 0), JSON.stringify(order)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(html).toContain('data-hint="bot"')

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { finishOnboardingPatch } from '../data/onboarding'
 import { savePlacement } from '../data/placement'
 import { saveSetting, stepDailyLimit } from '../data/settingsActions'
@@ -24,6 +24,8 @@ interface OnboardingProps {
   onExit?: () => void
   /** Lets Telegram's back button (or the in-page one) step back through the intro. */
   registerBack?: (handler: (() => boolean) | null) => void
+  /** The topic_sets flag is on: the intro has a step about the topics. */
+  topicsOn?: boolean
 }
 
 /** Where a step puts its own back handler (set by the step, run by the intro's back button). */
@@ -38,11 +40,12 @@ function createBackSlot() {
 }
 
 /** Seven steps, forward and back, with a progress indicator. Settings written in a step apply at once, as in Settings. */
-export function Onboarding({ data, queue, mode, onExit, registerBack }: OnboardingProps) {
+export function Onboarding({ data, queue, mode, onExit, registerBack, topicsOn = false }: OnboardingProps) {
+  const steps = useMemo(() => STEPS.filter((s) => s.id !== 'topics' || topicsOn), [topicsOn])
   const [step, setStep] = useState(0)
   const [showHow, setShowHow] = useState(false)
   const deps = { getSettings: data.getSettings, applySettings: data.applySettings, queue }
-  const last = step === STEPS.length - 1
+  const last = step === steps.length - 1
   const canGoBack = step > 0 || mode === 'replay'
 
   // A step with sets of its own (the placement test) takes the back button before the intro steps back.
@@ -62,7 +65,7 @@ export function Onboarding({ data, queue, mode, onExit, registerBack }: Onboardi
     },
     onHow: () => setShowHow(true),
   }
-  const { Body, canContinue, onContinue, ownsFooter } = STEPS[step]
+  const { Body, canContinue, onContinue, ownsFooter } = steps[step]
   const canNext = canContinue ? canContinue(props) : true
 
   const back = () => {
@@ -110,9 +113,9 @@ export function Onboarding({ data, queue, mode, onExit, registerBack }: Onboardi
   return (
     <main className="screen fill onboarding" data-mode={mode}>
       <div className="intro-progress">
-        <span>{t.stepOf(step + 1, STEPS.length)}</span>
-        <div className="bar" role="progressbar" aria-label={t.progress} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
-          <div className="bar-fill" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <span>{t.stepOf(step + 1, steps.length)}</span>
+        <div className="bar" role="progressbar" aria-label={t.progress} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}>
+          <div className="bar-fill" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
         </div>
       </div>
 

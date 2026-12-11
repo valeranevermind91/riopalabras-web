@@ -2,11 +2,13 @@ import type { ComponentType } from 'react'
 import { effectiveLanguage, languagePatch } from '../lib/language'
 import { AboutStep, GoalStep, LanguageStep, InsideStep, PronunciationStep, TranslationStep, type StepProps } from './OnboardingStepBodies'
 import { OnboardingPlacement } from './OnboardingPlacement'
+import { TopicsStep } from './OnboardingTopics'
+import { topicsStepDone } from './onboardingTopicsDone'
 
 export type { StepProps }
 
 export interface OnboardingStep {
-  id: 'language' | 'about' | 'inside' | 'translation' | 'placement' | 'goal' | 'pronunciation'
+  id: 'language' | 'about' | 'inside' | 'translation' | 'placement' | 'goal' | 'topics' | 'pronunciation'
   Body: ComponentType<StepProps>
   /** Whether Continue is available; a step with nothing to finish leaves it out. */
   canContinue?: (props: StepProps) => boolean
@@ -17,7 +19,7 @@ export interface OnboardingStep {
 }
 
 /**
- * The intro's seven steps, in order: the language first, so everything after it is in that language. The shell (Onboarding.tsx) draws the
+ * The intro's steps, in order (seven, and an eighth about the topics where the topic_sets flag is on): the language first, so everything after it is in that language. The shell (Onboarding.tsx) draws the
  * progress, Back, Continue and the final write around them; the placement test draws its own buttons (`ownsFooter`).
  */
 export const STEPS: readonly OnboardingStep[] = [
@@ -35,5 +37,7 @@ export const STEPS: readonly OnboardingStep[] = [
   { id: 'translation', Body: TranslationStep },
   { id: 'placement', Body: OnboardingPlacement, ownsFooter: true },
   { id: 'goal', Body: GoalStep },
+  // only where the topic_sets flag is on (the shell leaves it out otherwise)
+  { id: 'topics', Body: TopicsStep, onContinue: topicsStepDone },
   { id: 'pronunciation', Body: PronunciationStep },
 ]

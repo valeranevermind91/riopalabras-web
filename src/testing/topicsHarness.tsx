@@ -1,6 +1,6 @@
 // A page for the real-browser topics test (src/lib/topics.browser.test.ts): the real list of topics and a topic over the real dictionary and the real public/topics.json, with a
 // little progress on the first topic's words and a write queue whose senders just record what they are given (window.__sent). Screens swap the way App swaps them.
-// ?lang=ru for Russian, ?goal=N for the daily goal (10 by default), ?topic=id opens that topic at once.
+// ?lang=ru for Russian, ?goal=N for the daily goal (10 by default), ?topic=id opens that topic at once (without it the mixer is the page), ?mix=<json> is the stored topic_mix.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { effectiveLanguage, setLanguage, useLanguage } from '../lib/language'
@@ -61,7 +61,7 @@ export function Harness({ start }: { start: readonly Word[] }) {
   useEffect(() => {
     ;(window as never as { __pressBack: () => string }).__pressBack = () => (backInterceptor.current?.() ? 'closed-sheet' : 'left')
   }, [])
-  const [settings, setSettings] = useState(() => parseSettings({ daily_new_word_limit: Number(params.get('goal') ?? 10), ...(params.get('lang') ? { ui_language: params.get('lang') } : {}) }))
+  const [settings, setSettings] = useState(() => parseSettings({ daily_new_word_limit: Number(params.get('goal') ?? 10), ...(params.get('lang') ? { ui_language: params.get('lang') } : {}), ...(params.get('mix') ? { topic_mix: JSON.parse(params.get('mix')!) } : {}) }))
   useEffect(() => {
     setLanguage(effectiveLanguage(settings.uiLanguage))
   }, [settings.uiLanguage])

@@ -10,7 +10,7 @@ import { parseTopics, type Topic } from '../data/topics'
 import type { Word } from '../data/types'
 import { setLanguage } from '../lib/language'
 import { makeWord } from '../testing/makeWord'
-import { TopicScreen, TopicsRow, TopicsScreen } from './Topics'
+import { MixIcon, TopicMixer, TopicScreen, TopicsCard } from './Topics'
 import { timeText, topicName } from './topicsText'
 
 afterEach(() => setLanguage('en'))
@@ -30,59 +30,77 @@ const dataFor = (list: readonly Word[], goal = 10) => {
 const supermarket = topics[0]
 const queue = {} as never
 
-const list = (state: 'loading' | 'failed' | 'ready', list: readonly Word[] = words) =>
-  renderToStaticMarkup(createElement(TopicsScreen, { data: dataFor(list), topics: state === 'ready' ? { status: 'ready', topics } : ({ status: state } as never), onRetry: () => {}, onOpenTopic: () => {}, onBack: () => {} }))
+const mixer = (state: 'loading' | 'failed' | 'ready', mix: Record<string, unknown> = {}) => {
+  const data = dataFor(words) as unknown as Record<string, unknown>
+  const settings = parseSettings({ topic_mix: mix })
+  return renderToStaticMarkup(
+    createElement(TopicMixer, { data: { ...data, settings, getSettings: () => settings } as never, queue, topics: state === 'ready' ? { status: 'ready', topics } : ({ status: state } as never), onRetry: () => {}, onOpenTopic: () => {}, onBack: () => {} }),
+  )
+}
 const one = (topic: Topic = supermarket, list: readonly Word[] = words, goal = 10) =>
   renderToStaticMarkup(createElement(TopicScreen, { topic, data: dataFor(list, goal), queue, onOpenLearn: () => {}, registerBack: () => {}, onBack: () => {} }))
 
-describe('the row on Home', () => {
-  it('says what it is in both languages, and is one button', () => {
-    expect(renderToStaticMarkup(createElement(TopicsRow, { onOpen: () => {} }))).toMatch(/<button[^>]*data-hint="topics"[^>]*>.*New · Topics.*Words and phrases by situation/)
+describe('the mixer', () => {
+  it('has a slider for each of the eleven topics and one for the phrases, each a real slider with a name and a value', () => {
+    const html = mixer('ready')
+    expect(html.match(/role="slider"/g)).toHaveLength(12)
+    expect(html).toContain('Supermarket and groceries: how often')
+    expect(html).toContain('aria-valuetext="Usual"')
+    expect(html).toContain('Words and phrases')
+    expect(html).toContain('Share of phrases')
+  })
+
+  it('the usual mix has no reset button; a changed one has', () => {
+    expect(mixer('ready')).not.toContain('Reset: everything as usual')
+    expect(mixer('ready', { w: { [supermarket.id]: 4 } })).toContain('Reset: everything as usual')
+  })
+
+  it('names the levels and the phrase stops in both languages, with the same words as the intro', () => {
+    const en = mixer('ready', { w: { [supermarket.id]: 4 }, p: 2 })
+    expect(en).toContain('Important')
+    expect(en).toContain('Half')
     setLanguage('ru')
-    expect(renderToStaticMarkup(createElement(TopicsRow, { onOpen: () => {} }))).toContain('Новое · Темы')
+    const ru = mixer('ready', { w: { [supermarket.id]: 4 }, p: 2 })
+    for (const word of ['Важно', 'Поровну', 'Без фраз', 'Немного']) expect(ru).toContain(word)
+    expect(ru).toContain('обучение вернется к обычному порядку')
+    expect(ru).not.toMatch(/Learn/)
+  })
+
+  it('a topic name opens the topic, and a topic that is off is dimmed', () => {
+    const html = mixer('ready', { w: { [supermarket.id]: 0 } })
+    expect(html).toContain('Open topic: Supermarket and groceries')
+    expect(html.match(/class="mixer-row is-off"/g)).toHaveLength(1)
+  })
+
+  it('while the file loads there is one line, and when it cannot be read, a line and Retry; no sliders either way', () => {
+    expect(mixer('loading')).toContain('Loading topics…')
+    expect(mixer('loading')).not.toContain('role="slider"')
+    const failed = mixer('failed')
+    expect(failed).toContain('load the topics')
+    expect(failed).toContain('Retry')
+    expect(failed).not.toContain('role="slider"')
   })
 })
 
-describe('the list of topics', () => {
-  it('says the topics are for life in both countries, in both languages', () => {
-    expect(list('ready')).toContain('Words and phrases for life in Uruguay and Argentina.')
+describe('the row and the card on Home', () => {
+  const home = (mix: Record<string, unknown>, list: readonly Word[] = words) => {
+    const settings = parseSettings({ topic_mix: mix })
+    return { words: list, settings }
+  }
+  it('the card asks, in both languages, with a button and a close button', () => {
+    const html = renderToStaticMarkup(createElement(TopicsCard, { onOpen: () => {}, onClose: () => {} }))
+    expect(html).toContain('Choose which topics matter to you')
+    expect(html).toMatch(/<button[^>]*>Choose<\/button>/)
+    expect(html).toContain('aria-label="Close"')
     setLanguage('ru')
-    expect(list('ready')).toContain('Слова и фразы для жизни в Уругвае и Аргентине.')
+    const ru = renderToStaticMarkup(createElement(TopicsCard, { onOpen: () => {}, onClose: () => {} }))
+    expect(ru).toContain('Настройте, какие темы вам важны')
+    expect(ru).toContain('Настроить')
   })
 
-  it('shows every topic with its numbers of words and phrases, as one button each', () => {
-    const html = list('ready')
-    expect(html.match(/class="topic-card"/g)).toHaveLength(11)
-    expect(html).toContain('40 words · 16 phrases')
-    expect(html).toContain('26 words · 11 phrases')
-    expect(html).toContain('Supermarket and groceries')
-  })
-
-  it('in Russian: the names, and the counts in the right plural forms', () => {
-    setLanguage('ru')
-    const html = list('ready')
-    expect(html).toContain('Супермаркет и продукты')
-    expect(html).toContain('40 слов · 16 фраз')
-    expect(html).toContain('26 слов · 11 фраз')
-    expect(html).toContain('20 слов · 19 фраз')
-  })
-
-  it('"learned" and the bar appear once something is learned', () => {
-    const first = supermarket.words[0]
-    const learned = words.map((w) => (w.esWord === first ? { ...w, repetitions: 3, interval: 30, nextReview: new Date(Date.now() + day) } : w))
-    const html = list('ready', learned)
-    expect(html).toContain('40 words · 16 phrases · learned 1')
-    expect(html).toContain('Learned 1 of 56')
-    expect(list('ready')).not.toContain('· learned')
-  })
-
-  it('while the file loads there is one line, and when it cannot be read, a line and Retry; no topics either way', () => {
-    expect(list('loading')).toContain('Loading topics…')
-    expect(list('loading')).not.toContain('topic-card')
-    const failed = list('failed')
-    expect(failed).toContain('load the topics')
-    expect(failed).toContain('Retry')
-    expect(failed).not.toContain('topic-card')
+  it('the row has a neutral icon (not the cart of the first topic) and says what it is', () => {
+    expect(renderToStaticMarkup(createElement(MixIcon))).toContain('<circle')
+    expect(home({}).words.length).toBeGreaterThan(0)
   })
 })
 

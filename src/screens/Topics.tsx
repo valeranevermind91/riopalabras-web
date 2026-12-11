@@ -14,7 +14,6 @@ import {
   daysToTeach,
   indexWords,
   itemState,
-  learnedShare,
   phraseState,
   starredPerDay,
   topicTally,
@@ -25,6 +24,11 @@ import {
   type TopicPhrase,
 } from '../data/topics'
 import { waitingStars } from '../data/starred'
+import { hintSeenPatch } from '../data/hints'
+import { saveSetting } from '../data/settingsActions'
+import { MIX_STEPS, MIX_USUAL, PHRASE_STEPS, PHRASE_USUAL, USUAL_MIX, isUsualMix, positionOf, priorityTopics, topicMixPatch, topicProgress, withPhrase, withPosition, type TopicMix } from '../data/topicMix'
+import type { UserSettings, Word } from '../data/types'
+import { StepSlider } from '../components/StepSlider'
 import type { UserData } from '../data/useUserData'
 import type { WriteQueue } from '../data/writeQueue'
 import type { WordKind } from '../data/wordState'
@@ -95,18 +99,45 @@ export function TopicIconSvg({ icon }: { icon: TopicIcon }) {
   )
 }
 
+/** A neutral icon for "set up what you learn": three sliders (the cart was the first topic's, and read as shopping). */
+export function MixIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="17" cy="17" r="2" />
+    </svg>
+  )
+}
+
 // ---- the way in, on Home ----
 
-/** The row on Home under the word of the day: the way into the topics (only drawn where the topic_sets flag is on). */
-export function TopicsRow({ onOpen }: { onOpen: () => void }) {
+/**
+ * The row on Home under the word of the day (only drawn where the topic_sets flag is on): how far the person has come in the topics they have not switched off, and what they named
+ * important. It opens the mixer. The topics file is read here, the first time Home shows it; until it is read, or when it cannot be, there is no row.
+ */
+export function TopicsStatusRow({ settings, words, onOpen }: { settings: UserSettings; words: readonly Word[]; onOpen: () => void }) {
+  const { state } = useTopics()
+  const now = useMemo(() => new Date(), [])
+  const mix = settings.topicMix
+  const progress = useMemo(() => (state.status === 'ready' ? topicProgress(state.topics, mix, words, now) : null), [state, mix, words, now])
+  if (state.status !== 'ready' || progress === null) return null
+  const priority = priorityTopics(state.topics, mix).map(topicName)
+  const line = isUsualMix(mix) ? t.row.usual : priority.length > 0 ? t.row.important(priority.join(', ')) : t.row.custom
+  const learned = t.row.learned(progress.learned, progress.total)
   return (
-    <button type="button" className="wotd topics-row" aria-label={t.rowAria} data-hint="topics" onClick={onOpen}>
+    <button type="button" className="wotd topics-row" aria-label={t.row.aria(learned, line)} data-hint="topics" onClick={onOpen}>
       <span className="wotd-icon topics-row-icon" aria-hidden="true">
-        <TopicIconSvg icon="cart" />
+        <MixIcon />
       </span>
       <span className="wotd-body">
-        <span className="wotd-label">{t.rowLabel}</span>
-        <span className="topics-row-title">{t.rowTitle}</span>
+        <span className="wotd-label">{t.row.label}</span>
+        <span className="topics-row-title">{learned}</span>
+        <span className="topics-row-line">{line}</span>
+        <span className="topics-row-bar" aria-hidden="true">
+          <span className="topics-row-bar-fill" style={{ width: `${progress.total === 0 ? 0 : Math.round((progress.learned / progress.total) * 100)}%` }} />
+        </span>
       </span>
       <svg className="wotd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 6l6 6-6 6" />
@@ -115,22 +146,77 @@ export function TopicsRow({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-// ---- the list of topics ----
+/** The card for people who learned before the mixer existed: one, dismissible, in the place of the row until it is closed or the mixer is opened. */
+export function TopicsCard({ onOpen, onClose }: { onOpen: () => void; onClose: () => void }) {
+  return (
+    <div className="topics-card" data-hint="topics">
+      <span className="topics-card-icon" aria-hidden="true">
+        <MixIcon />
+      </span>
+      <div className="topics-card-body">
+        <p className="topics-card-text">{t.card.text}</p>
+        <button type="button" className="topics-card-open" onClick={onOpen}>
+          {t.card.open}
+        </button>
+      </div>
+      <button type="button" className="topics-card-close" aria-label={t.card.close} onClick={onClose}>
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+  )
+}
 
-interface TopicsScreenProps {
+// ---- the mixer ----
+
+interface MixerProps {
   data: UserData
+  queue: WriteQueue
   topics: TopicsState
   onRetry: () => void
   onOpenTopic: (id: string) => void
   onBack?: () => void
 }
 
-export function TopicsScreen({ data, topics, onRetry, onOpenTopic, onBack }: TopicsScreenProps) {
-  const now = useMemo(() => new Date(), [])
-  const index = useMemo(() => indexWords(data.words), [data.words])
+const lookOfTopic = (step: number): 'off' | 'high' | 'plain' => (step === 0 ? 'off' : step === MIX_STEPS - 1 ? 'high' : 'plain')
+const lookOfPhrase = (step: number): 'off' | 'high' | 'plain' => (step === 0 ? 'off' : 'plain')
+
+/** The phrase share, as the slider card shows it (also the second question of the intro's topics step). */
+export function PhraseShareSlider({ value, onChange }: { value: number; onChange: (step: number) => void }) {
   return (
-    <main className="screen topics">
-      <ScreenHeader title={t.title} onBack={onBack} />
+    <div className="mixer-card mixer-phrases">
+      <div className="mixer-phrases-head">
+        <span className="mixer-phrases-title">{t.mixer.phraseTitle}</span>
+        <span className="mixer-state">{t.mixer.phraseSteps[value]}</span>
+      </div>
+      <p className="mixer-phrases-hint">{t.mixer.phraseHints[value]}</p>
+      <StepSlider value={value} steps={PHRASE_STEPS} usual={PHRASE_USUAL} onChange={onChange} label={t.mixer.phraseLabel} valueText={(s) => t.mixer.phraseSteps[s]} look={lookOfPhrase} />
+      <div className="mixer-ticks" aria-hidden="true">
+        {t.mixer.phraseSteps.map((label, i) => (
+          <span key={label} className={i === value ? 'is-on' : undefined}>
+            {label}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Settings → Topics, and where Home's row and card lead: what the person wants to learn first. One slider per topic (off, less, usual, more, priority), one for the share of phrases.
+ * Each change is written once, when the gesture ends (a settings write through the queue, like any setting). Opening it marks the card about it as seen.
+ */
+export function TopicMixer({ data, queue, topics, onRetry, onOpenTopic, onBack }: MixerProps) {
+  const deps = { getSettings: data.getSettings, applySettings: data.applySettings, queue }
+  const mix = data.settings.topicMix
+  useEffect(() => {
+    const patch = hintSeenPatch(data.getSettings(), 'topics-card')
+    if (patch) saveSetting(patch, deps)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the screen opens
+  }, [])
+  const set = (next: TopicMix) => saveSetting(topicMixPatch(next), deps)
+  return (
+    <main className="screen topics mixer">
+      <ScreenHeader title={t.mixer.title} onBack={onBack} />
       {topics.status === 'loading' && <p className="topics-note">{t.loading}</p>}
       {topics.status === 'failed' && (
         <>
@@ -142,33 +228,42 @@ export function TopicsScreen({ data, topics, onRetry, onOpenTopic, onBack }: Top
       )}
       {topics.status === 'ready' && (
         <>
-          <p className="topics-intro">{t.intro}</p>
-          <ul className="topic-list">
+          <p className="topics-intro">{t.mixer.intro}</p>
+          <PhraseShareSlider value={mix.phrase} onChange={(step) => set(withPhrase(mix, step))} />
+          <div className="mixer-legend" aria-hidden="true">
+            {t.mixer.legend.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </div>
+          <ul className="mixer-card mixer-list">
             {topics.topics.map((topic) => {
-              const tally = topicTally(topic, index, now)
-              const learned = tally.words.learned + tally.phrases.learned
-              const total = tally.words.total + tally.phrases.total
+              const step = positionOf(mix, topic.id)
+              const name = topicName(topic)
               return (
-                <li key={topic.id}>
-                  <button type="button" className="topic-card" aria-label={t.openTopic(topicName(topic))} onClick={() => onOpenTopic(topic.id)}>
-                    <span className="topic-icon" aria-hidden="true">
+                <li key={topic.id} className={step === 0 ? 'mixer-row is-off' : 'mixer-row'}>
+                  <div className="mixer-top">
+                    <span className="mixer-icon" aria-hidden="true">
                       <TopicIconSvg icon={topic.icon} />
                     </span>
-                    <span className="topic-card-body">
-                      <span className="topic-card-name">{topicName(topic)}</span>
-                      <span className="topic-card-sub">{t.summary(tally.words.total, tally.phrases.total, learned)}</span>
-                      <span className="topic-bar" role="img" aria-label={t.progress(learned, total)}>
-                        <span className="topic-bar-fill" style={{ width: `${Math.round(learnedShare(tally) * 100)}%` }} />
-                      </span>
-                    </span>
-                    <svg className="topic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M9 6l6 6-6 6" />
-                    </svg>
-                  </button>
+                    <button type="button" className="mixer-name" aria-label={t.mixer.openTopic(name)} onClick={() => onOpenTopic(topic.id)}>
+                      {name}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                    <span className={step === MIX_STEPS - 1 ? 'mixer-state is-high' : step === 0 ? 'mixer-state is-off' : 'mixer-state'}>{t.mixer.levels[step]}</span>
+                  </div>
+                  <StepSlider value={step} steps={MIX_STEPS} usual={MIX_USUAL} onChange={(s) => set(withPosition(mix, topic.id, s))} label={t.mixer.sliderLabel(name)} valueText={(s) => t.mixer.levels[s]} look={lookOfTopic} />
                 </li>
               )
             })}
           </ul>
+          {!isUsualMix(mix) && (
+            <button type="button" className="mixer-reset" onClick={() => set(USUAL_MIX)}>
+              {t.mixer.reset}
+            </button>
+          )}
+          <p className="topics-note">{t.mixer.note}</p>
         </>
       )}
     </main>
@@ -358,12 +453,28 @@ function Item({ head, tag, line, example, state, onAdd }: { head: string; tag: s
 }
 
 /**
- * The topics screens: the list, or one topic when `topicId` names one. The topics file is asked for here, the first time either opens, so nothing is requested while the flag is off
- * (the screens are never drawn then). A topic that is not in the file (a stale link, a file that changed) is the list.
+ * Gives Learn the topics (where the topic_sets flag is on): the file is read, or taken from where it was kept, before Learn draws its first batch, so the batch is the same the whole day; when
+ * the file cannot be read Learn goes on without the topics, as it did before them.
+ */
+export function WithTopics({ children }: { children: (topics: readonly Topic[] | null) => ReactNode }) {
+  const { state } = useTopics()
+  if (state.status === 'loading') {
+    return (
+      <main className="screen">
+        <p className="topics-note">{t.loading}</p>
+      </main>
+    )
+  }
+  return <>{children(state.status === 'ready' ? state.topics : null)}</>
+}
+
+/**
+ * The topics screens: the mixer, or one topic's page when `topicId` names one (reached from the mixer). The topics file is asked for here, the first time either opens, so nothing is
+ * requested while the flag is off (the screens are never drawn then). A topic that is not in the file (a stale link, a file that changed) is the mixer.
  */
 export function TopicsRoute({ data, queue, topicId, onOpenTopic, onOpenLearn, registerBack, onBack }: { data: UserData; queue: WriteQueue; topicId: string | null; onOpenTopic: (id: string) => void; onOpenLearn: () => void; registerBack: (handler: (() => boolean) | null) => void; onBack?: () => void }) {
   const { state, retry } = useTopics()
   const topic = topicId !== null && state.status === 'ready' ? state.topics.find((x) => x.id === topicId) : undefined
   if (topic) return <TopicScreen key={topic.id} topic={topic} data={data} queue={queue} onOpenLearn={onOpenLearn} registerBack={registerBack} onBack={onBack} />
-  return <TopicsScreen data={data} topics={state} onRetry={retry} onOpenTopic={onOpenTopic} onBack={onBack} />
+  return <TopicMixer data={data} queue={queue} topics={state} onRetry={retry} onOpenTopic={onOpenTopic} onBack={onBack} />
 }

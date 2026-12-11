@@ -1,3 +1,4 @@
+import { isUsualMix } from '../data/topicMix'
 import { useEffect, type MouseEvent } from 'react'
 import { GoalStepper } from '../components/GoalStepper'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -27,6 +28,8 @@ interface SettingsScreenProps {
   scrollToReminders?: boolean
   /** Runs the placement test on its own (Learning). Without it the row is left out. */
   onTakePlacement?: () => void
+  /** Opens the topic mixer; only given where the topic_sets flag is on, and without it there is no row. */
+  onOpenTopics?: () => void
   /** Opens the About screen: who made the app, where its words come from, the privacy policy, the version. Without it the row is left out. */
   onOpenAbout?: () => void
   /** Opens "How it works" (About). Without it the row is left out. */
@@ -123,7 +126,7 @@ function ReminderTimes({ times, disabled, onChange }: { times: string[]; disable
   )
 }
 
-export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO_REMINDERS, scrollToReminders = false, onTakePlacement, onOpenAbout, onOpenHow, onOpenWhatsNew, news = WHATS_NEW, now, onRunIntro, onShowHints, onOpenFeedback, feedbackSent = false, botUsername = import.meta.env.VITE_BOT_USERNAME, onBack }: SettingsScreenProps) {
+export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO_REMINDERS, scrollToReminders = false, onTakePlacement, onOpenTopics, onOpenAbout, onOpenHow, onOpenWhatsNew, news = WHATS_NEW, now, onRunIntro, onShowHints, onOpenFeedback, feedbackSent = false, botUsername = import.meta.env.VITE_BOT_USERNAME, onBack }: SettingsScreenProps) {
   const { settings } = data
   const language = useLanguage()
   // Opened from a link to the reminders: the section is brought into view once the screen is there (after App's own "open at the top").
@@ -270,6 +273,18 @@ export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO
                 onChange={(e) => toggleTranscription(e.target.checked)}
               />
             </div>
+          )}
+
+          {onOpenTopics && (
+            <button type="button" className="setting-row setting-nav" onClick={onOpenTopics}>
+              <span className="setting-text">
+                <span className="setting-label">{strings.topics.settingsRow}</span>
+                <span className="setting-hint">{isUsualMix(settings.topicMix) ? strings.topics.settingsUsual : strings.topics.settingsCustom}</span>
+              </span>
+              <span className="setting-chevron" aria-hidden="true">
+                ›
+              </span>
+            </button>
           )}
 
           {onTakePlacement && (

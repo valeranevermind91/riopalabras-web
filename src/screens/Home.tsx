@@ -3,7 +3,7 @@ import { BotCard } from '../components/BotCard'
 import { HintBubble } from '../components/HintBubble'
 import { Tour } from '../components/Tour'
 import { UnsavedNotice } from '../components/UnsavedNotice'
-import { TopicsRow } from './Topics'
+import { TopicsCard, TopicsStatusRow } from './Topics'
 import { Notice } from '../components/Notice'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { MetricsRecorder } from '../data/metrics'
@@ -16,7 +16,7 @@ import { learnedTodayKeys, tomorrowPreview } from '../data/dayEnd'
 import { WHATS_NEW, hasUnreadNews, type NewsEntry } from '../data/whatsNew'
 import { wordKey } from '../data/words'
 import { waitingStars } from '../data/starred'
-import { TOUR_FLAGS, botCardShown, hintSeenPatch, homeHint, type HomeHint } from '../data/hints'
+import { TOUR_FLAGS, botCardShown, hintSeenPatch, homeHint, topicsCardShown, type HomeHint } from '../data/hints'
 import { saveSetting } from '../data/settingsActions'
 import { activityDots } from '../data/streakDots'
 import type { Word } from '../data/types'
@@ -154,6 +154,17 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
   }
   const wotdBubbleShown = useCallback(() => markSeen('home-wotd'), [data, queue]) // eslint-disable-line react-hooks/exhaustive-deps -- markSeen reads the latest settings itself
   const closeWotdBubble = useCallback(() => setHint(null), [])
+  // The card that asks people to set up their topics shows until it is closed or opened (hint 'topics-card'); a card closed in this sitting is gone at once, before the write lands.
+  const [topicsClosed, setTopicsClosed] = useState(false)
+  const topicsAsk = onTopics !== undefined && !topicsClosed && data.status === 'ready' && topicsCardShown(data.data.settings)
+  const closeTopicsCard = () => {
+    setTopicsClosed(true)
+    markSeen('topics-card')
+  }
+  const openTopics = () => {
+    closeTopicsCard()
+    onTopics?.()
+  }
   // The card about the bot: it goes for good when it is closed, and when its button is pressed (the person has seen what it was for); it leaves the screen at once, the write follows.
   const [botClosed, setBotClosed] = useState(false)
   const closeBotCard = () => {
@@ -213,8 +224,10 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
           {data.data.degraded.length > 0 && <DegradedNotice data={data.data} />}
 
           {wotd && <WordOfTheDayRow wotd={wotd} onOpen={onOpenWord} />}
-          {onTopics && <TopicsRow onOpen={onTopics} />}
-          {botUrl && botCardShown(data.data.settings) && !botClosed && <BotCard onOpen={() => openBot(botUrl)} onClose={closeBotCard} />}
+          {/* The topics (only where the topic_sets flag is on): the card for people who have not set them up yet, then the row once they have. The card about the bot waits for the
+              topics card: two promotions are never stacked. */}
+          {onTopics && (topicsAsk ? <TopicsCard onOpen={openTopics} onClose={closeTopicsCard} /> : <TopicsStatusRow settings={data.data.settings} words={data.data.words} onOpen={onTopics} />)}
+          {botUrl && !topicsAsk && botCardShown(data.data.settings) && !botClosed && <BotCard onOpen={() => openBot(botUrl)} onClose={closeBotCard} />}
           <div className="home-spacer" />
 
           <div className="home-actions">

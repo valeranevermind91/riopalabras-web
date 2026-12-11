@@ -3850,96 +3850,6 @@ mark {
   line-height: 1.5;
 }
 
-.topic-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.topic-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 14px 14px 14px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 80ms ease, opacity 80ms ease;
-}
-
-.topic-card:active {
-  transform: scale(0.985);
-  opacity: 0.82;
-}
-
-.topic-card:focus-visible,
-.topic-add:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
-}
-
-.topic-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--teal-soft);
-  color: var(--teal-on-soft);
-}
-
-.topic-card-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.topic-card-name {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.topic-card-sub {
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-.topic-bar {
-  display: block;
-  height: 5px;
-  margin-top: 5px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--border-soft);
-}
-
-.topic-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--teal);
-}
-
-.topic-chevron {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--muted-2);
-}
-
 .topic {
   gap: 12px;
 }
@@ -4131,4 +4041,443 @@ mark {
 .bot-card-close:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* ---- Topics: the mixer, Home's row and card, the intro's step ---- */
+
+.step-slider {
+  position: relative;
+  box-sizing: border-box;
+  height: 44px; /* the whole of it takes the touch: a tap anywhere on it, not only on the thumb, puts the thumb on the nearest step */
+  padding: 0 20px; /* room for the thumb at either end, inside the card */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.step-slider:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+.step-track {
+  position: relative;
+  height: 100%;
+}
+
+.step-rail,
+.step-fill {
+  position: absolute;
+  top: 20px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.step-rail {
+  right: 0;
+  left: 0;
+  background: var(--border);
+}
+
+.step-fill {
+  background: var(--teal);
+}
+
+.step-fill.is-less {
+  background: var(--muted-2);
+}
+
+.step-stop {
+  position: absolute;
+  top: 17px;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--muted-2);
+  opacity: 0.55;
+}
+
+.step-stop.is-usual {
+  top: 14px;
+  height: 16px;
+  opacity: 0.9;
+}
+
+.step-thumb {
+  position: absolute;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px color-mix(in srgb, currentColor 40%, transparent);
+  color: var(--teal);
+  transition: left 90ms ease;
+}
+
+.step-thumb.is-dragging {
+  transition: none;
+  transform: scale(1.12);
+}
+
+.step-thumb.is-usual {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.step-thumb.is-off {
+  border-color: var(--muted-2);
+  background: var(--surface-2);
+  color: var(--muted-2);
+}
+
+.step-thumb.is-high {
+  background: var(--teal);
+  color: var(--teal-ink);
+}
+
+.step-thumb svg {
+  width: 12px;
+  height: 12px;
+}
+
+.mixer {
+  gap: 12px;
+}
+
+.mixer-card {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  list-style: none;
+}
+
+.mixer-phrases {
+  padding-bottom: 4px;
+}
+
+.mixer-phrases-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 0;
+}
+
+.mixer-phrases-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mixer-phrases-hint {
+  margin: 2px 14px 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.mixer-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin: -6px 14px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mixer-ticks .is-on {
+  color: var(--text);
+}
+
+.mixer-legend {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.mixer-row {
+  padding: 8px 0 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.mixer-row:last-child {
+  border-bottom: 0;
+}
+
+.mixer-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 12px;
+}
+
+.mixer-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--teal-soft);
+  color: var(--teal-on-soft);
+}
+
+.mixer-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mixer-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mixer-name svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--muted-2);
+}
+
+.mixer-state {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mixer-state.is-high {
+  color: var(--teal);
+}
+
+.mixer-state.is-off {
+  color: var(--muted-2);
+}
+
+.mixer-row.is-off .mixer-name,
+.mixer-row.is-off .mixer-icon {
+  opacity: 0.5;
+}
+
+.mixer-reset {
+  align-self: flex-start;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.topics-row-line {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topics-row-bar {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border-soft);
+}
+
+.topics-row-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--teal);
+}
+
+.topics-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 12px 40px 12px 12px;
+  border: 1px solid var(--teal-soft-border);
+  border-radius: var(--radius-card);
+  background: var(--teal-soft);
+  color: var(--text);
+}
+
+.topics-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--teal-on-soft);
+}
+
+.topics-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.topics-card-text {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.topics-card-open {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--teal);
+  color: var(--teal-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.topics-card-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* the intro's step: a tile for each topic (tap = priority), then the phrase share */
+.intro-topics {
+  gap: 8px;
+}
+
+.intro-topics .intro-title {
+  margin: 0;
+  font-size: 24px;
+}
+
+.intro-topics .intro-text {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.topic-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.topic-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.topic-tile .mixer-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.topic-tile.is-on {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  box-shadow: 0 0 0 1px var(--teal);
+}
+
+.topic-tile-star {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--teal-ink);
+}
+
+.topic-tile.is-on .topic-tile-star {
+  display: grid;
+}
+
+.topic-tile-star svg {
+  width: 12px;
+  height: 12px;
+}
+
+.intro-question {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.intro-topics .segmented .segment {
+  padding: 9px 4px;
+  font-size: 13.5px;
+}
+
+.intro-topics .intro-caption {
+  min-height: 34px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
 }
