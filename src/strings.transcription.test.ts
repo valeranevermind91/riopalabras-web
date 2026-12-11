@@ -9,7 +9,7 @@ import { ru } from './strings.ru'
 describe('the Settings switch', () => {
   it('says, in Russian, what the owner wrote', () => {
     expect(ru.settings.transcription).toBe('Транскрипция кириллицей')
-    expect(ru.settings.transcriptionHint).toBe('Произношение примерное — ориентир для начинающих. По-риоплатски ll и y звучат как «ш».')
+    expect(ru.settings.transcriptionHint).toBe('Произношение примерное\u00a0— ориентир для начинающих. По-риоплатски ll и y звучат как «ш».')
   })
 
   it('has English too, drafted to match', () => {

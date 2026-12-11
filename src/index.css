@@ -4149,7 +4149,81 @@ mark {
 }
 
 .mixer {
+  display: flex;
+  flex-direction: column;
+  gap: 28px; /* the blocks of this screen: lead, note, phrases, topics */
+  padding-bottom: 0; /* the Save bar closes the page */
+}
+
+.mixer-lead {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.mixer-info {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--teal-soft-border);
+  border-radius: var(--radius-card);
+  background: var(--teal-soft);
+}
+
+.mixer-info svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--teal-on-soft);
+}
+
+.mixer-info p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.mixer-topics {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
+  padding-bottom: 16px; /* the last row and "Reset" stay clear of the Save bar */
+}
+
+.mixer-topics-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.mixer-topics-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.mixer-topics-head span {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* the Save bar: it stays at the foot of the screen while the topics scroll, and ends the page */
+.mixer-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--page-pad));
+  padding: 12px var(--page-pad) calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+
+.mixer-bar .btn {
+  width: 100%;
 }
 
 .mixer-card {
@@ -4199,17 +4273,8 @@ mark {
   color: var(--text);
 }
 
-.mixer-legend {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 4px;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
 .mixer-row {
-  padding: 8px 0 0;
+  padding: 12px 0 0;
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -4243,8 +4308,9 @@ mark {
 .mixer-name {
   display: flex;
   flex: 1;
-  align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
   min-width: 0;
   min-height: 36px;
   padding: 0;
@@ -4259,11 +4325,20 @@ mark {
   cursor: pointer;
 }
 
-.mixer-name svg {
+.mixer-counts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--teal);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.mixer-counts svg {
   flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--muted-2);
+  width: 13px;
+  height: 13px;
 }
 
 .mixer-state {

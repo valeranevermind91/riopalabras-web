@@ -10,6 +10,8 @@ import { parseTopics, type Topic } from '../data/topics'
 import type { Word } from '../data/types'
 import { setLanguage } from '../lib/language'
 import { makeWord } from '../testing/makeWord'
+import { strings } from '../strings'
+import { ru } from '../strings.ru'
 import { MixIcon, TopicMixer, TopicScreen, TopicsCard } from './Topics'
 import { timeText, topicName } from './topicsText'
 
@@ -30,13 +32,26 @@ const dataFor = (list: readonly Word[], goal = 10) => {
 const supermarket = topics[0]
 const queue = {} as never
 
-const mixer = (state: 'loading' | 'failed' | 'ready', mix: Record<string, unknown> = {}) => {
+const mixer = (state: 'loading' | 'failed' | 'ready', mix: Record<string, unknown> = {}, draft: Record<string, unknown> = mix) => {
   const data = dataFor(words) as unknown as Record<string, unknown>
   const settings = parseSettings({ topic_mix: mix })
   return renderToStaticMarkup(
-    createElement(TopicMixer, { data: { ...data, settings, getSettings: () => settings } as never, queue, topics: state === 'ready' ? { status: 'ready', topics } : ({ status: state } as never), onRetry: () => {}, onOpenTopic: () => {}, onBack: () => {} }),
+    createElement(TopicMixer, {
+      data: { ...data, settings, getSettings: () => settings } as never,
+      queue,
+      topics: state === 'ready' ? { status: 'ready', topics } : ({ status: state } as never),
+      draft: parseSettings({ topic_mix: draft }).topicMix,
+      setDraft: () => {},
+      onRetry: () => {},
+      onOpenTopic: () => {},
+      onSaved: () => {},
+      onLeave: () => {},
+      onBack: () => {},
+      registerBack: () => {},
+    }),
   )
 }
+
 const one = (topic: Topic = supermarket, list: readonly Word[] = words, goal = 10) =>
   renderToStaticMarkup(createElement(TopicScreen, { topic, data: dataFor(list, goal), queue, onOpenLearn: () => {}, registerBack: () => {}, onBack: () => {} }))
 
@@ -48,6 +63,39 @@ describe('the mixer', () => {
     expect(html).toContain('aria-valuetext="Usual"')
     expect(html).toContain('Words and phrases')
     expect(html).toContain('Share of phrases')
+  })
+
+  it('under each topic name is the line with its counts, which opens the topic (not only a small chevron)', () => {
+    const html = mixer('ready')
+    expect(html).toContain('<b>Supermarket and groceries</b><span class="mixer-counts">40 words · 16 phrases')
+    setLanguage('ru')
+    expect(mixer('ready')).toContain('40 слов · 16 фраз')
+    expect(mixer('ready')).toContain('26 слов · 11 фраз')
+  })
+
+  it('the lead comes first, then the note, then the phrases, then the topics; the note is above the list, not under it', () => {
+    const html = mixer('ready')
+    const order = ['class="mixer-lead"', 'class="mixer-info"', 'mixer-phrases', 'class="mixer-topics"', 'class="mixer-bar"'].map((c) => html.indexOf(c))
+    expect(order.every((i) => i >= 0), JSON.stringify(order)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(html).not.toContain('mixer-legend')
+    expect(html.indexOf('about half of the new words')).toBeLessThan(html.indexOf('class="mixer-topics"'))
+  })
+
+  it('Save is off while the draft is what is saved, and on once it differs; the reset button follows the draft', () => {
+    expect(mixer('ready')).toMatch(/<button[^>]*class="btn btn-primary"[^>]*disabled=""[^>]*>Save<\/button>/)
+    const changed = mixer('ready', {}, { w: { [supermarket.id]: 4 } })
+    expect(changed).toMatch(/<button(?![^>]*disabled)[^>]*class="btn btn-primary"[^>]*>Save<\/button>/)
+    expect(changed).toContain('Reset: everything as usual')
+    // a saved choice that the draft has put back to the usual one is a change too
+    expect(mixer('ready', { w: { [supermarket.id]: 4 } }, {})).toMatch(/<button(?![^>]*disabled)[^>]*class="btn btn-primary"[^>]*>Save<\/button>/)
+  })
+
+  it('the note after saving names when it applies, in both languages, with the name of the tile on Home; the dash keeps its non-breaking space', () => {
+    expect(strings.topics.mixer.saved('Learn')).toBe('Saved. The change applies the next time you open Learn — even today.')
+    setLanguage('ru')
+    expect(strings.topics.mixer.saved('Learn')).toBe('Сохранено. Изменения сработают в следующий раз, когда откроете «Learn»\u00a0— уже сегодня.')
+    expect(ru.topics.mixer.lead).toBe('Что вам нужно в первую очередь? Сдвиньте ползунок вправо\u00a0— тема будет попадаться чаще, влево\u00a0— реже.')
   })
 
   it('the usual mix has no reset button; a changed one has', () => {
@@ -185,5 +233,15 @@ describe('the time it takes', () => {
     expect(topicName(supermarket)).toBe('Supermarket and groceries')
     setLanguage('ru')
     expect(topicName(supermarket)).toBe('Супермаркет и продукты')
+  })
+})
+
+describe('App wiring of Save', () => {
+  const app = readFileSync('src/App.tsx', 'utf8')
+  it('Save returns to where the mixer was opened from and starts the note there; the note is drawn on Home and Settings only and goes when another screen opens', () => {
+    expect(app).toMatch(/onSaved=\{\(\) => \{\s*setTopicsSaved\(Date\.now\(\)\)\s*go\(topicsFrom\)\s*\}\}/)
+    expect(app).toMatch(/onLeave=\{\(\) => go\(backTarget\)\}/)
+    expect(app).toMatch(/topicsSaved !== null && screen !== 'home' && screen !== 'settings'\) setTopicsSaved\(null\)/)
+    expect(app).toContain('strings.topics.mixer.saved(strings.home.tiles.learn.label)')
   })
 })

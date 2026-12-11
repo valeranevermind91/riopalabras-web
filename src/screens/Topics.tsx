@@ -26,7 +26,7 @@ import {
 import { waitingStars } from '../data/starred'
 import { hintSeenPatch } from '../data/hints'
 import { saveSetting } from '../data/settingsActions'
-import { MIX_STEPS, MIX_USUAL, PHRASE_STEPS, PHRASE_USUAL, USUAL_MIX, isUsualMix, positionOf, priorityTopics, topicMixPatch, topicProgress, withPhrase, withPosition, type TopicMix } from '../data/topicMix'
+import { MIX_STEPS, MIX_USUAL, PHRASE_STEPS, PHRASE_USUAL, USUAL_MIX, isUsualMix, positionOf, sameMix, priorityTopics, topicMixPatch, topicProgress, withPhrase, withPosition, type TopicMix } from '../data/topicMix'
 import type { UserSettings, Word } from '../data/types'
 import { StepSlider } from '../components/StepSlider'
 import type { UserData } from '../data/useUserData'
@@ -172,9 +172,17 @@ interface MixerProps {
   data: UserData
   queue: WriteQueue
   topics: TopicsState
+  /** What is being chosen on this screen; it is only written when Save is pressed. */
+  draft: TopicMix
+  setDraft: (mix: TopicMix) => void
   onRetry: () => void
   onOpenTopic: (id: string) => void
+  /** Saved: the screen the person came from is shown again, with a note. */
+  onSaved: () => void
+  /** Leave without saving (always given; `onBack` is the in-page Back button, which Telegram's own makes unnecessary). */
+  onLeave: () => void
   onBack?: () => void
+  registerBack: (handler: (() => boolean) | null) => void
 }
 
 const lookOfTopic = (step: number): 'off' | 'high' | 'plain' => (step === 0 ? 'off' : step === MIX_STEPS - 1 ? 'high' : 'plain')
@@ -203,20 +211,41 @@ export function PhraseShareSlider({ value, onChange }: { value: number; onChange
 
 /**
  * Settings → Topics, and where Home's row and card lead: what the person wants to learn first. One slider per topic (off, less, usual, more, priority), one for the share of phrases.
- * Each change is written once, when the gesture ends (a settings write through the queue, like any setting). Opening it marks the card about it as seen.
+ * Nothing is written while the sliders move: the choice is a draft until Save is pressed (one settings write through the queue), and leaving with a draft that differs from what is
+ * saved asks first (the in-page Back and Telegram's own). Opening it marks the card about it on Home as seen.
  */
-export function TopicMixer({ data, queue, topics, onRetry, onOpenTopic, onBack }: MixerProps) {
+export function TopicMixer({ data, queue, topics, draft, setDraft, onRetry, onOpenTopic, onSaved, onLeave, onBack, registerBack }: MixerProps) {
   const deps = { getSettings: data.getSettings, applySettings: data.applySettings, queue }
-  const mix = data.settings.topicMix
+  const dirty = !sameMix(draft, data.settings.topicMix)
+  const [asking, setAsking] = useState(false)
   useEffect(() => {
     const patch = hintSeenPatch(data.getSettings(), 'topics-card')
     if (patch) saveSetting(patch, deps)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the screen opens
   }, [])
-  const set = (next: TopicMix) => saveSetting(topicMixPatch(next), deps)
+  // The back press (Telegram's button) closes the question first, asks when there is something unsaved, and otherwise lets the screen go.
+  useEffect(() => {
+    registerBack(() => {
+      if (asking) {
+        setAsking(false)
+        return true
+      }
+      if (dirty) {
+        setAsking(true)
+        return true
+      }
+      return false
+    })
+    return () => registerBack(null)
+  }, [asking, dirty, registerBack])
+  const save = () => {
+    saveSetting(topicMixPatch(draft), deps)
+    onSaved()
+  }
+  const mix = draft
   return (
     <main className="screen topics mixer">
-      <ScreenHeader title={t.mixer.title} onBack={onBack} />
+      <ScreenHeader title={t.mixer.title} onBack={onBack ? () => (dirty ? setAsking(true) : onBack()) : undefined} />
       {topics.status === 'loading' && <p className="topics-note">{t.loading}</p>}
       {topics.status === 'failed' && (
         <>
@@ -228,43 +257,76 @@ export function TopicMixer({ data, queue, topics, onRetry, onOpenTopic, onBack }
       )}
       {topics.status === 'ready' && (
         <>
-          <p className="topics-intro">{t.mixer.intro}</p>
-          <PhraseShareSlider value={mix.phrase} onChange={(step) => set(withPhrase(mix, step))} />
-          <div className="mixer-legend" aria-hidden="true">
-            {t.mixer.legend.map((l) => (
-              <span key={l}>{l}</span>
-            ))}
+          <p className="mixer-lead">{t.mixer.lead}</p>
+          <div className="mixer-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8h.01" />
+            </svg>
+            <p>{t.mixer.note}</p>
           </div>
-          <ul className="mixer-card mixer-list">
-            {topics.topics.map((topic) => {
-              const step = positionOf(mix, topic.id)
-              const name = topicName(topic)
-              return (
-                <li key={topic.id} className={step === 0 ? 'mixer-row is-off' : 'mixer-row'}>
-                  <div className="mixer-top">
-                    <span className="mixer-icon" aria-hidden="true">
-                      <TopicIconSvg icon={topic.icon} />
-                    </span>
-                    <button type="button" className="mixer-name" aria-label={t.mixer.openTopic(name)} onClick={() => onOpenTopic(topic.id)}>
-                      {name}
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M9 6l6 6-6 6" />
-                      </svg>
-                    </button>
-                    <span className={step === MIX_STEPS - 1 ? 'mixer-state is-high' : step === 0 ? 'mixer-state is-off' : 'mixer-state'}>{t.mixer.levels[step]}</span>
-                  </div>
-                  <StepSlider value={step} steps={MIX_STEPS} usual={MIX_USUAL} onChange={(s) => set(withPosition(mix, topic.id, s))} label={t.mixer.sliderLabel(name)} valueText={(s) => t.mixer.levels[s]} look={lookOfTopic} />
-                </li>
-              )
-            })}
-          </ul>
-          {!isUsualMix(mix) && (
-            <button type="button" className="mixer-reset" onClick={() => set(USUAL_MIX)}>
-              {t.mixer.reset}
-            </button>
-          )}
-          <p className="topics-note">{t.mixer.note}</p>
+          <PhraseShareSlider value={mix.phrase} onChange={(step) => setDraft(withPhrase(mix, step))} />
+          <section className="mixer-topics" aria-labelledby="mixer-topics-head">
+            <div className="mixer-topics-head">
+              <h2 id="mixer-topics-head">{t.mixer.topicsHead}</h2>
+              <span>{t.mixer.scaleHint}</span>
+            </div>
+            <ul className="mixer-card mixer-list">
+              {topics.topics.map((topic) => {
+                const step = positionOf(mix, topic.id)
+                const name = topicName(topic)
+                return (
+                  <li key={topic.id} className={step === 0 ? 'mixer-row is-off' : 'mixer-row'}>
+                    <div className="mixer-top">
+                      <span className="mixer-icon" aria-hidden="true">
+                        <TopicIconSvg icon={topic.icon} />
+                      </span>
+                      <button type="button" className="mixer-name" aria-label={t.mixer.openTopic(name)} onClick={() => onOpenTopic(topic.id)}>
+                        <b>{name}</b>
+                        <span className="mixer-counts">
+                          {t.mixer.counts(topic.words.length, topic.phrases.length)}
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M9 6l6 6-6 6" />
+                          </svg>
+                        </span>
+                      </button>
+                      <span className={step === MIX_STEPS - 1 ? 'mixer-state is-high' : step === 0 ? 'mixer-state is-off' : 'mixer-state'}>{t.mixer.levels[step]}</span>
+                    </div>
+                    <StepSlider value={step} steps={MIX_STEPS} usual={MIX_USUAL} onChange={(s) => setDraft(withPosition(mix, topic.id, s))} label={t.mixer.sliderLabel(name)} valueText={(s) => t.mixer.levels[s]} look={lookOfTopic} />
+                  </li>
+                )
+              })}
+            </ul>
+            {!isUsualMix(mix) && (
+              <button type="button" className="mixer-reset" onClick={() => setDraft(USUAL_MIX)}>
+                {t.mixer.reset}
+              </button>
+            )}
+          </section>
         </>
+      )}
+      {topics.status === 'ready' && (
+        <div className="mixer-bar">
+          <button type="button" className="btn btn-primary" disabled={!dirty} onClick={save}>
+            {t.mixer.save}
+          </button>
+        </div>
+      )}
+      {asking && (
+        <BottomSheet label={t.mixer.unsaved.title} onClose={() => setAsking(false)}>
+          <div className="confirm-delete topic-confirm">
+            <h2>{t.mixer.unsaved.title}</h2>
+            <p>{t.mixer.unsaved.body}</p>
+            <div className="form-actions">
+              <button type="button" className="btn btn-secondary" onClick={onLeave}>
+                {t.mixer.unsaved.discard}
+              </button>
+              <button type="button" className="btn btn-primary" onClick={save}>
+                {t.mixer.unsaved.save}
+              </button>
+            </div>
+          </div>
+        </BottomSheet>
       )}
     </main>
   )
@@ -472,9 +534,11 @@ export function WithTopics({ children }: { children: (topics: readonly Topic[] |
  * The topics screens: the mixer, or one topic's page when `topicId` names one (reached from the mixer). The topics file is asked for here, the first time either opens, so nothing is
  * requested while the flag is off (the screens are never drawn then). A topic that is not in the file (a stale link, a file that changed) is the mixer.
  */
-export function TopicsRoute({ data, queue, topicId, onOpenTopic, onOpenLearn, registerBack, onBack }: { data: UserData; queue: WriteQueue; topicId: string | null; onOpenTopic: (id: string) => void; onOpenLearn: () => void; registerBack: (handler: (() => boolean) | null) => void; onBack?: () => void }) {
+export function TopicsRoute({ data, queue, topicId, onOpenTopic, onOpenLearn, onSaved, onLeave, registerBack, onBack }: { data: UserData; queue: WriteQueue; topicId: string | null; onOpenTopic: (id: string) => void; onOpenLearn: () => void; onSaved: () => void; onLeave: () => void; registerBack: (handler: (() => boolean) | null) => void; onBack?: () => void }) {
   const { state, retry } = useTopics()
+  // The mixer's draft lives here, so it is still there when a topic's page is opened from the mixer and closed again; it goes when the person leaves for anywhere else.
+  const [draft, setDraft] = useState(data.settings.topicMix)
   const topic = topicId !== null && state.status === 'ready' ? state.topics.find((x) => x.id === topicId) : undefined
   if (topic) return <TopicScreen key={topic.id} topic={topic} data={data} queue={queue} onOpenLearn={onOpenLearn} registerBack={registerBack} onBack={onBack} />
-  return <TopicMixer data={data} queue={queue} topics={state} onRetry={retry} onOpenTopic={onOpenTopic} onBack={onBack} />
+  return <TopicMixer data={data} queue={queue} topics={state} draft={draft} setDraft={setDraft} onRetry={retry} onOpenTopic={onOpenTopic} onSaved={onSaved} onLeave={onLeave} onBack={onBack} registerBack={registerBack} />
 }

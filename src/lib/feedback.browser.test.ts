@@ -205,7 +205,7 @@ describe.skipIf(!CHROME)('the message form in a browser', () => {
 
   for (const [language, query, send, cancel, line] of [
     ['English', 'lang=en&kind=word', 'Send', 'Cancel', 'Sent with your message: the word “chévere”, your account, app version dev, interface language English, screen Word, Telegram platform android.'],
-    ['Russian', 'lang=ru&kind=word', 'Отправить', 'Отмена', 'Вместе с текстом отправится: слово «chévere», ваш аккаунт, версия приложения dev, язык интерфейса — русский, экран — «Слово», платформа Telegram — android.'],
+    ['Russian', 'lang=ru&kind=word', 'Отправить', 'Отмена', 'Вместе с текстом отправится: слово «chévere», ваш аккаунт, версия приложения dev, язык интерфейса\u00a0— русский, экран\u00a0— «Слово», платформа Telegram\u00a0— android.'],
   ] as const) {
     it(`${language}, 320px: the form fits the screen, the line says what is sent, the buttons are real tap targets, and the count fits beside a full field`, async () => {
       const page = await open(query, 320)

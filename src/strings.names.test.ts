@@ -220,8 +220,8 @@ describe('spelling and address', () => {
     expect(offenders(ruTexts, /избранн|закладк|сохран[её]нные|сохран[её]нных слов|сохранить слово/i)).toEqual([])
     // every "queue" is the learning queue (or "queued", the filter chip and the how-it-works sentence), and every «очеред-» is the queue of study or the chip «В очереди» (the offline-writes notices say "saved", "sent", "unsaved", never "queue")
     expect(offenders(enTexts, /queue(?<!learning queue)(?!d\b)/i)).toEqual([])
-    // (the two short forms the owner chose for the snackbar and the Learn tile, «Добавлено в очередь» and «в очереди: N», say it in the place where the learning queue is the only queue there is)
-    expect(offenders(ruTexts.filter((t) => !['hints.queuedNote', 'hints.queuedTile'].includes(t.path)), /очеред(?!ь изучения|и изучения|и на изучение|и$)/i)).toEqual([])
+    // («в первую очередь» in the mixer's lead is the idiom "first of all", the owner's own wording, not the queue.) (the two short forms the owner chose for the snackbar and the Learn tile, «Добавлено в очередь» and «в очереди: N», say it in the place where the learning queue is the only queue there is)
+    expect(offenders(ruTexts.filter((t) => !['hints.queuedNote', 'hints.queuedTile', 'topics.mixer.lead'].includes(t.path)), /очеред(?!ь изучения|и изучения|и на изучение|и$)/i)).toEqual([])
     expect([ru.hints.queuedNote, ru.hints.queuedTile(2)]).toEqual(['Добавлено в очередь', 'в очереди: 2'])
     for (const map of [en, ru]) for (const gone of ['queued', 'queueForLearn', 'queueRow', 'unqueueRow', 'removeFromQueue', 'queuedAt', 'queueFull', 'beyondToday', 'addedNotQueued', 'favourite', 'unfavourite', 'addFavourite', 'removeFavourite', 'queueShort']) expect(gone in map.words, gone).toBe(false)
   })
@@ -253,7 +253,7 @@ describe('spelling and address', () => {
   // The rule is for the app's own voice, which is always "we" and never a gendered "I". ONE sentence is the exception: the About screen's first block is the author
   // speaking in his own name, and that name is on the same screen (about.author.name). The exception is that exact sentence at that exact path: the rest of that
   // string, and every other string in the interface, is still held to the rule, and the tests below fail if the sentence moves, changes, or is joined by another.
-  const AUTHOR_VOICE = { path: 'about.what.text', sentence: 'Мне самому не хватало лексики — поэтому я сделал это приложение.' }
+  const AUTHOR_VOICE = { path: 'about.what.text', sentence: 'Мне самому не хватало лексики\u00a0— поэтому я сделал это приложение.' }
   const GENDERED_I = /(^|[^а-яё])я\s+[а-яё]+(л|ла|ло|ли)(?![а-яё])/i
   const SAM = /(^|[^а-яё])сама?(?![а-яё])/i // "сами" is the formal plural and fine: «Введите перевод сами»
   /** The Russian strings with the author's one sentence taken out of the one place it is allowed. */
@@ -276,7 +276,7 @@ describe('spelling and address', () => {
     expect(offenders(withoutAuthorVoice(elsewhere), GENDERED_I)).toHaveLength(1)
     const beside = [{ path: AUTHOR_VOICE.path, text: `${AUTHOR_VOICE.sentence} Я сделал ещё одно приложение.` }]
     expect(offenders(withoutAuthorVoice(beside), GENDERED_I)).toHaveLength(1)
-    const reworded = [{ path: AUTHOR_VOICE.path, text: 'Мне самому не хватало лексики — поэтому я сделала это приложение.' }]
+    const reworded = [{ path: AUTHOR_VOICE.path, text: 'Мне самому не хватало лексики\u00a0— поэтому я сделала это приложение.' }]
     expect(offenders(withoutAuthorVoice(reworded), GENDERED_I)).toHaveLength(1)
   })
 
@@ -383,7 +383,7 @@ describe('what the text says about the scheduler is what the scheduler does', ()
   it('"How it works", Learn: starring takes a word before the others and fills most of a day\'s new words, said in words (no figure to go stale); the button is called what it is called, and the text says WHERE the star is (in Words, not in Learn)', () => {
     const learn = [section(en, 'learn'), section(ru, 'learn')]
     expect(section(en, 'learn')).toContain(`To learn a word sooner, add it to the learning queue in Words, with the star on its row in the list or the ${en.words.learnSooner} button on the word's own page. Learn takes queued words before the others: they make up most of the new words each day, for as long as there are enough of them.`)
-    expect(section(ru, 'learn')).toContain(`Чтобы выучить слово раньше, добавьте его в очередь изучения в разделе Words — звездочкой в списке или кнопкой «${ru.words.learnSooner}» на странице слова. Learn предлагает слова из очереди изучения первыми: из них набирается большая часть новых слов дня, пока они есть.`)
+    expect(section(ru, 'learn')).toContain(`Чтобы выучить слово раньше, добавьте его в очередь изучения в разделе Words\u00a0— звездочкой в списке или кнопкой «${ru.words.learnSooner}» на странице слова. Learn предлагает слова из очереди изучения первыми: из них набирается большая часть новых слов дня, пока они есть.`)
     // the star is where the text says: on each row of the Words list, and as a button on the word's own page; Learn's own card has none
     expect(en.words.title).toBe('Words')
     expect(ru.words.title).toBe('Words') // the Russian text names the section by the name it has on screen
@@ -550,5 +550,16 @@ describe('what the placement test says about itself', () => {
   it('and that is true: Learn draws a share of every batch from below the start (about a third), which the sentence relies on', () => {
     expect(LOWER_SHARE).toBeGreaterThan(0.2)
     expect(LOWER_SHARE).toBeLessThan(0.4)
+  })
+})
+
+describe('typography: a dash never starts a line', () => {
+  it('every dash in a Russian string has a non-breaking space before it, never a plain one (the strings, and the Russian text of What\'s new)', async () => {
+    expect(offenders(ruTexts, / [—–]/)).toEqual([])
+    const { WHATS_NEW } = await import('./data/whatsNew')
+    const news = WHATS_NEW.flatMap((entry) => [entry.ru.title, entry.ru.text].map((text) => ({ path: entry.id, text })))
+    expect(news.length).toBeGreaterThan(5)
+    expect(offenders(news, / [—–]/)).toEqual([])
+    expect(ru.topics.mixer.lead).toContain('вправо — тема')
   })
 })

@@ -48,7 +48,7 @@ describe('the message form', () => {
     expect(html).toContain('<h1>Report a problem</h1>')
     expect(line(html)).toBe('Sent with your message: the word “chévere”, your account, app version 0ad8e01, interface language English, screen Learn, Telegram platform android.')
     setLanguage('ru')
-    expect(line(form({ kind: 'word', esWord: 'chévere', from: 'learn', context: { ...context, screen: 'learn', uiLanguage: 'ru' } }))).toBe('Вместе с текстом отправится: слово «chévere», ваш аккаунт, версия приложения 0ad8e01, язык интерфейса — русский, экран — «Learn», платформа Telegram — android.')
+    expect(line(form({ kind: 'word', esWord: 'chévere', from: 'learn', context: { ...context, screen: 'learn', uiLanguage: 'ru' } }))).toBe('Вместе с текстом отправится: слово «chévere», ваш аккаунт, версия приложения 0ad8e01, язык интерфейса\u00a0— русский, экран\u00a0— «Learn», платформа Telegram\u00a0— android.')
   })
 
   it('a general form given a word still shows and sends none', () => {
@@ -60,7 +60,7 @@ describe('the message form', () => {
     setLanguage('ru')
     const html = form({ kind: 'word', esWord: 'chévere', from: 'word', context: { ...context, uiLanguage: 'ru' } })
     expect(html).toContain('<h1>Сообщить об ошибке</h1>')
-    expect(line(html)).toBe('Вместе с текстом отправится: слово «chévere», ваш аккаунт, версия приложения 0ad8e01, язык интерфейса — русский, экран — «Слово», платформа Telegram — android.')
+    expect(line(html)).toBe('Вместе с текстом отправится: слово «chévere», ваш аккаунт, версия приложения 0ad8e01, язык интерфейса\u00a0— русский, экран\u00a0— «Слово», платформа Telegram\u00a0— android.')
     expect(html).toContain('Что не так с этим словом?')
     expect(html).toContain('>Отправить</button>')
     expect(form({ context: { ...context, uiLanguage: 'ru', screen: 'settings' } })).toContain('<h1>Написать нам</h1>')

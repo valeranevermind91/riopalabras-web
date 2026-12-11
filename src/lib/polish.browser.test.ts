@@ -146,7 +146,7 @@ describe.skipIf(!CHROME)('the polish pass in a browser, at 320px', () => {
     it('in Russian too, and "Ответ" fits its button on one line (it used to wrap as «Показать ответ»)', async () => {
       const page = await open('logHarness', 'screen=cloze&learned=12', 'ru')
       await page.waitForSelector('.cz-card')
-      expect(await page.$eval('.cz-instruction', (e) => e.textContent)).toBe('Впишите пропущенное слово — в любой форме.')
+      expect(await page.$eval('.cz-instruction', (e) => e.textContent)).toBe('Впишите пропущенное слово\u00a0— в любой форме.')
       const lines = await page.$$eval('.cz-secondary .btn', (els) => els.map((b) => {
         const range = document.createRange()
         range.selectNodeContents(b)

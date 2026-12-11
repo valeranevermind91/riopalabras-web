@@ -88,10 +88,10 @@ describe('the wording', () => {
   it('Russian', () => {
     setLanguage('ru')
     expect(a().allDoneToday).toBe('На сегодня всё')
-    expect(a().poolEmpty).toBe('Новые слова закончились — добавьте свои или потренируйтесь')
+    expect(a().poolEmpty).toBe('Новые слова закончились\u00a0— добавьте свои или потренируйтесь')
     expect(a().allClear).toBe('Всё повторено')
-    expect(a().reviewFirst(40, ALL)).toBe('Сначала повторение — ждут 40 слов')
-    expect(a().learnNew(10)).toBe('Повторять нечего — можно изучить 10 новых слов')
+    expect(a().reviewFirst(40, ALL)).toBe('Сначала повторение\u00a0— ждут 40 слов')
+    expect(a().learnNew(10)).toBe('Повторять нечего\u00a0— можно изучить 10 новых слов')
   })
 
   it('English plurals for 1, 2, 5 and 21: the verb and the noun follow the number', () => {
@@ -112,23 +112,23 @@ describe('the wording', () => {
   it('Russian plurals for 1, 2, 5 and 21: ждет 1 слово, ждут 2 слова, ждут 5 слов, ждет 21 слово (and the same for the new words)', () => {
     setLanguage('ru')
     expect([1, 2, 5, 21].map((n) => a().reviewFirst(n, ALL))).toEqual([
-      'Сначала повторение — ждет 1 слово',
-      'Сначала повторение — ждут 2 слова',
-      'Сначала повторение — ждут 5 слов',
-      'Сначала повторение — ждет 21 слово',
+      'Сначала повторение\u00a0— ждет 1 слово',
+      'Сначала повторение\u00a0— ждут 2 слова',
+      'Сначала повторение\u00a0— ждут 5 слов',
+      'Сначала повторение\u00a0— ждет 21 слово',
     ])
     expect([1, 2, 5, 21].map(a().learnNew)).toEqual([
-      'Повторять нечего — можно изучить 1 новое слово',
-      'Повторять нечего — можно изучить 2 новых слова',
-      'Повторять нечего — можно изучить 5 новых слов',
-      'Повторять нечего — можно изучить 21 новое слово',
+      'Повторять нечего\u00a0— можно изучить 1 новое слово',
+      'Повторять нечего\u00a0— можно изучить 2 новых слова',
+      'Повторять нечего\u00a0— можно изучить 5 новых слов',
+      'Повторять нечего\u00a0— можно изучить 21 новое слово',
     ])
   })
 
   it('also right at the awkward Russian counts: 11, 12, 14, 22, 25, 101, 111', () => {
     setLanguage('ru')
     const noun = (n: number) => a().reviewFirst(n, ALL).split(' ').slice(-1)[0]
-    const verb = (n: number) => a().reviewFirst(n, ALL).split(' ')[3]
+    const verb = (n: number) => a().reviewFirst(n, ALL).split(' ')[2] // (the dash keeps its non-breaking space, so it stays with the word before it)
     expect([11, 12, 14, 22, 25, 101, 111].map(noun)).toEqual(['слов', 'слов', 'слов', 'слова', 'слов', 'слово', 'слов'])
     expect([11, 12, 14, 22, 25, 101, 111].map(verb)).toEqual(['ждут', 'ждут', 'ждут', 'ждут', 'ждут', 'ждет', 'ждут'])
   })
@@ -207,11 +207,11 @@ describe('past one session: the line names the portion and the whole (and not be
 
   it('Russian: 20 or fewer is the line as it was; 21 and more says «сегодня 20 из N слов», with the noun in the genitive', () => {
     setLanguage('ru')
-    expect(line(1)).toBe('Сначала повторение — ждет 1 слово')
-    expect(line(20)).toBe('Сначала повторение — ждут 20 слов')
-    expect(line(21)).toBe('Сначала повторение — сегодня 20 из 21 слова')
-    expect(line(37)).toBe('Сначала повторение — сегодня 20 из 37 слов')
-    expect(line(250)).toBe('Сначала повторение — сегодня 20 из 250 слов')
+    expect(line(1)).toBe('Сначала повторение\u00a0— ждет 1 слово')
+    expect(line(20)).toBe('Сначала повторение\u00a0— ждут 20 слов')
+    expect(line(21)).toBe('Сначала повторение\u00a0— сегодня 20 из 21 слова')
+    expect(line(37)).toBe('Сначала повторение\u00a0— сегодня 20 из 37 слов')
+    expect(line(250)).toBe('Сначала повторение\u00a0— сегодня 20 из 250 слов')
   })
 
   it('Russian, for every count from 1 to 1000: by a hand-written rule (not the library), the verb and the noun agree up to 20, and past 20 the noun after «из» is genitive (слова after 1, слов otherwise)', () => {
@@ -219,7 +219,7 @@ describe('past one session: the line names the portion and the whole (and not be
     const form = (n: number) => (n % 100 >= 11 && n % 100 <= 14 ? 'many' : n % 10 === 1 ? 'one' : n % 10 >= 2 && n % 10 <= 4 ? 'few' : 'many')
     for (let n = 1; n <= 1000; n++) {
       const f = form(n)
-      const expected = n > 20 ? `Сначала повторение — сегодня 20 из ${n} ${f === 'one' ? 'слова' : 'слов'}` : `Сначала повторение — ${f === 'one' ? 'ждет' : 'ждут'} ${n} ${f === 'one' ? 'слово' : f === 'few' ? 'слова' : 'слов'}`
+      const expected = n > 20 ? `Сначала повторение\u00a0— сегодня 20 из ${n} ${f === 'one' ? 'слова' : 'слов'}` : `Сначала повторение\u00a0— ${f === 'one' ? 'ждет' : 'ждут'} ${n} ${f === 'one' ? 'слово' : f === 'few' ? 'слова' : 'слов'}`
       expect(line(n), String(n)).toBe(expected)
     }
   })

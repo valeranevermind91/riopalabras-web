@@ -963,7 +963,7 @@ describe('the line of advice under the streak, and the tile it points at', () =>
     expect(adviceOf(render({}, [...learnedWords(60, 57), ...unlearned(5)]))).toBe('Review first — 20 of 57 words today →')
   })
 
-  it('the boundary: 20 due is the line as it was, 21 due names the portion and the whole — on Home, in both languages, with the right form after "из"', () => {
+  it('the boundary: 20 due is the line as it was, 21 due names the portion and the whole\u00a0— on Home, in both languages, with the right form after "из"', () => {
     const at = (due: number) => adviceOf(render({}, [...learnedWords(due + 5, due), ...unlearned(5)]))
     expect(at(7)).toBe('Review first — 7 words are waiting →')
     expect(at(19)).toBe('Review first — 19 words are waiting →')
@@ -972,15 +972,15 @@ describe('the line of advice under the streak, and the tile it points at', () =>
     expect(at(112)).toBe('Review first — 20 of 112 words today →')
     setLanguage('ru')
     try {
-      expect(at(7)).toBe('Сначала повторение — ждут 7 слов →')
-      expect(at(20)).toBe('Сначала повторение — ждут 20 слов →')
-      expect(at(21)).toBe('Сначала повторение — сегодня 20 из 21 слова →')
-      expect(at(22)).toBe('Сначала повторение — сегодня 20 из 22 слов →')
-      expect(at(25)).toBe('Сначала повторение — сегодня 20 из 25 слов →')
-      expect(at(31)).toBe('Сначала повторение — сегодня 20 из 31 слова →')
-      expect(at(111)).toBe('Сначала повторение — сегодня 20 из 111 слов →')
-      expect(at(112)).toBe('Сначала повторение — сегодня 20 из 112 слов →')
-      expect(at(121)).toBe('Сначала повторение — сегодня 20 из 121 слова →')
+      expect(at(7)).toBe('Сначала повторение\u00a0— ждут 7 слов →')
+      expect(at(20)).toBe('Сначала повторение\u00a0— ждут 20 слов →')
+      expect(at(21)).toBe('Сначала повторение\u00a0— сегодня 20 из 21 слова →')
+      expect(at(22)).toBe('Сначала повторение\u00a0— сегодня 20 из 22 слов →')
+      expect(at(25)).toBe('Сначала повторение\u00a0— сегодня 20 из 25 слов →')
+      expect(at(31)).toBe('Сначала повторение\u00a0— сегодня 20 из 31 слова →')
+      expect(at(111)).toBe('Сначала повторение\u00a0— сегодня 20 из 111 слов →')
+      expect(at(112)).toBe('Сначала повторение\u00a0— сегодня 20 из 112 слов →')
+      expect(at(121)).toBe('Сначала повторение\u00a0— сегодня 20 из 121 слова →')
     } finally {
       setLanguage('en')
     }
@@ -1066,10 +1066,10 @@ describe('the line of advice under the streak, and the tile it points at', () =>
   it('in Russian', () => {
     setLanguage('ru')
     try {
-      expect(adviceOf(states.reviewFirst())).toBe('Сначала повторение — ждут 3 слова →')
-      expect(adviceOf(states.learnNew())).toBe('Повторять нечего — можно изучить 10 новых слов')
+      expect(adviceOf(states.reviewFirst())).toBe('Сначала повторение\u00a0— ждут 3 слова →')
+      expect(adviceOf(states.learnNew())).toBe('Повторять нечего\u00a0— можно изучить 10 новых слов')
       expect(adviceOf(states.allDoneToday())).toBe('Сегодня: 10 новых слов. Завтра: 10 новых слов.')
-      expect(adviceOf(states.poolEmpty())).toBe('Новые слова закончились — добавьте свои или потренируйтесь')
+      expect(adviceOf(states.poolEmpty())).toBe('Новые слова закончились\u00a0— добавьте свои или потренируйтесь')
       expect(adviceOf(states.allClear())).toBe('Всё повторено')
     } finally {
       setLanguage('en')
@@ -1168,7 +1168,7 @@ describe('the card about the bot', () => {
 
   it('says its line in Russian', () => {
     setLanguage('ru')
-    expect(render({ botUrl: 'https://t.me/riopalabras_bot' }, real)).toContain('Скажите боту слово по-русски — оно попадет в изучение')
+    expect(render({ botUrl: 'https://t.me/riopalabras_bot' }, real)).toContain('Скажите боту слово по-русски\u00a0— оно попадет в изучение')
     setLanguage('en')
   })
 })

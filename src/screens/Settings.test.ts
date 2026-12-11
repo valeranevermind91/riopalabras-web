@@ -87,7 +87,7 @@ describe('the Settings screen', () => {
     it('in Russian too', () => {
       setLanguage('ru')
       try {
-        expect(render({})).toContain('<p class="setting-note">Каждое выученное слово возвращается на повторение: при пяти новых словах в день через пару месяцев набирается 20–30 повторений ежедневно. Цель побольше — тоже нормальный выбор: при десяти словах повторений будет примерно вдвое\u00a0больше.</p>')
+        expect(render({})).toContain('<p class="setting-note">Каждое выученное слово возвращается на повторение: при пяти новых словах в день через пару месяцев набирается 20–30 повторений ежедневно. Цель побольше\u00a0— тоже нормальный выбор: при десяти словах повторений будет примерно вдвое\u00a0больше.</p>')
       } finally {
         setLanguage('en')
       }
@@ -124,7 +124,7 @@ describe('the Settings screen', () => {
     })
 
     it('says under the switch that the pronunciation is approximate, and how ll and y sound (the owner\'s words)', () => {
-      expect(inRussian()).toContain('Произношение примерное — ориентир для начинающих. По-риоплатски ll и y звучат как «ш».')
+      expect(inRussian()).toContain('Произношение примерное\u00a0— ориентир для начинающих. По-риоплатски ll и y звучат как «ш».')
     })
 
     it('is not on the screen in the English interface: it changes nothing there', () => {
@@ -287,7 +287,7 @@ describe('the Settings screen', () => {
         setLanguage('ru')
         try {
           const html = render({}, { reminders: control({ shown: true, times: ['08:30', '13:00', '20:00'] }) })
-          for (const text of ['Когда напомнить', 'Время по вашим часам. До трех раз в день.', 'Время напоминания', 'Максимум — три напоминания в день.']) expect(html).toContain(text)
+          for (const text of ['Когда напомнить', 'Время по вашим часам. До трех раз в день.', 'Время напоминания', 'Максимум\u00a0— три напоминания в день.']) expect(html).toContain(text)
           expect(render({}, { reminders: control({ shown: true }) })).toContain('+ Добавить время')
         } finally {
           setLanguage('en')

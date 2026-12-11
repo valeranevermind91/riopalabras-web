@@ -50,6 +50,12 @@ export function parseTopicMix(value: unknown): TopicMix {
 
 export const positionOf = (mix: TopicMix, topicId: string): number => mix.positions[topicId] ?? MIX_USUAL
 export const weightOf = (mix: TopicMix, topicId: string): number => MIX_WEIGHTS[positionOf(mix, topicId)]
+/** Whether two mixes are the same choice (a step the same as the usual one is not stored, so the stored positions are compared as they are). */
+export function sameMix(a: TopicMix, b: TopicMix): boolean {
+  const ids = new Set([...Object.keys(a.positions), ...Object.keys(b.positions)])
+  for (const id of ids) if (positionOf(a, id) !== positionOf(b, id)) return false
+  return a.phrase === b.phrase
+}
 export const isUsualMix = (mix: TopicMix): boolean => Object.keys(mix.positions).length === 0 && mix.phrase === PHRASE_USUAL
 
 /** The mix with one topic moved (to the middle it leaves no trace). */

@@ -8,9 +8,9 @@ import { ru } from './strings.ru'
 describe('the card about the bot and the bubbles in Review', () => {
   it('say, in Russian, what the owner wrote (the second bubble is in «вы»)', () => {
     expect(ru.hints.tour.bot).toEqual({ title: 'Слово голосом', text: 'Не знаете, как сказать по-испански? Скажите боту по-русски, голосом или текстом: он покажет перевод и добавит слово в изучение.' })
-    expect(ru.home.botCard.text).toBe('Скажите боту слово по-русски — оно попадет в изучение')
-    expect(ru.hints.reviewRating).toBe('Оцените, насколько хорошо вы помнили слово — от этого зависит, когда оно вернется.')
-    expect(ru.hints.reviewSpacing).toBe('Слово лучше всего запоминается, если повторить его как раз тогда, когда начинаете забывать. Поэтому трудные слова будут приходить чаще, а знакомые — все реже.')
+    expect(ru.home.botCard.text).toBe('Скажите боту слово по-русски\u00a0— оно попадет в изучение')
+    expect(ru.hints.reviewRating).toBe('Оцените, насколько хорошо вы помнили слово\u00a0— от этого зависит, когда оно вернется.')
+    expect(ru.hints.reviewSpacing).toBe('Слово лучше всего запоминается, если повторить его как раз тогда, когда начинаете забывать. Поэтому трудные слова будут приходить чаще, а знакомые\u00a0— все реже.')
   })
 
   it('say the same in English, and none of them mentions a limit', () => {
@@ -29,7 +29,7 @@ describe('the tour', () => {
   it('says, in Russian, what the owner wrote', () => {
     const t = ru.hints.tour
     expect([t.learn, t.review, t.practice, t.words, t.wotd]).toEqual([
-      { title: 'Learn', text: 'Новые слова. Листайте карточки — каждое слово сохраняется в ваш запас.' },
+      { title: 'Learn', text: 'Новые слова. Листайте карточки\u00a0— каждое слово сохраняется в ваш запас.' },
       { title: 'Review', text: 'Сюда слова возвращаются, когда их пора вспомнить. Начинайте день с повторения.' },
       { title: 'Practice', text: 'Упражнения на уже выученных словах.' },
       { title: 'Словарь', text: 'Все слова и поиск. Здесь же можно добавить свое слово.' },
@@ -54,12 +54,12 @@ describe('the other hints', () => {
   })
 
   it('the two bubbles, in Russian as the owner wrote them', () => {
-    expect(ru.hints.wordQueue).toBe('Хотите выучить это слово? Добавьте его — оно появится в Learn раньше остальных')
-    expect(ru.hints.homeWotd).toBe('Каждый день новое местное слово, просто для знакомства. Учить слова — в Learn')
+    expect(ru.hints.wordQueue).toBe('Хотите выучить это слово? Добавьте его\u00a0— оно появится в Learn раньше остальных')
+    expect(ru.hints.homeWotd).toBe('Каждый день новое местное слово, просто для знакомства. Учить слова\u00a0— в Learn')
   })
 
   it('the end screen of the first batch, and the Settings row', () => {
-    expect(ru.learn.firstBatchWhy).toBe('Завтра эти слова вернутся в Review — так они запоминаются')
+    expect(ru.learn.firstBatchWhy).toBe('Завтра эти слова вернутся в Review\u00a0— так они запоминаются')
     expect(en.learn.firstBatchWhy).toBe('Tomorrow these words come back in Review — that is how they stick')
     expect([ru.settings.showHints, en.settings.showHints]).toEqual(['Показать подсказки снова', 'Show hints again'])
   })

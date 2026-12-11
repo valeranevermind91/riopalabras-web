@@ -105,6 +105,7 @@ describe.skipIf(!CHROME)('topic sets', () => {
     const value = (page: Page, index: number) => page.$$eval('[role="slider"]', (els, i) => Number(els[i].getAttribute('aria-valuenow')), index)
     const center = (page: Page, index: number) =>
       page.$$eval('.step-slider', (els, i) => {
+        els[i].scrollIntoView({ block: 'center' }) // (clear of the Save bar at the foot)
         const r = els[i].getBoundingClientRect()
         return { x: r.left, y: r.top + r.height / 2, w: r.width }
       }, index)
@@ -115,18 +116,22 @@ describe.skipIf(!CHROME)('topic sets', () => {
 
     const mixWrites = async (page: Page) => (await sent(page)).settings.filter((p) => 'topic_mix' in p).length
 
-    it('a tap on the track or a tick puts the thumb on that step, and writes the setting once', async () => {
+    it('a tap on the track or a tick puts the thumb on that step; nothing is written until Save', async () => {
       const page = await open('', 360)
       // slider 0 is the phrases (3 stops), 1.. are the topics (5 stops)
       expect(await value(page, 1)).toBe(2)
+      expect(await page.$eval('.mixer-bar .btn', (e) => (e as HTMLButtonElement).disabled)).toBe(true)
       await page.touchscreen.tap(await stopX(page, 1, 4, 5), (await center(page, 1)).y)
       await page.waitForFunction(() => document.querySelectorAll('[role="slider"]')[1].getAttribute('aria-valuenow') === '4')
-      expect(await mixWrites(page)).toBe(1) // (opening the mixer also marks its card on Home as seen: that write is not counted)
+      expect(await page.$eval('.mixer-bar .btn', (e) => (e as HTMLButtonElement).disabled)).toBe(false)
       await page.touchscreen.tap(await stopX(page, 1, 0, 5) + 3, (await center(page, 1)).y)
       await page.waitForFunction(() => document.querySelectorAll('[role="slider"]')[1].getAttribute('aria-valuenow') === '0')
       expect(await page.$$eval('.mixer-row.is-off', (els) => els.length)).toBe(1)
+      expect(await mixWrites(page)).toBe(0)
       await page.tap('.mixer-reset')
       await page.waitForFunction(() => document.querySelectorAll('[role="slider"]')[1].getAttribute('aria-valuenow') === '2')
+      // back to what is saved: nothing to save
+      expect(await page.$eval('.mixer-bar .btn', (e) => (e as HTMLButtonElement).disabled)).toBe(true)
       await page.close()
     }, 60_000)
 
@@ -166,6 +171,94 @@ describe.skipIf(!CHROME)('topic sets', () => {
       await page.waitForFunction(() => document.querySelectorAll('[role="slider"]')[1].getAttribute('aria-valuenow') === '0')
       await page.close()
     }, 60_000)
+  })
+
+  describe('Save, and leaving with something unsaved', () => {
+    const move = async (page: Page) => {
+      await page.focus('.mixer-row .step-slider')
+      await page.keyboard.press('End')
+      await page.waitForFunction(() => document.querySelectorAll('[role="slider"]')[1].getAttribute('aria-valuenow') === '4')
+    }
+    const mixWrites = async (page: Page) => (await sent(page)).settings.filter((p) => 'topic_mix' in p)
+
+    it('Save writes the mix once, in one write, and returns to where the mixer was opened from', async () => {
+      const page = await open('', 360)
+      await move(page)
+      await click(page, '.mixer-bar .btn')
+      await page.waitForSelector('#mixer-saved')
+      const writes = await mixWrites(page)
+      expect(writes).toHaveLength(1)
+      expect(JSON.stringify(writes[0])).toBe('{"topic_mix":{"w":{"supermarket":4}}}')
+      await page.close()
+    }, 60_000)
+
+    it('the in-page Back and Telegram\'s Back ask first; "Don\'t save" leaves with nothing written, and "Save" writes and leaves', async () => {
+      const page = await open('', 360)
+      await move(page)
+      expect(await page.evaluate(() => (window as never as { __pressBack: () => string }).__pressBack())).toBe('closed-sheet') // the question opens
+      await page.waitForSelector('.sheet')
+      expect(await text(page, '.sheet h2')).toBe('Save changes?')
+      expect(await page.evaluate(() => (window as never as { __pressBack: () => string }).__pressBack())).toBe('closed-sheet') // the next press closes it
+      await page.waitForSelector('.sheet', { hidden: true })
+      await clickByText(page, '.back-link', 'Back')
+      await page.waitForSelector('.sheet')
+      await clickByText(page, '.sheet button', "Don't save")
+      await page.waitForSelector('#mixer-left')
+      expect(await mixWrites(page)).toHaveLength(0)
+      await page.close()
+      const again = await open('', 360)
+      await move(again)
+      await clickByText(again, '.back-link', 'Back')
+      await again.waitForSelector('.sheet')
+      await clickByText(again, '.sheet button', 'Save')
+      await again.waitForSelector('#mixer-saved')
+      expect(await mixWrites(again)).toHaveLength(1)
+      await again.close()
+    }, 60_000)
+
+    it('with nothing changed Back just leaves (no question)', async () => {
+      const page = await open('', 360)
+      await clickByText(page, '.back-link', 'Back')
+      await page.waitForSelector('#mixer-left')
+      await page.close()
+    }, 60_000)
+
+    it('the draft is still there after a topic is opened from the mixer and closed again', async () => {
+      const page = await open('', 360)
+      await move(page)
+      await clickByText(page, '.mixer-name', 'Supermarket')
+      await page.waitForSelector('.topic-chip')
+      await clickByText(page, '.back-link', 'Back')
+      await page.waitForSelector('.mixer-row')
+      expect(await page.$$eval('[role="slider"]', (els) => Number(els[1].getAttribute('aria-valuenow')))).toBe(4)
+      expect(await page.$eval('.mixer-bar .btn', (e) => (e as HTMLButtonElement).disabled)).toBe(false)
+      await page.close()
+    }, 60_000)
+
+    for (const lang of ['en', 'ru']) {
+      it(`the Save bar stays at the foot of the screen while the page scrolls, and at the end the last topic and "${lang === 'ru' ? 'Сбросить' : 'Reset'}" are clear of it (${lang}, 360 x 740)`, async () => {
+        const page = await open(`lang=${lang}`, 360, 740)
+        await move(page)
+        const bar = async () => page.$eval('.mixer-bar', (e) => ({ top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom }))
+        expect((await bar()).bottom).toBeCloseTo(740, 0)
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+        await new Promise((r) => setTimeout(r, 150))
+        const b = await bar()
+        expect(b.bottom).toBeCloseTo(740, 0)
+        const last = await page.$$eval('.mixer-row', (els) => els[els.length - 1].getBoundingClientRect().bottom)
+        const reset = await page.$eval('.mixer-reset', (e) => e.getBoundingClientRect().bottom)
+        expect(last).toBeLessThanOrEqual(b.top)
+        expect(reset).toBeLessThanOrEqual(b.top)
+        // the sections are spaced as a set: 24-32px between the blocks of the screen
+        const gaps = await page.evaluate(() => {
+          const blocks = ['.mixer-lead', '.mixer-info', '.mixer-phrases', '.mixer-topics'].map((s) => document.querySelector(s)!.getBoundingClientRect())
+          return blocks.slice(1).map((r, i) => Math.round(r.top - blocks[i].bottom))
+        })
+        for (const g of gaps) expect(g).toBeGreaterThanOrEqual(24)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+        await page.close()
+      }, 60_000)
+    }
   })
 
   it('adding one word stars it and says so: the star is sent, the row is in the queue, the counts move, and the snackbar opens Learn', async () => {

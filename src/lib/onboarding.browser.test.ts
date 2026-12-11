@@ -123,7 +123,7 @@ describe.skipIf(!CHROME)('the intro in a browser', () => {
           expect(step.paragraphs).toEqual(
             lang === 'English'
               ? ['The Spanish actually spoken in Uruguay and Argentina, not textbook Spanish.', 'Until you have enough vocabulary, speech in a foreign language sounds like one unbroken stream. The app builds it up quickly, and listening and speaking both get easier.']
-              : ['Испанский, на котором говорят в Уругвае и Аргентине, а не тот, что в учебнике.', 'Пока не хватает словарного запаса, речь на чужом языке звучит сплошным потоком. Приложение быстро его расширяет — и слушать, и говорить становится легче.'],
+              : ['Испанский, на котором говорят в Уругвае и Аргентине, а не тот, что в учебнике.', 'Пока не хватает словарного запаса, речь на чужом языке звучит сплошным потоком. Приложение быстро его расширяет\u00a0— и слушать, и говорить становится легче.'],
           )
           expect(step.scrolls).toBe(false)
           expect(step.wide).toBe(false)

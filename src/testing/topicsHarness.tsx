@@ -54,6 +54,9 @@ export function Harness({ start }: { start: readonly Word[] }) {
   const [words, setWords] = useState(start)
   const [topicId, setTopicId] = useState<string | null>(params.get('topic'))
   const [learnOpened, setLearnOpened] = useState(false)
+  // What App does after Save (returns to where the mixer was opened, which then shows a note) and after "Don't save", as flags the test reads.
+  const [saved, setSaved] = useState(false)
+  const [left, setLeft] = useState(false)
   const backInterceptor = useRef<(() => boolean) | null>(null)
   const registerBack = useCallback((handler: (() => boolean) | null) => {
     backInterceptor.current = handler
@@ -76,7 +79,9 @@ export function Harness({ start }: { start: readonly Word[] }) {
   const removeCustom = useCallback((esWord: string) => setWords((w) => removeCustomWord(w, esWord)), [])
   const data = { words, settings, getSettings, applySettings, degraded: [], applyFavorite, upsertCustomWord: upsertCustom, removeCustomWord: removeCustom } as never
   if (learnOpened) return <p id="learn-opened">Learn</p>
-  return <TopicsRoute data={data} queue={queue} topicId={topicId} onOpenTopic={setTopicId} onOpenLearn={() => setLearnOpened(true)} registerBack={registerBack} onBack={() => setTopicId(null)} />
+  if (saved) return <p id="mixer-saved">Saved</p>
+  if (left) return <p id="mixer-left">Left</p>
+  return <TopicsRoute data={data} queue={queue} topicId={topicId} onOpenTopic={setTopicId} onOpenLearn={() => setLearnOpened(true)} onSaved={() => setSaved(true)} onLeave={() => setLeft(true)} registerBack={registerBack} onBack={() => (topicId ? setTopicId(null) : setLeft(true))} />
 }
 
 void boot()

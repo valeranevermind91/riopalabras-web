@@ -143,7 +143,14 @@ export const en = {
     // the mixer: where each topic stands, and the share of phrases
     mixer: {
       title: 'Your topics',
-      intro: 'What do you need first? Move a slider right and the words and phrases of that topic come up more often, left and they come up less often or not at all.',
+      lead: 'What do you need first? Slide right and the topic comes up more often, left and it comes up less often.',
+      topicsHead: 'Topics',
+      scaleHint: 'right: more often',
+      counts: (words: number, phrases: number) => `${words} ${words === 1 ? 'word' : 'words'} · ${phrases} ${phrases === 1 ? 'phrase' : 'phrases'}`,
+      save: 'Save',
+      // the toast on the screen the person returns to; `tile` is the name of the Learn tile on Home
+      saved: (tile: string) => `Saved. The change applies the next time you open ${tile} — even today.`,
+      unsaved: { title: 'Save changes?', body: 'You changed your topics. If you do not save, everything stays as it was.', discard: "Don't save", save: 'Save' },
       phraseTitle: 'Words and phrases',
       phraseLabel: 'Share of phrases',
       phraseSteps: ['No phrases', 'A few', 'Half'],
@@ -152,7 +159,6 @@ export const en = {
         'About one new item in four from the topics is a phrase.',
         'About one new item in two from the topics is a phrase.',
       ],
-      legend: ['not needed', 'usual', 'important'],
       levels: ['Not needed', 'Less often', 'Usual', 'More often', 'Important'],
       sliderLabel: (name: string) => `${name}: how often`,
       openTopic: (name: string) => `Open topic: ${name}`,

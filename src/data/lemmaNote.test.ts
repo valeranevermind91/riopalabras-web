@@ -42,8 +42,8 @@ describe('a form of the dictionary word says which word', () => {
 })
 
 describe('the words of the note', () => {
-  it('«vas — от ir» in Russian and "vas — from ir" in English: the form, a dash, the word, and no grammar', () => {
-    expect(ru.practice.lemmaNote('vas', 'ir')).toBe('vas — от ir')
+  it('«vas\u00a0— от ir» in Russian and "vas\u00a0— from ir" in English: the form, a dash, the word, and no grammar', () => {
+    expect(ru.practice.lemmaNote('vas', 'ir')).toBe('vas\u00a0— от ir')
     expect(en.practice.lemmaNote('vas', 'ir')).toBe('vas — from ir')
     for (const text of [ru.practice.lemmaNote('vas', 'ir'), en.practice.lemmaNote('vas', 'ir')]) expect(text).not.toMatch(/л\.|ед\.|мн\.|время|person|singular|plural|tense|present/i)
   })

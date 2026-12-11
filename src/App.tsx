@@ -43,6 +43,8 @@ import { needsOnboarding } from './data/onboarding'
 import { WordDetail } from './screens/WordDetail'
 import { WordsScreen } from './screens/Words'
 import type { Topic } from './data/topics'
+import { Snackbar } from './components/Snackbar'
+import { strings } from './strings'
 import { TopicsRoute, WithTopics } from './screens/Topics'
 import { NotAvailable } from './screens/NotAvailable'
 import { ReviewScreen } from './screens/Review'
@@ -168,6 +170,8 @@ function App() {
   // The placement test is opened from Settings' own row or from Learn's "too easy" suggestion; Back, and finishing or skipping it, return there.
   const [placementFrom, setPlacementFrom] = useState<PlacementOrigin>('settings')
   const [topicsFrom, setTopicsFrom] = useState<TopicsOrigin>('home')
+  // Saving the topic mixer returns to where it was opened from (Home or Settings), and that screen says when the change applies; the key restarts the note.
+  const [topicsSaved, setTopicsSaved] = useState<number | null>(null)
   // A link into the app (the reminder's "change the time" button opens it at /?open=reminders): read once, at the start, and taken out of the address so a reload does not repeat it.
   // It is acted on when there is a signed-in account to show Settings to (and no intro waiting): Settings, scrolled to the reminders.
   const [deepLink, setDeepLink] = useState(() => {
@@ -197,6 +201,9 @@ function App() {
     setSettingsAtReminders(true)
     setScreenNow('settings')
   }
+  // (set during the render, like the deep link above: the note is not kept for a later visit to Home)
+  if (topicsSaved !== null && screen !== 'home' && screen !== 'settings') setTopicsSaved(null)
+  const savedNote = topicsSaved !== null && (screen === 'home' || screen === 'settings') ? <Snackbar key={topicsSaved} message={strings.topics.mixer.saved(strings.home.tiles.learn.label)} onDismiss={() => setTopicsSaved(null)} /> : null
   /** Where Back leads from the current screen. */
   const backTarget: Screen = backTargetFor(screen, screen === 'word' ? (open?.from ?? null) : null, feedback.esWord !== null, feedbackFrom, placementFrom, topicsFrom)
   // A screen opens at the top of the page (the one Back leads to gets its place back), not wherever the last one was scrolled to.
@@ -315,6 +322,7 @@ function App() {
 
   if (screen === 'settings' && readyData && queue) {
     return (
+      <>
       <SettingsScreen
         data={readyData}
         queue={queue}
@@ -358,6 +366,8 @@ function App() {
         feedbackSent={feedbackSent?.screen === 'settings'}
         onBack={inPageBack}
       />
+      {savedNote}
+      </>
     )
   }
 
@@ -497,6 +507,11 @@ function App() {
           setScreen('topic')
         }}
         onOpenLearn={() => setScreen('learn')}
+        onSaved={() => {
+          setTopicsSaved(Date.now())
+          go(topicsFrom)
+        }}
+        onLeave={() => go(backTarget)}
         registerBack={registerBack}
         onBack={inPageBack}
       />
@@ -557,6 +572,7 @@ function App() {
   }
 
   return (
+    <>
     <HomeScreen
       auth={auth}
       data={data}
@@ -607,6 +623,8 @@ function App() {
       replayTour={replayTour}
       onTourEnd={() => setReplayTour(false)}
     />
+    {savedNote}
+    </>
   )
 }
 

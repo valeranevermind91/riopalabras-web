@@ -19,7 +19,7 @@ describe('What\'s new: replies to feedback', () => {
 
   it('says, in both languages, that we can now answer in the bot, and that the person can answer back; it names no rule that can change', () => {
     expect(entry!.ru.title).toBe('Ответы на ваши сообщения')
-    expect(entry!.ru.text).toBe('Теперь мы можем ответить вам прямо в боте. Напишите нам через приложение — ответ придет в чат с ботом, и там же можно продолжить разговор.')
+    expect(entry!.ru.text).toBe('Теперь мы можем ответить вам прямо в боте. Напишите нам через приложение\u00a0— ответ придет в чат с ботом, и там же можно продолжить разговор.')
     expect(entry!.en.title).toBe('Replies to your messages')
     expect(entry!.en.text).toBe('We can now reply to you right in the bot. Write to us through the app: the answer arrives in your chat with the bot, and you can continue the conversation there.')
   })
