@@ -105,8 +105,8 @@ describe('the clean-up after the gender study', () => {
       expect(entry(taught)).toBeDefined()
     })
 
-    it('the dictionary has 4742 entries: the 4749 it had, less these six and jo (removed later), and repente, which came back as "de repente"', () => {
-      expect(raw.length).toBe(4742)
+    it('the dictionary has 4748 entries: the 4749 it had, less these six and jo (removed later), and repente, which came back as "de repente", plus the six core words added for the topic sets', () => {
+      expect(raw.length).toBe(4748)
     })
   })
 
@@ -428,5 +428,37 @@ describe('vacaciones and profundizar (renamed), jo (removed)', () => {
 
   it('vacaciones is said with «las»', () => {
     expect(genderArticle(card('vacaciones'))).toBe('las')
+  })
+})
+
+describe('six core Uruguayan words added for the topic sets', () => {
+  // The owner, 2026-12-10: «ómnibus» is already the shown form of «autobús», but these six had no card at all. Each has its own sentence with the word itself, an article, and a free rank.
+  const shipped = parseDictionary(raw, parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))), parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8'))), parseNounGender(JSON.parse(readFileSync('public/noun_gender.json', 'utf8'))))
+  const card = (esWord: string) => shipped.find((w) => w.esWord === esWord)!
+  const added = [
+    ['laburo', 'el', 'работа (разг.)', 'Mi laburo queda lejos de casa, pero el barrio es muy tranquilo.'],
+    ['termo', 'el', 'термос', 'Siempre salgo con el termo lleno de agua caliente para el mate.'],
+    ['aguinaldo', 'el', 'тринадцатая зарплата', 'Con el aguinaldo de diciembre voy a comprar muebles nuevos para la sala.'],
+    ['rambla', 'la', 'набережная', 'Mucha gente camina por la rambla los domingos por la tarde.'],
+    ['calefón', 'el', 'бойлер, водонагреватель', 'El calefón está roto y hoy no tenemos agua caliente.'],
+    ['picada', 'la', 'ассорти из закусок', 'Para empezar pedimos una picada con queso y jamón para compartir.'],
+  ] as const
+
+  it.each(added)('%s is a noun with its own sentence, its article and a card that highlights and blanks it', (esWord, article, ru, sentence) => {
+    expect(entry(esWord)).toMatchObject({ pos: 'n', ru_translation: ru, es_rioplatense: null, is_rioplatense_variant: false, example_sentence: sentence, word_form_in_example: esWord })
+    expect(genderArticle(card(esWord))).toBe(article)
+    expect(headword(card(esWord)).text).toBe(esWord)
+    const shown = highlightTarget(card(esWord))
+    expect(shown.sentence.slice(shown.range!.start, shown.range!.end)).toBe(esWord)
+    expect(clozeTarget(card(esWord))?.target).toBe(esWord)
+  })
+
+  it('the ranks are unique over the whole dictionary', () => {
+    expect(new Set(raw.map((d) => (d as unknown as { rank: number }).rank)).size).toBe(raw.length)
+  })
+
+  it('«ómnibus» is the card of «autobús», not a card of its own', () => {
+    expect(entry('ómnibus')).toBeUndefined()
+    expect(headword(card('autobús')).text).toBe('ómnibus')
   })
 })

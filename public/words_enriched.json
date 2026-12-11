@@ -24668,6 +24668,20 @@
     "word_form_in_example": "reserva"
   },
   {
+    "es_word": "laburo",
+    "pos": "n",
+    "frequency": 22880,
+    "rank": 1800,
+    "en_translation": "work, job (slang)",
+    "ru_translation": "работа (разг.)",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Mi laburo queda lejos de casa, pero el barrio es muy tranquilo.",
+    "example_translation_en": "My job is far from home, but the neighborhood is very quiet.",
+    "example_translation_ru": "Моя работа далеко от дома, но район очень тихий.",
+    "word_form_in_example": "laburo"
+  },
+  {
     "es_word": "amistad",
     "pos": "n",
     "frequency": 22853,
@@ -35028,6 +35042,20 @@
     "word_form_in_example": "cuarenta"
   },
   {
+    "es_word": "termo",
+    "pos": "n",
+    "frequency": 14600,
+    "rank": 2582,
+    "en_translation": "thermos flask",
+    "ru_translation": "термос",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Siempre salgo con el termo lleno de agua caliente para el mate.",
+    "example_translation_en": "I always go out with the thermos full of hot water for mate.",
+    "example_translation_ru": "Я всегда выхожу с термосом, полным горячей воды для мате.",
+    "word_form_in_example": "termo"
+  },
+  {
     "es_word": "medicamento",
     "pos": "n",
     "frequency": 14599,
@@ -40768,6 +40796,20 @@
     "word_form_in_example": "conquistar"
   },
   {
+    "es_word": "aguinaldo",
+    "pos": "n",
+    "frequency": 11654,
+    "rank": 3008,
+    "en_translation": "year-end bonus (extra month of pay)",
+    "ru_translation": "тринадцатая зарплата",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Con el aguinaldo de diciembre voy a comprar muebles nuevos para la sala.",
+    "example_translation_en": "With the December bonus I am going to buy new furniture for the living room.",
+    "example_translation_ru": "На декабрьскую тринадцатую зарплату я куплю новую мебель для гостиной.",
+    "word_form_in_example": "aguinaldo"
+  },
+  {
     "es_word": "recorrido",
     "pos": "n",
     "frequency": 11647,
@@ -44702,6 +44744,20 @@
     "word_form_in_example": "desperdiciar"
   },
   {
+    "es_word": "rambla",
+    "pos": "n",
+    "frequency": 10050,
+    "rank": 3320,
+    "en_translation": "waterfront promenade",
+    "ru_translation": "набережная",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Mucha gente camina por la rambla los domingos por la tarde.",
+    "example_translation_en": "Many people walk along the promenade on Sunday afternoons.",
+    "example_translation_ru": "Многие гуляют по набережной по воскресеньям днем.",
+    "word_form_in_example": "rambla"
+  },
+  {
     "es_word": "tabaco",
     "pos": "n",
     "frequency": 10045,
@@ -46912,6 +46968,20 @@
     "example_translation_en": "The integration of the new members into the team was very good.",
     "example_translation_ru": "Интеграция новых членов в команду прошла очень хорошо.",
     "word_form_in_example": "integración"
+  },
+  {
+    "es_word": "calefón",
+    "pos": "n",
+    "frequency": 9318,
+    "rank": 3485,
+    "en_translation": "water heater",
+    "ru_translation": "бойлер, водонагреватель",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "El calefón está roto y hoy no tenemos agua caliente.",
+    "example_translation_en": "The water heater is broken and we have no hot water today.",
+    "example_translation_ru": "Бойлер сломан, и сегодня у нас нет горячей воды.",
+    "word_form_in_example": "calefón"
   },
   {
     "es_word": "equipaje",
@@ -49824,6 +49894,20 @@
     "example_translation_en": "They decided to undertake a new business together.",
     "example_translation_ru": "Они решили начать новый бизнес вместе.",
     "word_form_in_example": "emprender"
+  },
+  {
+    "es_word": "picada",
+    "pos": "n",
+    "frequency": 8392,
+    "rank": 3700,
+    "en_translation": "snack platter (cold cuts, cheese)",
+    "ru_translation": "ассорти из закусок",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Para empezar pedimos una picada con queso y jamón para compartir.",
+    "example_translation_en": "To start we ordered a snack platter of cheese and ham to share.",
+    "example_translation_ru": "Для начала мы заказали ассорти из сыра и ветчины на всех.",
+    "word_form_in_example": "picada"
   },
   {
     "es_word": "testamento",
