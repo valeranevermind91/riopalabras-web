@@ -1105,3 +1105,24 @@ describe('the advice card and the word-of-the-day row are told apart', () => {
   })
 })
 
+
+describe('the topics row (topic_sets flag)', () => {
+  it('is not there unless App gives Home a way to open the topics (that is the flag: App gives it only where the flag is on)', () => {
+    expect(render({ onOpenWord: () => {} }, real)).not.toContain('topics-row')
+    expect(render({ onOpenWord: () => {} }, real)).not.toContain('Topics')
+  })
+
+  it('is one button right under the word of the day and before the spacer that holds the tiles down, named for the hints', () => {
+    setLanguage('en')
+    const html = render({ onOpenWord: () => {}, onTopics: () => {} }, real)
+    const order = ['class="wotd"', 'topics-row', 'class="home-spacer"'].map((c) => html.indexOf(c))
+    expect(order.every((i) => i >= 0), JSON.stringify(order)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(html).toMatch(/<button[^>]*class="wotd topics-row"[^>]*data-hint="topics"[^>]*>/)
+    expect(html).toContain('New · Topics')
+  })
+
+  it('does not change what the word-of-the-day row is (still the only element with exactly that class)', () => {
+    expect(render({ onOpenWord: () => {}, onTopics: () => {} }, real).match(/class="wotd"/g)).toHaveLength(1)
+  })
+})

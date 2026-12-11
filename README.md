@@ -88,6 +88,15 @@ A feature ships dark, behind a flag, is switched on for the admin, then for ever
 - To flip one: from the admin's chat with the bot, `/flag name off|admin|all` (and `/flag name tester <Telegram id> on|off|clear`), or one line of SQL (see the end of `sql/feature-flags.sql`). The app sees a flip at its next open.
 - Something visible that appears when a flag goes to `all` is a What's new entry on that day, not on the day it was merged.
 
+## Topic sets
+
+Behind the `topic_sets` flag. Eleven situations (supermarket, café, health, transport, housing, bank, slang, polite, work, leisure, sport), each a short list of dictionary words and of fixed phrases, on the Topics screen that a row on Home opens.
+
+- **The content is one static file, `public/topics.json`**, fetched only when the flag is on. It is built by `tools/topics/build-public.mjs` from the owner's reviewed lists and checked by `src/data/topics.test.ts` (every word is a dictionary key; every phrase can be saved as a person's own phrase; no phrase is a dictionary card; the counts are pinned, so changing them is a decision).
+- **A phrase stays only if its meaning is more than the sum of its words** (a fixed collocation, a term, or the standard local way to say it): *hora pico*, *estado de cuenta*, *a punto*. An article plus a plain name (*un cortado*) is a word, not a phrase; a free combination translated word for word (*renovar el contrato*) is dropped.
+- **Adding a word sets its star** (Learn teaches starred words first, at the normal pace). **Adding a phrase saves it as the person's own word** (`addCustomWord`, auto-starred). Nothing new is stored on the server: no SQL, no proxy change.
+- With the flag off nothing is drawn and nothing is fetched. The feature is a What's new entry on the day the flag goes to `all`, not on the day it was merged.
+
 ## Tests
 
 ```bash

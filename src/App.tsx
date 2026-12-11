@@ -22,7 +22,7 @@ import { getWebApp, nativeBackButton } from './lib/telegram'
 import { themePatch, type ThemeChoice } from './lib/theme'
 import { useRecentActivity } from './lib/useRecentActivity'
 import { fetchFlags } from './data/featureFlags'
-import { flagStore } from './lib/featureFlags'
+import { flagStore, useFlag } from './lib/featureFlags'
 import { readDeepLink, withoutDeepLink } from './lib/deepLink'
 import { useReminders } from './lib/useReminders'
 import { useScreenScroll } from './lib/screenScroll'
@@ -42,6 +42,7 @@ import { Onboarding } from './screens/Onboarding'
 import { needsOnboarding } from './data/onboarding'
 import { WordDetail } from './screens/WordDetail'
 import { WordsScreen } from './screens/Words'
+import { TopicsRoute } from './screens/Topics'
 import { NotAvailable } from './screens/NotAvailable'
 import { ReviewScreen } from './screens/Review'
 
@@ -112,6 +113,9 @@ function App() {
     if (client && userId) void flagStore.load(userId, () => fetchFlags(client))
     else flagStore.clear()
   }, [client, userId])
+  // Topic sets (words and phrases by situation): off until the flag says otherwise, and nothing of it is drawn or fetched while it is.
+  const topicsOn = useFlag('topic_sets')
+  const [topicId, setTopicId] = useState<string | null>(null)
   const readyData = data.status === 'ready' ? data.data : null
   // Debug has one way in: seven taps on the version row in Settings, remembered in the account's settings (debug_unlocked), and one way out ("Lock Debug").
   const debugUnlocked = readyData?.settings.debugUnlocked ?? false
@@ -470,6 +474,23 @@ function App() {
     )
   }
 
+  if ((screen === 'topics' || screen === 'topic') && topicsOn && readyData && queue) {
+    return (
+      <TopicsRoute
+        data={readyData}
+        queue={queue}
+        topicId={screen === 'topic' ? topicId : null}
+        onOpenTopic={(id) => {
+          setTopicId(id)
+          setScreen('topic')
+        }}
+        onOpenLearn={() => setScreen('learn')}
+        registerBack={registerBack}
+        onBack={inPageBack}
+      />
+    )
+  }
+
   if (screen === 'words' && readyData && queue) {
     return (
       <WordsScreen
@@ -555,6 +576,7 @@ function App() {
           : undefined
       }
       onWords={() => setScreen('words')}
+      onTopics={topicsOn ? () => setScreen('topics') : undefined}
       onSettings={() => setScreen('settings')}
       activity={activity}
       onOpenWord={(word) => {

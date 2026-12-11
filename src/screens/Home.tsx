@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import { HintBubble } from '../components/HintBubble'
 import { Tour } from '../components/Tour'
 import { UnsavedNotice } from '../components/UnsavedNotice'
+import { TopicsRow } from './Topics'
 import { Notice } from '../components/Notice'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { MetricsRecorder } from '../data/metrics'
@@ -40,6 +41,8 @@ interface HomeScreenProps {
   onOpenWord?: (word: Word) => void
   /** Opens the Words screen. */
   onWords?: () => void
+  /** Opens the topics (words and phrases by situation); only given where the topic_sets flag is on, and without it there is no row. */
+  onTopics?: () => void
   /** Opens Settings (theme, daily goal, translation, About, and Debug for those allowed). */
   onSettings?: () => void
   /** The "What's new" entries, for a test; the real ones otherwise. */
@@ -55,7 +58,7 @@ interface HomeScreenProps {
   onTourEnd?: () => void
 }
 
-export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze, onMatchingToday, onClozeToday, onWords, onSettings, news = WHATS_NEW, onOpenWord, queue, metrics, activity = null, now: nowProp, replayTour = false, onTourEnd }: HomeScreenProps) {
+export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze, onMatchingToday, onClozeToday, onWords, onTopics, onSettings, news = WHATS_NEW, onOpenWord, queue, metrics, activity = null, now: nowProp, replayTour = false, onTourEnd }: HomeScreenProps) {
   // The time the counts are taken at: when Home is shown (it remounts on navigation), so "due" and "today" are never stale. A word rated Again is
   // due in ten minutes and the Review count does not hold it until then (Review would not hand it out): so that the number does not stay as it
   // was while Home stays open, the counts are taken again the moment the next such word comes due, and when the app comes back to the foreground
@@ -195,6 +198,7 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
           {data.data.degraded.length > 0 && <DegradedNotice data={data.data} />}
 
           {wotd && <WordOfTheDayRow wotd={wotd} onOpen={onOpenWord} />}
+          {onTopics && <TopicsRow onOpen={onTopics} />}
           <div className="home-spacer" />
 
           <div className="home-actions">
