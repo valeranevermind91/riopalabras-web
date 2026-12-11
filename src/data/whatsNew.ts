@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'rating-when',
+    at: '2026-12-10T22:50',
+    en: {
+      title: 'When the word comes back',
+      text: 'The rating buttons now show when the word will come back: in 10 minutes, tomorrow, in 3 days. And Easy now puts the word off longer than Good.',
+    },
+    ru: {
+      title: 'Когда слово вернется',
+      text: 'Теперь на кнопках оценки видно, когда слово вернется: через 10 минут, завтра, через 3 дня. А «Легко» откладывает слово дальше, чем «Хорошо».',
+    },
+  },
+  {
     id: 'reminder-times',
     at: '2026-12-04T00:07',
     en: {

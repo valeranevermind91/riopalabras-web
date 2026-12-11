@@ -338,8 +338,6 @@ export const en = {
 
   // The gap before a word comes back, as the rating buttons and the word detail abbreviate it ("3d", "2mo").
   interval: {
-    // an Again: the word is due again at once (the stored wait is ten minutes; the label promises no clock)
-    soon: 'Soon',
     days: (n: number) => `${n}d`,
     months: (n: number) => `${n}mo`,
     years: (n: number) => `${n}y`,
@@ -348,6 +346,14 @@ export const en = {
   theme: {
     names: { system: 'System', light: 'Light', dark: 'Dark' } as Record<string, string>,
   },
+    // under a rating button: when the word comes back (see formatWhen)
+    when: {
+      minutes: (n: number) => `${n} min`,
+      tomorrow: 'tomorrow',
+      days: (n: number) => `${n} days`,
+      weeks: (n: number) => `${n} wk`,
+      months: (n: number) => `${n} mo`,
+    },
 
   // The Settings screen. English chrome.
   settings: {
@@ -677,7 +683,7 @@ export const en = {
     tapToReveal: 'Tap to reveal',
     howWell: 'How well did you know it?',
     // under the four buttons: what each answer does to the schedule, in the buttons' own words and order (no figure: the exact gap is the small label on each button)
-    ratingGuide: 'Again: today · Hard: a bit later · Good: on schedule · Easy: much later',
+    ratingGuide: 'When the word comes back',
     again: 'Again',
     hard: 'Hard',
     good: 'Good',

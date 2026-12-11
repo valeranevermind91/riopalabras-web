@@ -6,7 +6,7 @@ import { mergeWords } from '../data/words'
 import { setLanguage } from '../lib/language'
 import { RatingButtons } from '../components/RatingButtons'
 import { makeWord } from '../testing/makeWord'
-import { MAX_INTERVAL_DAYS, applyReview, formatInterval, previewInterval, type Sm2Card } from './sm2'
+import { MAX_INTERVAL_DAYS, applyReview, formatInterval, formatWhen, previewInterval, type Sm2Card } from './sm2'
 
 const NOW = new Date('2026-10-02T15:00:00.000Z')
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -100,7 +100,7 @@ describe('the previews show what the rating writes', () => {
     const html = renderToStaticMarkup(createElement(RatingButtons, { word: makeWord('x', card), onRate: () => {} }))
     return [...html.matchAll(/<small class="rate-interval">([^<]*)<\/small>/g)].map((m) => m[1])
   }
-  const labelsOfWhatIsWritten = (card: Sm2Card) => [1, 2, 3, 4].map((q) => formatInterval(rateWord(makeWord('x', card), q, NOW).interval))
+  const labelsOfWhatIsWritten = (card: Sm2Card) => [1, 2, 3, 4].map((q) => formatWhen(rateWord(makeWord('x', card), q, NOW).interval))
 
   it('the labels drawn on the four buttons equal the labels of the intervals the ratings then write, in English and in Russian', () => {
     for (const language of ['en', 'ru'] as const) {
@@ -109,12 +109,12 @@ describe('the previews show what the rating writes', () => {
     }
   })
 
-  it('at the cap the buttons read "9mo" in English and "9 мес" in Russian, straight from the existing formatter', () => {
+  it('at the cap the buttons read "9 mo" in English and "9 мес" in Russian', () => {
     const atCap = { easeFactor: 2.5, interval: MAX_INTERVAL_DAYS, repetitions: 10 }
     setLanguage('en')
-    expect(labelsOnTheButtons(atCap)).toEqual(['Soon', '9mo', '9mo', '9mo'])
+    expect(labelsOnTheButtons(atCap)).toEqual(['10 min', '9 mo', '9 mo', '9 mo'])
     setLanguage('ru')
-    expect(labelsOnTheButtons(atCap)).toEqual(['Скоро', '9 мес', '9 мес', '9 мес'])
+    expect(labelsOnTheButtons(atCap)).toEqual(['10 мин', '9 мес', '9 мес', '9 мес'])
   })
 
   it('a longer stored interval reads as years only where it is the stored one; the buttons never promise it', () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LOWER_SHARE } from './data/learnPick'
-import { MAX_INTERVAL_DAYS, RELEARN_MINUTES, formatInterval, learnedState, previewInterval } from './sm2/sm2'
+import { MAX_INTERVAL_DAYS, RELEARN_MINUTES, formatWhen, learnedState, previewInterval } from './sm2/sm2'
 import { learnProgressUpdates } from './data/learn'
 import { buildHint } from './data/practice'
 import { REVIEW_SESSION_SIZE, buildReviewSession } from './data/review'
@@ -162,15 +162,11 @@ describe('hidden, not known', () => {
   })
 })
 
-describe('the Review legend uses the buttons\' own names', () => {
-  it('it lists Again, Hard, Good, Easy by the labels on the buttons, in their order, each followed by what it does, and says nothing the buttons do not (no figure that could go stale)', () => {
-    for (const map of [en, ru]) {
-      const labels = [map.review.again, map.review.hard, map.review.good, map.review.easy]
-      const parts = map.review.ratingGuide.split(' · ')
-      expect(parts).toHaveLength(4)
-      parts.forEach((part, i) => expect(part.startsWith(labels[i]), part).toBe(true))
-      expect(map.review.ratingGuide).not.toMatch(/\d/)
-    }
+describe('the line under the rating buttons', () => {
+  it('says when the word comes back, in words, with no figure that could go stale (each button carries its own)', () => {
+    expect(en.review.ratingGuide).toBe('When the word comes back')
+    expect(ru.review.ratingGuide).toBe('Когда слово вернется')
+    for (const map of [en, ru]) expect(map.review.ratingGuide).not.toMatch(/\d/)
   })
 })
 
@@ -318,21 +314,21 @@ describe('the Russian interface does not say «риоплатск-»', () => {
 })
 
 describe('the interval on the Again button', () => {
-  it('says "Soon" / «Скоро»: the word is due again, and no clock is promised (the stored wait is untouched)', () => {
-    expect([en.interval.soon, ru.interval.soon]).toEqual(['Soon', 'Скоро'])
-    for (const map of [en, ru]) expect('minutes' in map.interval).toBe(false)
+  it('says ten minutes, from the number the scheduler uses (the card does come back then, and in this sitting too)', () => {
     expect(RELEARN_MINUTES).toBe(10)
+    expect([en.interval.when.minutes(RELEARN_MINUTES), ru.interval.when.minutes(RELEARN_MINUTES)]).toEqual(['10 min', '10 мин'])
+    expect([formatWhen(0), formatWhen(1)]).toEqual(['10 min', 'tomorrow'])
   })
 
-  it('collides with no other label a rating button shows: the other intervals are numbers, and the four names are different words', () => {
+  it('collides with no other label a rating button shows: the names are different words and each kind of interval is its own', () => {
     for (const map of [en, ru]) {
       const names = [map.review.again, map.review.hard, map.review.good, map.review.easy]
-      const intervals = [map.interval.soon, map.interval.days(1), map.interval.months(2), map.interval.years(1)]
-      expect(new Set([...names, ...intervals]).size).toBe(8)
-      expect(map.interval.soon).not.toMatch(/\d/)
+      const w = map.interval.when
+      const intervals = [w.minutes(10), w.tomorrow, w.days(3), w.weeks(3), w.months(2)]
+      expect(new Set([...names, ...intervals]).size).toBe(9)
     }
-    expect(offenders(enTexts, /\bSoon\b/)).toEqual(['interval.soon: Soon']) // the word is used for nothing else in the interface
-    expect(offenders(ruTexts, /Скоро/)).toEqual(['interval.soon: Скоро'])
+    expect(offenders(enTexts, /\bSoon\b/)).toEqual([]) // the word «Скоро» / "Soon" is gone from the interface
+    expect(offenders(ruTexts, /Скоро/)).toEqual([])
   })
 })
 
@@ -378,11 +374,10 @@ describe('what the text says about the scheduler is what the scheduler does', ()
     expect(spaced(en)).toContain('The small label on each rating button tells you when that answer brings the word back.')
     expect(spaced(ru)).toContain('Подпись на кнопке показывает, когда слово вернется после такого ответа.')
     for (const text of [spaced(en), spaced(ru)]) expect(text).not.toMatch(/small number|gap that answer gives|маленькое число|промежуток, который да[её]т/i)
-    // what the buttons show: Again says when in words, the other three in days
+    // what the buttons show: Again says ten minutes, the other three when the word comes back
     const card = { easeFactor: 2.5, interval: 3, repetitions: 2, nextReview: null } as never
-    const labels = [1, 2, 3, 4].map((q) => formatInterval(previewInterval(card, q)))
-    expect(labels[0]).toBe(en.interval.soon)
-    for (const label of labels.slice(1)) expect(label).toMatch(/^\d+d$/)
+    const labels = [1, 2, 3, 4].map((q) => formatWhen(previewInterval(card, q)))
+    expect(labels).toEqual(['10 min', '4 days', '8 days', '10 days'])
   })
 
   it('"How it works", Learn: starring takes a word before the others and fills most of a day\'s new words, said in words (no figure to go stale); the button is called what it is called, and the text says WHERE the star is (in Words, not in Learn)', () => {

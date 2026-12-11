@@ -80,17 +80,17 @@ describe('reach: the markup', () => {
     expect(review).toContain('rating is-hidden') // nothing is revealed yet
   })
 
-  it('Review: under the four buttons a legend line says what each answer does to the schedule, in the buttons\' own words, and it is hidden with them until the answer is shown', () => {
+  it('Review: under the four buttons a line says what the figures mean, and it is hidden with them until the answer is shown', () => {
     const w = makeWord('x', { repetitions: 1 })
     const shown = renderToStaticMarkup(createElement(RatingButtons, { word: w, onRate: () => {} }))
-    expect(shown).toContain('<p class="rating-guide">Again: today · Hard: a bit later · Good: on schedule · Easy: much later</p>')
+    expect(shown).toContain('<p class="rating-guide">When the word comes back</p>')
     expect(shown.indexOf('rate-row')).toBeLessThan(shown.indexOf('rating-guide')) // under the buttons, not above them
     expect(shown.endsWith('</p></div>')).toBe(true) // and the last thing in the rating block, which is the last thing on the page
     const hidden = renderToStaticMarkup(createElement(RatingButtons, { word: w, onRate: () => {}, hidden: true }))
     expect(hidden.indexOf('rating-guide')).toBeGreaterThan(hidden.indexOf('aria-hidden="true"')) // inside the hidden, inert block
     setLanguage('ru')
     try {
-      expect(renderToStaticMarkup(createElement(RatingButtons, { word: w, onRate: () => {} }))).toContain('<p class="rating-guide">Снова — сегодня · Трудно — чуть позже · Хорошо — по плану · Легко — намного позже</p>')
+      expect(renderToStaticMarkup(createElement(RatingButtons, { word: w, onRate: () => {} }))).toContain('<p class="rating-guide">Когда слово вернется</p>')
     } finally {
       setLanguage('en')
     }

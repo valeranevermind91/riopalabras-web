@@ -68,7 +68,12 @@ export function applyReview(card: Sm2Card, quality: Quality, now: Date): Sm2Stat
     const floor = card.interval === 0 ? 1 : card.interval + 1
     if (q === 2) interval = clampInterval(Math.max(base * 1.2, floor))
     else if (q === 3) interval = clampInterval(Math.max(base * easeFactor, floor))
-    else interval = clampInterval(Math.max(base * easeFactor * 1.3, floor))
+    else {
+      // Easy is always at least a day past Good (on the same card), so the two buttons never promise the same date: for a new word, with Good at 3 days, Easy was 3 as well.
+      // At the cap the two meet, as they must: nothing goes past it.
+      const good = applyReview(card, 3, now).interval
+      interval = clampInterval(Math.max(base * easeFactor * 1.3, floor, good + 1))
+    }
   }
 
   // Duration-style (n × 24h) like Flutter's Duration(days:), not calendar-day arithmetic. An Again is due in minutes, not days.
@@ -81,9 +86,23 @@ export function previewInterval(card: Sm2Card, quality: Quality): number {
   return applyReview(card, quality, new Date(0)).interval
 }
 
+/**
+ * What a rating button says under its name: when the word comes back. An Again previews no days and is due in RELEARN_MINUTES; a day is "tomorrow"; up to two weeks it is days,
+ * up to two months weeks, after that months (the cap is nine). One short line, so it fits on a button a quarter of the screen wide.
+ */
+export function formatWhen(days: number): string {
+  const t = strings.interval.when
+  if (days <= 0) return t.minutes(RELEARN_MINUTES)
+  if (days === 1) return t.tomorrow
+  if (days < 14) return t.days(days)
+  if (days < 60) return t.weeks(Math.round(days / 7))
+  return t.months(Math.round(days / 30))
+}
+
+/** A stored interval, as the word's own page shows it (days, then months and years; not a promise about when). */
 export function formatInterval(days: number): string {
   const t = strings.interval
-  if (days <= 0) return t.soon // only an Again previews no days: the word is due again, which is all the label says (not a promise of ten minutes)
+  if (days <= 0) return '—'
   if (days < 30) return t.days(days)
   if (days < 365) return t.months(Math.round(days / 30))
   return t.years(Math.round(days / 365))

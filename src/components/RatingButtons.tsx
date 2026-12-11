@@ -1,5 +1,5 @@
 import type { Word } from '../data/types'
-import { formatInterval, previewInterval } from '../sm2/sm2'
+import { formatWhen, previewInterval } from '../sm2/sm2'
 import { strings } from '../strings'
 
 /** The four ratings. The labels are read when the buttons are drawn (not once at load), so they follow the interface language. */
@@ -16,11 +16,11 @@ export function RatingButtons({ word, onRate, hidden = false }: { word: Word; on
   return (
     <div className={hidden ? 'rating is-hidden' : 'rating'} aria-hidden={hidden || undefined} inert={hidden || undefined}>
       <p className="rating-prompt">{strings.review.howWell}</p>
-      <div className="rate-row">
+      <div className="rate-row" data-hint="rating">
         {ratings().map(({ quality, label, tone }) => (
           <button key={quality} type="button" className={`rate-btn rate-${tone}`} onClick={() => onRate(quality)}>
             <span className="rate-label">{label}</span>
-            <small className="rate-interval">{formatInterval(previewInterval(word, quality))}</small>
+            <small className="rate-interval">{formatWhen(previewInterval(word, quality))}</small>
           </button>
         ))}
       </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_INTERVAL_DAYS, RELEARN_MINUTES, RELEARN_MS, applyReview, formatInterval, isAgain, learnedState, previewInterval, type Sm2Card } from './sm2'
+import { MAX_INTERVAL_DAYS, RELEARN_MINUTES, RELEARN_MS, applyReview, formatInterval, formatWhen, isAgain, learnedState, previewInterval, type Sm2Card } from './sm2'
 
 const NOW = new Date('2026-10-02T15:00:00.000Z')
 const JUST_LEARNED: Sm2Card = { easeFactor: 2.5, interval: 0, repetitions: 1 }
@@ -12,9 +12,9 @@ describe('test environment', () => {
 })
 
 describe('first review of a just-learned word', () => {
-  it('previews Again Soon, Hard 1d, Good 3d, Easy 3d', () => {
-    const labels = [1, 2, 3, 4].map((q) => formatInterval(previewInterval(JUST_LEARNED, q)))
-    expect(labels).toEqual(['Soon', '1d', '3d', '3d'])
+  it('previews Again 10 min, Hard tomorrow, Good 3 days, Easy 4 days (a day past Good: the two buttons never promise the same date)', () => {
+    const labels = [1, 2, 3, 4].map((q) => formatWhen(previewInterval(JUST_LEARNED, q)))
+    expect(labels).toEqual(['10 min', 'tomorrow', '3 days', '4 days'])
   })
 
   it('computes the exact ease factors (Again 2.18, Hard 2.36, Good 2.5, Easy 2.6)', () => {
@@ -69,8 +69,8 @@ describe('applyReview', () => {
   it('Hard, Good and Easy from a word that was just rated Again (repetitions 1, interval 0) preview from the one-day base', () => {
     const lapsed = applyReview({ easeFactor: 2.5, interval: 40, repetitions: 7 }, 1, NOW) // ease 2.18
     expect(lapsed).toMatchObject({ interval: 0, repetitions: 1 })
-    expect([2, 3, 4].map((q) => previewInterval(lapsed, q))).toEqual([1, 2, 3]) // 1×1.2, 1×2.18, 1×2.28×1.3 (Easy raises the ease to 2.28 first)
-    expect([1, 2, 3, 4].map((q) => formatInterval(previewInterval(lapsed, q)))).toEqual(['Soon', '1d', '2d', '3d'])
+    expect([2, 3, 4].map((q) => previewInterval(lapsed, q))).toEqual([1, 2, 3]) // 1×1.2, 1×2.18, 1×2.28×1.3 (Easy raises the ease to 2.28 first; 3 is also a day past Good)
+    expect([1, 2, 3, 4].map((q) => formatWhen(previewInterval(lapsed, q)))).toEqual(['10 min', 'tomorrow', '2 days', '3 days'])
     expect([2, 3, 4].map((q) => applyReview(lapsed, q, NOW).repetitions)).toEqual([2, 2, 2])
   })
 
@@ -155,8 +155,8 @@ describe('applyReview', () => {
 
 describe('formatInterval', () => {
   it.each([
-    [0, 'Soon'],
-    [-3, 'Soon'],
+    [0, '—'],
+    [-3, '—'],
     [1, '1d'],
     [2, '2d'],
     [29, '29d'],
@@ -171,6 +171,45 @@ describe('formatInterval', () => {
     [36500, '100y'],
   ])('%i days → %s', (days, label) => {
     expect(formatInterval(days)).toBe(label)
+  })
+})
+
+describe('formatWhen: what a rating button says', () => {
+  it.each([
+    [0, '10 min'],
+    [-3, '10 min'],
+    [1, 'tomorrow'],
+    [2, '2 days'],
+    [13, '13 days'],
+    [14, '2 wk'],
+    [24, '3 wk'],
+    [50, '7 wk'],
+    [59, '8 wk'],
+    [60, '2 mo'],
+    [68, '2 mo'],
+    [150, '5 mo'],
+    [270, '9 mo'],
+  ])('%i days → %s', (days, label) => {
+    expect(formatWhen(days)).toBe(label)
+  })
+
+  it('every label for every interval up to the cap is one short line: at most 8 characters in English', () => {
+    for (let d = 0; d <= MAX_INTERVAL_DAYS; d++) expect(formatWhen(d).length, `${d}`).toBeLessThanOrEqual(8)
+  })
+})
+
+describe('Easy is a day past Good', () => {
+  it('on every card below the cap, in every state a word can be in: Easy > Good (the two buttons never promise the same day), Hard < Good, and at the cap they meet', () => {
+    for (const interval of [0, 1, 2, 3, 5, 10, 30, 100, 200, 269]) {
+      for (const ease of [1.3, 1.5, 1.8, 2.2, 2.5, 3]) {
+        const card = { easeFactor: ease, interval, repetitions: interval === 0 ? 1 : 3 }
+        const [hard, good, easy] = [2, 3, 4].map((q) => previewInterval(card, q))
+        if (good < MAX_INTERVAL_DAYS) expect(easy, `${interval}/${ease}`).toBeGreaterThan(good)
+        else expect(easy, `${interval}/${ease}`).toBe(MAX_INTERVAL_DAYS)
+        expect(hard, `${interval}/${ease}`).toBeLessThanOrEqual(good)
+      }
+    }
+    expect(previewInterval({ easeFactor: 2.5, interval: MAX_INTERVAL_DAYS, repetitions: 9 }, 4)).toBe(MAX_INTERVAL_DAYS)
   })
 })
 
@@ -252,7 +291,8 @@ describe('a rating always moves a word that has an interval out, and changes not
       for (const easeFactor of eases)
         for (const q of [2, 3, 4]) {
           const card = { easeFactor, interval, repetitions: 2 }
-          const was = before(card, q)
+          // Easy is also never shorter than a day past Good (see "Easy is a day past Good"); that is the only thing besides the floor that moves a number
+          const was = q === 4 ? Math.min(MAX_INTERVAL_DAYS, Math.max(before(card, 4), applyReview(card, 3, NOW).interval + 1)) : before(card, q)
           const now = applyReview(card, q, NOW).interval
           if (now === was) continue
           expect(now).toBe(interval + 1) // a change is the minimum increment and nothing more
@@ -275,7 +315,7 @@ describe('a rating always moves a word that has an interval out, and changes not
 
   it('the buttons preview what would be written, floor included', () => {
     const card: Sm2Card = { easeFactor: 1.3, interval: 1, repetitions: 2 }
-    expect([2, 3, 4].map((q) => previewInterval(card, q))).toEqual([2, 2, 2])
+    expect([2, 3, 4].map((q) => previewInterval(card, q))).toEqual([2, 2, 3]) // Easy is a day past Good
     expect([2, 3, 4].map((q) => previewInterval({ easeFactor: 2.5, interval: 2, repetitions: 3 }, q))).toEqual([3, 5, 7])
   })
 })

@@ -131,11 +131,11 @@ describe('rateWord: exact result of each rating on a just-learned word', () => {
     expect(u.nextReview.getTime()).toBe(NOW.getTime() + 3 * day)
   })
 
-  it('Easy: 3 days, ease raised', () => {
+  it('Easy: 4 days (a day past Good), ease raised', () => {
     const u = rateWord(justLearned, 4, NOW)
-    expect(u).toMatchObject({ interval: 3, repetitions: 2 })
+    expect(u).toMatchObject({ interval: 4, repetitions: 2 }) // a day past Good
     expect(u.easeFactor).toBeCloseTo(2.6, 10)
-    expect(u.nextReview.getTime()).toBe(NOW.getTime() + 3 * day)
+    expect(u.nextReview.getTime()).toBe(NOW.getTime() + 4 * day)
   })
 
   it('Again floors the ease factor at 1.3', () => {
@@ -183,7 +183,7 @@ describe('the exact user_progress rows the four ratings send', () => {
       1: { ease: 2.18, interval: 0, reps: 1, next: '2026-10-05T15:10:00.000Z' },
       2: { ease: 2.36, interval: 1, reps: 2, next: '2026-10-06T15:00:00.000Z' },
       3: { ease: 2.5, interval: 3, reps: 2, next: '2026-10-08T15:00:00.000Z' },
-      4: { ease: 2.6, interval: 3, reps: 2, next: '2026-10-08T15:00:00.000Z' },
+      4: { ease: 2.6, interval: 4, reps: 2, next: '2026-10-09T15:00:00.000Z' },
     }
 
     for (const q of [1, 2, 3, 4]) {

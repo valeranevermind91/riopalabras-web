@@ -153,10 +153,10 @@ describe.skipIf(!CHROME)('with the network gone', () => {
         return { interval: row.interval, repetitions: row.repetitions, easeFactor: row.easeFactor, nextReview: row.nextReview.getTime() }
       }, word)
 
-    it('the button says Soon, and the word comes back at the end of the same session once; a second Again lets it leave, its ten minutes already set', async () => {
+    it('the button says 10 min, and the word comes back at the end of the same session once; a second Again lets it leave, its ten minutes already set', async () => {
       const { page } = await open('review', false) // the network is down: every write waits in the queue, where it can be read
       await page.waitForSelector('.flip')
-      expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['Soon', '4d', '8d', '10d']) // the others preview from interval 3, ease 2.5
+      expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['10 min', '4 days', '8 days', '10 days']) // the others preview from interval 3, ease 2.5
       expect(await counter(page)).toBe('1 / 6')
       const word = await headword(page)
 
@@ -179,7 +179,7 @@ describe.skipIf(!CHROME)('with the network gone', () => {
       // this time its buttons preview from repetitions 1 at the lowered ease
       await page.click('.flip')
       await page.waitForSelector('.rating:not(.is-hidden) .rate-again')
-      expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['Soon', '1d', '2d', '3d'])
+      expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['10 min', 'tomorrow', '2 days', '3 days'])
 
       await page.click('.rate-again') // Again a second time: it leaves the session (a word returns once), and the session is over
       await page.waitForSelector('.post-batch')
@@ -195,8 +195,8 @@ describe.skipIf(!CHROME)('with the network gone', () => {
     }, 60_000)
 
     for (const [language, again, labels] of [
-      ['English', 'Again', ['Soon', '4d', '8d', '10d']],
-      ['Russian', 'Снова', ['Скоро', '4 д', '8 д', '10 д']],
+      ['English', 'Again', ['10 min', '4 days', '8 days', '10 days']],
+      ['Russian', 'Снова', ['10 мин', '4 дня', '8 дней', '10 дней']],
     ] as const) {
       it(`${language}, 320px: the four buttons show ${labels[0]} · ${labels[1]} · ${labels[2]} · ${labels[3]}, each fits its button and none repeats another`, async () => {
         const { page } = await open('review', false)
@@ -219,7 +219,7 @@ describe.skipIf(!CHROME)('with the network gone', () => {
         )
         expect(look.map((b) => b.interval)).toEqual(labels)
         expect(look[0].label).toBe(again)
-        expect(new Set(look.map((b) => b.interval)).size).toBe(4) // "Soon" repeats no other button's number
+        expect(new Set(look.map((b) => b.interval)).size).toBe(4) // no two buttons say the same
         expect(new Set([...look.map((b) => b.label), ...look.map((b) => b.interval)]).size).toBe(8) // and no interval reads like a button's name
         for (const b of look) {
           expect(b.labelFits && b.intervalFits).toBe(true)
@@ -232,13 +232,13 @@ describe.skipIf(!CHROME)('with the network gone', () => {
       }, 60_000)
     }
 
-    it('the Russian label says Скоро', async () => {
+    it('the Russian label says 10 мин', async () => {
       const { page } = await open('review', false)
       await page.waitForSelector('.flip')
       await page.evaluate(() => localStorage.setItem('riopalabras.language.v1', 'ru'))
       await page.reload({ waitUntil: 'networkidle0' })
       await page.waitForSelector('.flip')
-      expect((await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent)))[0]).toBe('Скоро')
+      expect((await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent)))[0]).toBe('10 мин')
       await page.close()
     }, 60_000)
   })

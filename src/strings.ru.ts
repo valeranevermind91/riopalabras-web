@@ -295,7 +295,6 @@ export const ru: Strings = {
   },
 
   interval: {
-    soon: 'Скоро',
     days: (n) => `${n} д`,
     months: (n) => `${n} мес`,
     years: (n) => `${n} г`,
@@ -303,6 +302,13 @@ export const ru: Strings = {
 
   theme: {
     names: { system: 'Системная', light: 'Светлая', dark: 'Темная' },
+    when: {
+      minutes: (n) => `${n} мин`,
+      tomorrow: 'завтра',
+      days: (n) => `${n} ${plural(n, { one: 'день', few: 'дня', many: 'дней' })}`,
+      weeks: (n) => `${n} нед`,
+      months: (n) => `${n} мес`,
+    },
   },
 
   settings: {
@@ -585,7 +591,7 @@ export const ru: Strings = {
     cardNofM: (n, m) => `Карточка ${n} из ${m}`,
     tapToReveal: 'Нажмите, чтобы увидеть перевод',
     howWell: 'Насколько хорошо вы знали слово?',
-    ratingGuide: 'Снова — сегодня · Трудно — чуть позже · Хорошо — по плану · Легко — намного позже',
+    ratingGuide: 'Когда слово вернется',
     again: 'Снова',
     hard: 'Трудно',
     good: 'Хорошо',
