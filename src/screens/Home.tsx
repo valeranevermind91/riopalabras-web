@@ -144,9 +144,9 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
   useEffect(() => {
     if (hint !== undefined || data.status !== 'ready' || !queue) return
     // a frame after the first paint: the tiles and rows it points at are on the screen by then
-    const frame = requestAnimationFrame(() => setHint(homeHint({ words: data.data.words, settings: data.data.settings, replay: replayTour })))
+    const frame = requestAnimationFrame(() => setHint(homeHint({ words: data.data.words, settings: data.data.settings, replay: replayTour, topicsRow: onTopics !== undefined && !topicsCardShown(data.data.settings) })))
     return () => cancelAnimationFrame(frame)
-  }, [hint, data, queue, replayTour])
+  }, [hint, data, queue, replayTour, onTopics])
   const markSeen = (...ids: Parameters<typeof hintSeenPatch>[1][]) => {
     if (data.status !== 'ready' || !queue) return
     const patch = hintSeenPatch(data.data.getSettings(), ...ids)
@@ -165,6 +165,8 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
     closeTopicsCard()
     onTopics?.()
   }
+  // The one-time bubble on the «Your topics» row (hint 'topics': decided with the others, above); it is marked seen when it appears.
+  const topicsRowShown = useCallback(() => markSeen('topics-row'), [data, queue]) // eslint-disable-line react-hooks/exhaustive-deps -- markSeen reads the latest settings itself
   // The card about the bot: it goes for good when it is closed, and when its button is pressed (the person has seen what it was for); it leaves the screen at once, the write follows.
   const [botClosed, setBotClosed] = useState(false)
   const closeBotCard = () => {
@@ -294,6 +296,7 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
 
       {hint === 'tour' && <Tour onEnd={endTour} />}
       {hint === 'wotd' && <HintBubble target="wotd" placement="below" text={strings.hints.homeWotd} onDismiss={closeWotdBubble} onShown={wotdBubbleShown} />}
+      {hint === 'topics' && <HintBubble target="topics" placement="above" text={strings.hints.topicsRow} onDismiss={closeWotdBubble} onShown={topicsRowShown} />}
     </main>
   )
 }

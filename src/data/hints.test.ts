@@ -129,3 +129,26 @@ describe('the bubbles in Review and the card about the bot', () => {
     expect(hintsResetPatch()).toEqual({ hints_seen: null })
   })
 })
+
+describe('the one-time bubble on the «Your topics» row', () => {
+  it('comes when neither the tour nor the Word of the day bubble is due, the row is on Home, and it has not been shown', () => {
+    expect(homeHint({ words: started, settings: settings(['tour', 'home-wotd']), replay: false, topicsRow: true })).toBe('topics')
+    expect(homeHint({ words: started, settings: settings(['tour', 'home-wotd', 'topics-row']), replay: false, topicsRow: true })).toBeNull()
+  })
+
+  it('is not there without the row (the flag is off, or the card that asks to set the topics up is what is shown)', () => {
+    expect(homeHint({ words: started, settings: settings(['tour', 'home-wotd']), replay: false })).toBeNull()
+    expect(homeHint({ words: started, settings: settings(['tour', 'home-wotd']), replay: false, topicsRow: false })).toBeNull()
+  })
+
+  it('never comes with the tour or the other bubble: those go first, and this is for the next visit', () => {
+    expect(homeHint({ words: fresh, settings: settings(), replay: false, topicsRow: true })).toBe('tour')
+    expect(homeHint({ words: started, settings: settings(), replay: false, topicsRow: true })).toBe('wotd')
+    expect(homeHint({ words: started, settings: settings(['tour']), replay: true, topicsRow: true })).toBe('tour')
+  })
+
+  it('"Show hints again" brings it back with the rest, and marking it seen writes its own id', () => {
+    expect(hintSeenPatch(settings(['tour', 'home-wotd']), 'topics-row')).toEqual({ hints_seen: ['tour', 'home-wotd', 'topics-row'] })
+    expect(hintsResetPatch()).toEqual({ hints_seen: null })
+  })
+})

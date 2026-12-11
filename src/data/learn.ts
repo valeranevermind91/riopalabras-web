@@ -2,7 +2,7 @@ import { DEFAULT_EASE, learnedState } from '../sm2/sm2'
 import type { ReviewLog } from './reviewLog'
 import { dayPatch, learnedToday, newWordsPatch, uncountPatch } from './daily'
 import { nothingDueNow } from './dayCards'
-import { pickBatch, replaceKnown, restoreKnown, type BatchPick } from './learnPick'
+import { pickBatch, replaceKnown, restoreKnown, spreadPhrases, type BatchPick } from './learnPick'
 import { splitAtStartRank } from './placement'
 import { localDateKey } from './dates'
 import { starredSlots, waitingStars } from './starred'
@@ -52,7 +52,7 @@ const withCount = (pick: BatchPick, drafts: ReadonlyMap<string, TopicPhrase> = n
  * from the skipped range below it (see splitAtStartRank, pickBatch). The words the user starred (set to "learn sooner") lead it, oldest star first, up to
  * 70% of the batch (starredSlots); the rest is spread over the next 150 candidates instead of taken from the head of the queue (see pickBatch), with the
  * below-start share and the Rioplatense guarantee taken of those slots. Known words are hidden, hence never candidates; only words the user actually
- * learns are counted towards the daily limit (newCount is the batch itself). The stars are only read here: a star goes when the word is learned
+ * learns are counted towards the daily limit (newCount is the batch itself). The first card is always a word and two phrases never come one after the other (spreadPhrases). The stars are only read here: a star goes when the word is learned
  * (createBatchFinisher) or marked as known (markKnown), never when it is only drawn.
  */
 export function selectLearnBatch(words: readonly Word[], settings: UserSettings, now: Date, topics: readonly Topic[] | null = null): LearnBatch {
@@ -63,7 +63,7 @@ export function selectLearnBatch(words: readonly Word[], settings: UserSettings,
   // The topic lane (behind the topic_sets flag: `topics` is null without it): half the batch at most, within the room the stars leave under their own cap (see topicMix.ts).
   const room = Math.max(0, Math.min(topicSlots(limit), starredSlots(limit) - Math.min(stars.length, starredSlots(limit))))
   const picks = topics && room > 0 ? pickTopicItems({ topics, mix: settings.topicMix, words, slots: room, seed: `${localDateKey(now)}|${learnedToday(settings, now)}`, now }) : NO_PICKS
-  return withCount(pickBatch(window, limit, now, [...stars, ...picks.items], below), picks.drafts)
+  return withCount(spreadPhrases(pickBatch(window, limit, now, [...stars, ...picks.items], below)), picks.drafts)
 }
 
 /** A person who hides this many of a batch's first NUDGE_CARDS cards, or NUDGE_TOTAL of it anywhere, is finding the words too easy: Learn then suggests the placement test. */

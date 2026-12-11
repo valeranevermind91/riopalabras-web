@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addCustomWord } from './customWords'
 import { parseDictionary } from './dictionary'
 import { createBatchKeeper, markKnown, selectLearnBatch, undoKnown, type LearnBatch } from './learn'
+import { spreadPhrases } from './learnPick'
+import { isPhrase } from './phrases'
+import { makeWord } from '../testing/makeWord'
 import { applyFavoriteFlag, applyHiddenFlag, applyProgressUpdates, applySettingsPatch } from './mutations'
 import { parseSettings } from './settings'
 import { previewLearnBatch, previewLine } from './learnPreview'
@@ -14,11 +17,14 @@ import {
   TOPIC_MIX_KEY,
   USUAL_MIX,
   isUsualMix,
+  lanePlan,
+  mixEffect,
   parseTopicMix,
   pickTopicItems,
   positionOf,
   priorityTopics,
   topicMixPatch,
+  topicProgress,
   topicSlots,
   weightOf,
   withPhrase,
@@ -319,6 +325,123 @@ describe('Learn with the topics', () => {
     const b = selectLearnBatch(s2.words(), s2.settings(), NOW, topics).words.map((w) => topicOfWord(w) ?? topicOfPhrase(w.esWord)).join(',')
     expect(a).not.toBe(b)
     expect(firstTopics.length).toBe(10)
+  })
+})
+
+describe('the order of a batch: the first card is a word, and two phrases never meet', () => {
+  const w = (name: string) => makeWord(name)
+  const order = (names: string[]) => {
+    const pick = spreadPhrases({ words: names.map(w), strata: names.map((_, i) => i) } as never)
+    return { words: pick.words.map((x) => x.esWord), strata: pick.strata }
+  }
+
+  it('a batch with no phrase in it is left exactly as it was', () => {
+    expect(order(['uno', 'dos', 'tres']).words).toEqual(['uno', 'dos', 'tres'])
+  })
+
+  it('a phrase that came first is met a card later, and the rest keep their order', () => {
+    expect(order(['a lo mejor', 'uno', 'dos', 'tres']).words).toEqual(['uno', 'a lo mejor', 'dos', 'tres'])
+  })
+
+  it('two phrases in a row are parted by the next word, and the strata follow the cards', () => {
+    const out = order(['uno', 'ni en pedo', 'sacar turno', 'dos'])
+    expect(out.words).toEqual(['uno', 'ni en pedo', 'dos', 'sacar turno'])
+    expect(out.strata).toEqual([0, 1, 3, 2])
+  })
+
+  it('when only phrases are left they cannot be parted, and nothing is lost', () => {
+    const out = order(['a lo mejor', 'ni en pedo', 'sacar turno'])
+    expect(out.words).toHaveLength(3)
+    expect([...out.words].sort()).toEqual(['a lo mejor', 'ni en pedo', 'sacar turno'])
+  })
+
+  it('every batch the topics draw, over many days and mixes, starts with a word and has no two phrases in a row (goal 7, phrases on «Поровну», four topics at the top)', () => {
+    const mix = (phrase: number) => ({ positions: Object.fromEntries(ids.slice(0, 4).map((id) => [id, 4])), phrase })
+    let phrasesSeen = 0
+    for (const phrase of [0, 1, 2]) {
+      for (let d = 0; d < 120; d++) {
+        const day = new Date(2026, 11, 10 + d, 12, 0)
+        const settings = parseSettings({ daily_new_word_limit: 7, [TOPIC_MIX_KEY]: topicMixPatch(mix(phrase))[TOPIC_MIX_KEY] })
+        const words = selectLearnBatch(dictionary, settings, day, topics).words
+        const kinds = words.map((x) => isPhrase(x.esWord))
+        expect(kinds[0], `day ${d}, phrase step ${phrase}: ${words.map((x) => x.esWord).join(' | ')}`).toBe(false)
+        for (let i = 1; i < kinds.length; i++) expect(kinds[i] && kinds[i - 1], `day ${d}, phrase step ${phrase}`).toBe(false)
+        phrasesSeen += kinds.filter(Boolean).length
+      }
+    }
+    expect(phrasesSeen).toBeGreaterThan(100) // the test is not passing for want of phrases
+  })
+})
+
+describe('what the mixer says the settings mean in practice', () => {
+  it('the topics\' places in a day: half of each batch of ten, rounded down, and the phrases a range of that', () => {
+    const plan = (goal: number, phrase: number) => { const p = lanePlan(goal, phrase); return [p.slots, p.phraseLow, p.phraseHigh] }
+    expect([0, 1, 2, 3, 5, 7, 10, 12, 15, 20].map((g) => lanePlan(g, 1).slots)).toEqual([0, 0, 1, 1, 2, 3, 5, 6, 7, 10])
+    expect(plan(5, 0)).toEqual([2, 0, 0])
+    expect(plan(5, 1)).toEqual([2, 0, 1])
+    expect(plan(5, 2)).toEqual([2, 1, 1])
+    expect(plan(7, 2)).toEqual([3, 1, 2])
+    expect(plan(7, 1)).toEqual([3, 0, 1])
+    expect(plan(10, 1)).toEqual([5, 1, 2])
+    expect(plan(10, 2)).toEqual([5, 2, 3])
+    expect(plan(20, 1)).toEqual([10, 2, 4])
+    expect(plan(20, 2)).toEqual([10, 4, 6])
+  })
+
+  it('agrees with what Learn really draws: the batch holds the planned number of topic items, and the phrases fall inside the planned range', () => {
+    for (const [goal, phrase] of [[5, 2], [7, 2], [7, 1], [10, 2], [10, 1]] as const) {
+      const plan = lanePlan(goal, phrase)
+      let min = Infinity
+      let max = 0
+      for (let d = 0; d < 80; d++) {
+        const day = new Date(2026, 11, 10 + d, 12, 0)
+        const settings = parseSettings({ daily_new_word_limit: goal, [TOPIC_MIX_KEY]: topicMixPatch({ positions: {}, phrase })[TOPIC_MIX_KEY] })
+        const batch = selectLearnBatch(dictionary, settings, day, topics)
+        const fromTopics = batch.words.filter((w) => topicOfWord(w) !== null || topicOfPhrase(w.esWord) !== null).length
+        expect(fromTopics, `goal ${goal}, day ${d}`).toBeGreaterThanOrEqual(plan.slots)
+        const phrases = batch.drafts.size
+        min = Math.min(min, phrases)
+        max = Math.max(max, phrases)
+      }
+      expect(min, `goal ${goal} phrase ${phrase}`).toBeGreaterThanOrEqual(plan.phraseLow)
+      expect(max, `goal ${goal} phrase ${phrase}`).toBeLessThanOrEqual(plan.phraseHigh)
+    }
+  })
+
+  it('names the case: no goal, a goal too small for a place, all topics off, and otherwise the plan with how the topics are weighted', () => {
+    expect(mixEffect(0, USUAL_MIX, topics, 0)).toEqual({ kind: 'noGoal' })
+    expect(mixEffect(1, USUAL_MIX, topics, 0)).toEqual({ kind: 'tooSmall', goal: 1 })
+    expect(mixEffect(7, mixOf(Object.fromEntries(ids.map((id) => [id, 0]))), topics, 0)).toEqual({ kind: 'allOff' })
+    expect(mixEffect(7, USUAL_MIX, topics, 0)).toMatchObject({ kind: 'plan', goal: 7, total: 3, emphasis: 'even', queued: false })
+    expect(mixEffect(7, mixOf({ [ids[0]]: 3 }), topics, 0)).toMatchObject({ emphasis: 'custom' })
+    expect(mixEffect(7, mixOf({ [ids[0]]: 4 }), topics, 2)).toMatchObject({ emphasis: 'important', queued: true })
+    expect(mixEffect(7, mixOf({ [ids[0]]: 4 }, 2), topics, 0)).toMatchObject({ phraseStep: 2, phraseLow: 1, phraseHigh: 2 })
+  })
+})
+
+describe('the progress the Home row shows', () => {
+  const words = dictionary
+  it('with topics at Important: out of those topics only, with their own total', () => {
+    const one = topicProgress(topics, mixOf({ [ids[0]]: 4 }), words, NOW)
+    const both = topicProgress(topics, mixOf({ [ids[0]]: 4, [ids[1]]: 4 }), words, NOW)
+    expect(one.total).toBeGreaterThan(0)
+    expect(both.total!).toBeGreaterThan(one.total!)
+    expect(one.total!).toBeLessThan(topics.reduce((n, t) => n + t.words.length + t.phrases.length, 0))
+  })
+
+  it('without any: what has been learned from the topics that are on, and no total at all', () => {
+    expect(topicProgress(topics, USUAL_MIX, words, NOW).total).toBeNull()
+    expect(topicProgress(topics, mixOf({ [ids[0]]: 3, [ids[1]]: 0 }), words, NOW).total).toBeNull()
+  })
+
+  it('counts learned words of the Important topics, and of the topics that are on when none is Important', () => {
+    const topic = topics[0]
+    const key = topic.words.find((k) => wordOf(indexWords(dictionary), k))!
+    const learnedOne = dictionary.map((x) => (wordKey(x.esWord) === wordKey(key) ? { ...x, repetitions: 5, interval: 30 } : x))
+    expect(topicProgress(topics, mixOf({ [topic.id]: 4 }), learnedOne, NOW).learned).toBe(topicProgress(topics, mixOf({ [topic.id]: 4 }), dictionary, NOW).learned + 1)
+    expect(topicProgress(topics, USUAL_MIX, learnedOne, NOW).learned).toBe(topicProgress(topics, USUAL_MIX, dictionary, NOW).learned + 1)
+    // a topic that is off is not counted, with or without a total
+    expect(topicProgress(topics, mixOf({ [topic.id]: 0 }), learnedOne, NOW).learned).toBe(topicProgress(topics, mixOf({ [topic.id]: 0 }), dictionary, NOW).learned)
   })
 })
 

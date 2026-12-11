@@ -209,6 +209,41 @@ describe.skipIf(!CHROME)('the one-time hints in a browser', () => {
     })
   })
 
+  describe.each(SIZES)('Home, the bubble on the «Your topics» row, $width×$height', (size) => {
+    const SEEN = 'seen=tour,home-wotd,topics-card'
+
+    it('is shown once, on the row, inside the screen and not over it, with the owner\'s sentence; counted as seen', async () => {
+      const page = await open(`user=returning&topics=1&${SEEN}`, size)
+      await page.waitForSelector('.hint-bubble')
+      await frames(page)
+      expect(await texts(page, '.hint-bubble p')).toEqual([ru.hints.topicsRow])
+      expect(ru.hints.topicsRow).toBe('Здесь можно настроить, какие темы будут чаще попадаться в новых словах и фразах.')
+      const bubble = (await box(page, '.hint-bubble'))!
+      const row = (await box(page, '[data-hint="topics"]'))!
+      expect(inside(bubble, size.width, size.height)).toBe(true)
+      expect(overlaps(bubble, row)).toBe(false)
+      expect(await made(page)).toEqual([{ hints_seen: ['tour', 'home-wotd', 'topics-card', 'topics-row'] }])
+      await page.close()
+    })
+
+    it('not when it has been seen, not without the row, not while the card that asks to set the topics up is what is shown, and not with the tour', async () => {
+      for (const query of [`user=returning&topics=1&${SEEN},topics-row`, `user=returning&${SEEN}`, 'user=returning&topics=1&seen=tour,home-wotd', 'user=new&topics=1']) {
+        const page = await open(query, size)
+        await frames(page, 5)
+        expect(await page.$$eval('.hint-bubble p', (els) => els.map((e) => e.textContent)), query).not.toContain(ru.hints.topicsRow)
+        await page.close()
+      }
+    })
+
+    it('a tap anywhere closes it', async () => {
+      const page = await open(`user=returning&topics=1&${SEEN}`, size)
+      await page.waitForSelector('.hint-bubble')
+      await page.tap('.home-advice')
+      await page.waitForFunction(() => document.querySelector('.hint-bubble') === null)
+      await page.close()
+    })
+  })
+
   describe.each(SIZES)('Home, the card about the bot, $width×$height', (size) => {
     const SEEN = 'seen=tour,home-wotd'
     /** Records what window.open is asked for (outside Telegram the card falls back to it), without opening anything. */

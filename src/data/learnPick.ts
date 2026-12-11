@@ -1,5 +1,6 @@
 import { localDateKey } from './dates'
 import { headword } from './headword'
+import { isPhrase } from './phrases'
 import { starredSlots } from './starred'
 import type { Word } from './types'
 import { hashString } from './wordOfDay'
@@ -178,6 +179,24 @@ export function pickBatch(pool: readonly Word[], size: number, now: Date, starre
     lowStrata: m > 0 ? lowStrata : [],
     lowSize: m,
   }
+}
+
+/**
+ * The order a batch is shown in, with the phrases kept apart: the first card is always a word, and two phrases never follow one another (while there is a word left to put between
+ * them). Everything else keeps its order: each place takes the first card still waiting that is allowed there, so a batch with no phrase in it comes out as it went in, and a
+ * phrase that came first is simply met a card later. Only when nothing but phrases is left do two of them meet. `strata` follows the words, card for card.
+ */
+export function spreadPhrases(pick: BatchPick): BatchPick {
+  const phrase = (word: Word) => isPhrase(word.esWord)
+  if (!pick.words.some(phrase)) return pick
+  const waiting = pick.words.map((word, i) => ({ word, stratum: pick.strata[i] }))
+  const shown: typeof waiting = []
+  while (waiting.length > 0) {
+    const afterPhrase = shown.length === 0 || phrase(shown[shown.length - 1].word)
+    const at = afterPhrase ? waiting.findIndex((c) => !phrase(c.word)) : 0
+    shown.push(...waiting.splice(at === -1 ? 0 : at, 1))
+  }
+  return { ...pick, words: shown.map((c) => c.word), strata: shown.map((c) => c.stratum) }
 }
 
 /** One word per stratum of `list` cut into `count` equal slices: the one with the lowest hash of (local date, word). */

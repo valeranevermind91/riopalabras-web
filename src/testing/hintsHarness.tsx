@@ -1,7 +1,7 @@
 // A page for the real-browser hints test (src/lib/hints.browser.test.ts): the real Home, word page, Learn and Settings, as App swaps them, over the real dictionary, with a write queue whose
 // senders only record (window.__sent.settings). Query: user=new|returning (returning has learned words and some due), seen=tour,word-queue (the hints_seen already in the blob),
 // stars=1 (words already in the learning queue), wordqueued=1 (the Word page's own word is in it), lang=ru|en, goal=5 (the daily goal), word=plata (the word the Word page opens on), screen=home|word|learn|settings.
-// window.__notice(true) puts a data-loading notice between the advice card and the Word of the day (which moves the tiles where the page is tight); window.__screen() names the screen.
+// topics=1 puts the «Your topics» row on Home (as with the topic_sets flag on). window.__notice(true) puts a data-loading notice between the advice card and the Word of the day (which moves the tiles where the page is tight); window.__screen() names the screen.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
@@ -131,6 +131,7 @@ export function Harness({ start }: { start: readonly Word[] }) {
       onCloze={() => {}}
       onWords={() => {}}
       onSettings={() => setScreen('settings')}
+      onTopics={new URLSearchParams(location.search).get('topics') === '1' ? () => {} : undefined} // the «Your topics» row only where a test asks for it (?topics=1)
       news={[]}
       queue={queue}
       metrics={null}

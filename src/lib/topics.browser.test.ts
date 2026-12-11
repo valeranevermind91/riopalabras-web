@@ -53,6 +53,7 @@ describe.skipIf(!CHROME)('topic sets', () => {
     const handle = await page.evaluateHandle((sel, l) => Array.from(document.querySelectorAll(sel)).find((e) => (e.textContent ?? '').includes(l)) ?? null, selector, label)
     const el = handle.asElement()
     if (!el) throw new Error(`no ${selector} with "${label}"`)
+    await el.evaluate((e) => (e as Element).scrollIntoView({ block: 'center' })) // (clear of the Save bar at the foot, as a person would scroll)
     await (el as never as { click: () => Promise<void> }).click()
   }
 

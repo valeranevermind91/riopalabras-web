@@ -246,10 +246,17 @@ export function pickTopicItems(deps: PickDeps): TopicPicks {
 }
 
 /**
- * How far the person has come in the topics that are not off: the items learned (well learned, or marked as known) of all that are there, an item two topics share counted once, and
- * the ones that cannot be taught left out. What the Home row says.
+ * How far the person has come, as the Home row says it. With topics marked Important (the top step), out of THOSE topics only (`total` is what is in them: a figure that means something
+ * to the person who chose them); without, the items learned from the topics that are not off, and no total (`total` is null: all of the topics together is a number nobody is working
+ * towards). Learned is well learned or marked as known; an item two topics share is counted once, and the ones that cannot be taught are left out.
  */
-export function topicProgress(topics: readonly Topic[], mix: TopicMix, words: readonly Word[], now: Date): { learned: number; total: number } {
+export function topicProgress(topics: readonly Topic[], mix: TopicMix, words: readonly Word[], now: Date): { learned: number; total: number | null } {
+  const important = priorityTopics(topics, mix)
+  const counted = countItems(important.length > 0 ? important : activeTopics(topics, mix), words, now)
+  return { learned: counted.learned, total: important.length > 0 ? counted.total : null }
+}
+
+function countItems(topics: readonly Topic[], words: readonly Word[], now: Date): { learned: number; total: number } {
   const index = indexWords(words)
   const seen = new Set<string>()
   let learned = 0
@@ -260,11 +267,66 @@ export function topicProgress(topics: readonly Topic[], mix: TopicMix, words: re
     total++
     if (state === 'learned') learned++
   }
-  for (const topic of activeTopics(topics, mix)) {
+  for (const topic of topics) {
     for (const key of topic.words) count(wordKey(key), itemState(wordOf(index, key), now))
     for (const phrase of topic.phrases) count(`phrase|${phraseKey(phrase.es)}`, phraseState(index, phrase, now))
   }
   return { learned, total }
+}
+
+/** What a day's goal gives the topics: how many of the day's new words come from them, and how many of those are phrases (a range: each batch rounds its share up or down by the day's seed). */
+export interface LanePlan {
+  /** The new words a day asks for. */
+  readonly goal: number
+  /** The places the topics have in a day: half of each batch, rounded down (a goal over a batch is several batches). */
+  readonly slots: number
+  readonly phraseLow: number
+  readonly phraseHigh: number
+}
+
+export function lanePlan(goal: number, phraseStep: number, batch: number = 10): LanePlan {
+  const share = PHRASE_SHARES[phraseStep] ?? PHRASE_SHARES[PHRASE_USUAL]
+  let left = Math.max(0, Math.floor(goal))
+  let slots = 0
+  let low = 0
+  let high = 0
+  while (left > 0) {
+    const size = Math.min(batch, left)
+    left -= size
+    const here = topicSlots(size)
+    slots += here
+    low += Math.floor(here * share)
+    high += Math.ceil(here * share)
+  }
+  return { goal: Math.max(0, Math.floor(goal)), slots, phraseLow: low, phraseHigh: high }
+}
+
+/** What the mixer says the settings mean in practice: worked out from the daily goal and the (draft) mix. */
+export type MixEffect =
+  | { kind: 'noGoal' }
+  | { kind: 'tooSmall'; goal: number }
+  | { kind: 'allOff' }
+  | {
+      kind: 'plan'
+      goal: number
+      /** From the topics, a day. */
+      total: number
+      phraseStep: number
+      phraseLow: number
+      phraseHigh: number
+      /** What is said about the topics themselves: one at the top (twice as likely as the usual), some moved, or all as usual. */
+      emphasis: 'important' | 'custom' | 'even'
+      /** Words wait in the learning queue: they come first and take some of the places. */
+      queued: boolean
+    }
+
+export function mixEffect(goal: number, mix: TopicMix, topics: readonly Topic[], queuedWords: number): MixEffect {
+  if (!(goal >= 1)) return { kind: 'noGoal' }
+  const plan = lanePlan(goal, mix.phrase)
+  if (plan.slots === 0) return { kind: 'tooSmall', goal: plan.goal }
+  if (activeTopics(topics, mix).length === 0) return { kind: 'allOff' }
+  const emphasis = priorityTopics(topics, mix).length > 0 ? 'important' : Object.keys(mix.positions).length > 0 ? 'custom' : 'even'
+  return { kind: 'plan', goal: plan.goal, total: plan.slots, phraseStep: mix.phrase, phraseLow: plan.phraseLow, phraseHigh: plan.phraseHigh, emphasis, queued: queuedWords > 0 }
 }
 
 /** The settings' part of this: the stored mix of an account. */

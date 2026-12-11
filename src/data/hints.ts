@@ -8,7 +8,7 @@ import type { SettingsPatch, UserSettings, Word } from './types'
 /** The settings-blob key: a list of the ids below (and any a later version adds; they are kept). */
 export const HINTS_SEEN_KEY = 'hints_seen'
 
-export type HintId = 'tour' | 'home-wotd' | 'word-queue' | 'review-rating' | 'review-spacing' | 'bot-card' | 'topics-card'
+export type HintId = 'tour' | 'home-wotd' | 'word-queue' | 'review-rating' | 'review-spacing' | 'bot-card' | 'topics-card' | 'topics-row'
 
 /** What the tour covers: seeing or skipping it also counts as seeing the bubble on the Word of the day, which it already explained. */
 export const TOUR_FLAGS: readonly HintId[] = ['tour', 'home-wotd']
@@ -42,17 +42,19 @@ export const hintsResetPatch = (): SettingsPatch => ({ [HINTS_SEEN_KEY]: null })
 /** Whether the person has started learning: some word has been through Learn (hiding or starring words is not that). */
 export const hasProgress = (words: readonly Pick<Word, 'repetitions'>[]): boolean => words.some((w) => w.repetitions > 0)
 
-export type HomeHint = 'tour' | 'wotd'
+export type HomeHint = 'tour' | 'wotd' | 'topics'
 
 /**
  * What Home shows once, decided when it first has the data: the tour for a person with no progress (who has not had it), the bubble on the Word of the day for one who already
- * learns (who has had neither; the tour covers the bubble). `replay` is "Show hints again": the tour, whatever the progress.
+ * learns (who has had neither; the tour covers the bubble). `replay` is "Show hints again": the tour, whatever the progress. When neither of those is due, and the «Your topics» row is
+ * on Home (`topicsRow`: the flag is on and the card that asks to set the topics up is not what is shown), the one-time bubble on that row, if it has not been shown: never together with
+ * the tour or the other bubble, so the next visit is when a new person meets it.
  */
-export function homeHint({ words, settings, replay }: { words: readonly Pick<Word, 'repetitions'>[]; settings: Pick<UserSettings, 'hintsSeen'>; replay: boolean }): HomeHint | null {
+export function homeHint({ words, settings, replay, topicsRow = false }: { words: readonly Pick<Word, 'repetitions'>[]; settings: Pick<UserSettings, 'hintsSeen'>; replay: boolean; topicsRow?: boolean }): HomeHint | null {
   if (replay) return 'tour'
-  if (seen(settings, 'tour')) return null
-  if (!hasProgress(words)) return 'tour'
-  return seen(settings, 'home-wotd') ? null : 'wotd'
+  const first: HomeHint | null = seen(settings, 'tour') ? null : !hasProgress(words) ? 'tour' : seen(settings, 'home-wotd') ? null : 'wotd'
+  if (first) return first
+  return topicsRow && !seen(settings, 'topics-row') ? 'topics' : null
 }
 
 /** The two bubbles on the rating buttons in Review, in the order they come: what the buttons are for, then why the words come back when they do. */

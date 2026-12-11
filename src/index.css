@@ -4223,6 +4223,22 @@ mark {
   font-weight: 700;
 }
 
+/* what the settings mean in practice: plain text under the lead, worked out live from the goal and the sliders */
+.mixer-effect {
+  margin: -14px 0 0; /* closer to the lead than the other blocks are to each other: it is the lead's own explanation */
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* a line, not a block: no box, no icon */
+.mixer-crowded {
+  margin: -2px 2px 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
 /* the Save bar: it stays at the foot of the screen while the topics scroll, and ends the page */
 .mixer-bar {
   position: sticky;

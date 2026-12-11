@@ -40,6 +40,8 @@ export const en = {
     reviewRating: 'Rate how well you remembered the word — that decides when it comes back.',
     reviewSpacing: "A word sticks best when you repeat it just as you start to forget it. That's why hard words come back more often, and familiar ones less and less.",
     homeWotd: 'A new local word every day, just to get acquainted. To learn words, go to Learn',
+    // the bubble on Home's «Your topics» row, once
+    topicsRow: 'Here you can set which topics come up more often in new words and phrases.',
     tour: {
       label: 'A quick tour of the app',
       step: (n: number, of: number) => `${n} of ${of}`,
@@ -129,7 +131,9 @@ export const en = {
     // Home: the row that shows how the topics stand, and the card that tells people who already learn about the mixer
     row: {
       label: 'Your topics',
-      learned: (n: number, total: number) => `Learned ${n} of ${total}`,
+      // what the row says about progress: out of the topics marked Important when there are any (a total that means something), otherwise only what has been learned from the topics
+      learned: (n: number) => `Learned from topics: ${n}`,
+      learnedPriority: (n: number, total: number) => `Important topics: ${n} of ${total} learned`,
       usual: 'All topics evenly',
       important: (names: string) => `Important: ${names}`,
       custom: 'Set up for you',
@@ -146,6 +150,26 @@ export const en = {
       lead: 'What do you need first? Slide right and the topic comes up more often, left and it comes up less often.',
       topicsHead: 'Topics',
       scaleHint: 'right: more often',
+      // what the settings mean in practice, under the lead: worked out from the daily goal and the sliders as they are now (src/data/topicMix.ts mixEffect)
+      effect: {
+        noGoal: 'Your daily goal is 0 new words, so topics are not used.',
+        tooSmall: (goal: number) => `At ${goal} a day topics are not used: words come in order of frequency.`,
+        allOff: 'All topics are off: new words come in order of frequency, without topics.',
+        // step 0: no phrases; step 1: a phrase now and then; step 2: half of the topics' places (a range)
+        wordsOnly: (goal: number, total: number) => `At your goal of ${goal} a day: about ${total} ${total === 1 ? 'word' : 'words'} from topics, the rest are the most common words.`,
+        withPhrases: (goal: number, total: number, phrases: string) => `At your goal of ${goal} a day: about ${total} from topics (${phrases}), the rest are the most common words.`,
+        phrasesSometimes: 'sometimes a phrase',
+        phrases: (low: number, high: number) => {
+          const noun = (n: number) => (n === 1 ? 'phrase' : 'phrases')
+          return low === 0 ? `of them up to ${high} ${noun(high)}` : low === high ? `of them ${low} ${noun(low)}` : `of them ${low}–${high} phrases`
+        },
+        important: (important: string, usual: string) => `A topic set to “${important}” comes up twice as often as one set to “${usual}”; one or two important topics work best.`,
+        custom: 'Topics follow your settings: further right, more often; further left, less often.',
+        even: 'All topics come up evenly.',
+        queued: 'Words in your learning queue come first, so topics get fewer places.',
+      },
+      // an inline note (no limit is enforced) once a third topic is set to Important
+      crowded: 'The more important topics, the less often each one comes up. One or two work best.',
       counts: (words: number, phrases: number) => `${words} ${words === 1 ? 'word' : 'words'} · ${phrases} ${phrases === 1 ? 'phrase' : 'phrases'}`,
       save: 'Save',
       // the toast on the screen the person returns to; `tile` is the name of the Learn tile on Home

@@ -26,7 +26,7 @@ import {
 import { waitingStars } from '../data/starred'
 import { hintSeenPatch } from '../data/hints'
 import { saveSetting } from '../data/settingsActions'
-import { MIX_STEPS, MIX_USUAL, PHRASE_STEPS, PHRASE_USUAL, USUAL_MIX, isUsualMix, positionOf, sameMix, priorityTopics, topicMixPatch, topicProgress, withPhrase, withPosition, type TopicMix } from '../data/topicMix'
+import { MIX_STEPS, MIX_USUAL, PHRASE_STEPS, mixEffect, PHRASE_USUAL, USUAL_MIX, isUsualMix, positionOf, sameMix, priorityTopics, topicMixPatch, topicProgress, withPhrase, withPosition, type TopicMix } from '../data/topicMix'
 import type { UserSettings, Word } from '../data/types'
 import { StepSlider } from '../components/StepSlider'
 import type { UserData } from '../data/useUserData'
@@ -35,9 +35,12 @@ import type { WordKind } from '../data/wordState'
 import { haptic } from '../lib/telegram'
 import { useTopics, type TopicsState } from '../lib/useTopics'
 import { strings } from '../strings'
-import { timeText, topicName } from './topicsText'
+import { effectText, timeText, topicName } from './topicsText'
 
 const t = strings.topics
+
+/** From this many topics set to Important the mixer says, in a line, that each comes up less often. Nothing is refused: it is a note, not a limit. */
+const CROWDED_AT = 3
 
 const ICONS: Record<TopicIcon, ReactNode> = {
   cart: (
@@ -125,7 +128,7 @@ export function TopicsStatusRow({ settings, words, onOpen }: { settings: UserSet
   if (state.status !== 'ready' || progress === null) return null
   const priority = priorityTopics(state.topics, mix).map(topicName)
   const line = isUsualMix(mix) ? t.row.usual : priority.length > 0 ? t.row.important(priority.join(', ')) : t.row.custom
-  const learned = t.row.learned(progress.learned, progress.total)
+  const learned = progress.total === null ? t.row.learned(progress.learned) : t.row.learnedPriority(progress.learned, progress.total)
   return (
     <button type="button" className="wotd topics-row" aria-label={t.row.aria(learned, line)} data-hint="topics" onClick={onOpen}>
       <span className="wotd-icon topics-row-icon" aria-hidden="true">
@@ -135,9 +138,11 @@ export function TopicsStatusRow({ settings, words, onOpen }: { settings: UserSet
         <span className="wotd-label">{t.row.label}</span>
         <span className="topics-row-title">{learned}</span>
         <span className="topics-row-line">{line}</span>
-        <span className="topics-row-bar" aria-hidden="true">
-          <span className="topics-row-bar-fill" style={{ width: `${progress.total === 0 ? 0 : Math.round((progress.learned / progress.total) * 100)}%` }} />
-        </span>
+        {progress.total !== null && (
+          <span className="topics-row-bar" aria-hidden="true">
+            <span className="topics-row-bar-fill" style={{ width: `${progress.total === 0 ? 0 : Math.round((progress.learned / progress.total) * 100)}%` }} />
+          </span>
+        )}
       </span>
       <svg className="wotd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 6l6 6-6 6" />
@@ -258,6 +263,7 @@ export function TopicMixer({ data, queue, topics, draft, setDraft, onRetry, onOp
       {topics.status === 'ready' && (
         <>
           <p className="mixer-lead">{t.mixer.lead}</p>
+          <p className="mixer-effect">{effectText(mixEffect(data.settings.dailyNewWordLimit, mix, topics.topics, waitingStars(data.words).length))}</p>
           <div className="mixer-info">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
@@ -271,6 +277,11 @@ export function TopicMixer({ data, queue, topics, draft, setDraft, onRetry, onOp
               <h2 id="mixer-topics-head">{t.mixer.topicsHead}</h2>
               <span>{t.mixer.scaleHint}</span>
             </div>
+            {priorityTopics(topics.topics, mix).length >= CROWDED_AT && (
+              <p className="mixer-crowded" role="status">
+                {t.mixer.crowded}
+              </p>
+            )}
             <ul className="mixer-card mixer-list">
               {topics.topics.map((topic) => {
                 const step = positionOf(mix, topic.id)

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDictionary } from '../data/dictionary'
 import { parseNounGender } from '../data/gender'
 import { parseRioOverlay } from '../data/rio'
@@ -12,8 +12,18 @@ import { setLanguage } from '../lib/language'
 import { makeWord } from '../testing/makeWord'
 import { strings } from '../strings'
 import { ru } from '../strings.ru'
-import { MixIcon, TopicMixer, TopicScreen, TopicsCard } from './Topics'
+import { effectText } from './topicsText'
+import { mixEffect } from '../data/topicMix'
+import { MixIcon, TopicMixer, TopicScreen, TopicsCard, TopicsStatusRow } from './Topics'
 import { timeText, topicName } from './topicsText'
+
+// The row on Home reads the topics through useTopics (a fetch); here it is handed the file as if it had been read.
+vi.mock('../lib/useTopics', async () => {
+  const { readFileSync: read } = await import('node:fs')
+  const { parseTopics: parse } = await import('../data/topics')
+  const list = parse(JSON.parse(read('public/topics.json', 'utf8')))
+  return { useTopics: () => ({ state: { status: 'ready', topics: list }, retry: () => {} }) }
+})
 
 afterEach(() => setLanguage('en'))
 
@@ -243,5 +253,124 @@ describe('App wiring of Save', () => {
     expect(app).toMatch(/onLeave=\{\(\) => go\(backTarget\)\}/)
     expect(app).toMatch(/topicsSaved !== null && screen !== 'home' && screen !== 'settings'\) setTopicsSaved\(null\)/)
     expect(app).toContain('strings.topics.mixer.saved(strings.home.tiles.learn.label)')
+  })
+})
+
+describe('a note when a third topic is set to Important', () => {
+  const top = (n: number) => ({ w: Object.fromEntries(topics.slice(0, n).map((x) => [x.id, 4])) })
+
+  it('is not there with one or two topics at the top, and appears with the third; nothing is refused', () => {
+    for (const n of [0, 1, 2]) expect(mixer('ready', top(n)), `${n} at the top`).not.toContain('mixer-crowded')
+    const three = mixer('ready', top(3))
+    expect(three).toContain('<p class="mixer-crowded" role="status">The more important topics, the less often each one comes up. One or two work best.</p>')
+    expect(mixer('ready', top(6))).toContain('mixer-crowded')
+    expect(mixer('ready', top(6)).match(/role="slider"/g)).toHaveLength(12) // all of them still there to move
+  })
+
+  it('follows the draft, not the saved choice', () => {
+    expect(mixer('ready', {}, top(3))).toContain('mixer-crowded')
+    expect(mixer('ready', top(3), {})).not.toContain('mixer-crowded')
+  })
+
+  it('says it in Russian, in a line above the list of topics (not a box)', () => {
+    setLanguage('ru')
+    const html = mixer('ready', top(3))
+    expect(html).toContain('Чем больше важных тем, тем реже попадается каждая. Лучше всего работает 1–2.')
+    expect(html.indexOf('mixer-crowded')).toBeGreaterThan(html.indexOf('class="mixer-topics-head"'))
+    expect(html.indexOf('mixer-crowded')).toBeLessThan(html.indexOf('class="mixer-card mixer-list"'))
+  })
+})
+
+describe('the row on Home: what it says about progress', () => {
+  const row = (mix: Record<string, unknown>, list: readonly Word[] = words) => renderToStaticMarkup(createElement(TopicsStatusRow, { settings: parseSettings({ topic_mix: mix }), words: list, onOpen: () => {} }))
+  const learnedFrom = (topic: Topic, n: number): Word[] => {
+    const keys = new Set(topic.words.slice(0, n).map((k) => k.toLowerCase()))
+    return words.map((w) => (keys.has(w.esWord.toLowerCase()) ? { ...w, repetitions: 5, interval: 30 } : w))
+  }
+
+  it('with no topic at Important: what was learned from the topics, no total and no bar', () => {
+    const html = row({})
+    expect(html).toMatch(/<span class="topics-row-title">Learned from topics: \d+<\/span>/)
+    expect(html).not.toContain(' of ')
+    expect(html).not.toContain('topics-row-bar')
+    setLanguage('ru')
+    expect(row({})).toMatch(/<span class="topics-row-title">Выучено из тем: \d+<\/span>/)
+    expect(row({})).not.toContain('topics-row-bar')
+  })
+
+  it('with topics at Important: only those topics are counted, with their own total, and the bar shows', () => {
+    const html = row({ w: { [supermarket.id]: 4 } }, learnedFrom(supermarket, 3))
+    expect(html).toMatch(/<span class="topics-row-title">Important topics: 3 of \d+ learned<\/span>/)
+    expect(html).toContain('topics-row-bar-fill')
+    const total = Number(/3 of (\d+) learned/.exec(html)![1])
+    expect(total).toBeLessThanOrEqual(supermarket.words.length + supermarket.phrases.length)
+    expect(html).toContain(`style="width:${Math.round((3 / total) * 100)}%"`)
+    setLanguage('ru')
+    expect(row({ w: { [supermarket.id]: 4 } }, learnedFrom(supermarket, 3))).toMatch(/<span class="topics-row-title">Важные темы: выучено 3 из \d+<\/span>/)
+  })
+
+  it('never shows the old total over everything (544 of the words and phrases of all the topics)', () => {
+    const all = topics.reduce((n, t) => n + t.words.length + t.phrases.length, 0)
+    for (const mix of [{}, { w: { [supermarket.id]: 4 } }, { w: { [supermarket.id]: 0 } }]) expect(row(mix)).not.toContain(` of ${all}`)
+  })
+
+  it('the spoken form says the same as the line, and the names of the Important topics stay on the second line', () => {
+    const html = row({ w: { [supermarket.id]: 4 } })
+    expect(html).toMatch(/aria-label="Your topics\. Important topics: 0 of \d+ learned\. Important: Supermarket and groceries"/)
+  })
+})
+
+describe('what the settings mean in practice, under the lead', () => {
+  const top = (n: number) => ({ w: Object.fromEntries(topics.slice(0, n).map((x) => [x.id, 4])) })
+  const say = (goal: number, mix: Record<string, unknown>, queued = 0) => effectText(mixEffect(goal, parseSettings({ topic_mix: mix }).topicMix, topics, queued))
+
+  it('in Russian, the approved sentences: the plan for the goal, then how the topics are weighted', () => {
+    setLanguage('ru')
+    const imp = 'Тема с «Важно» попадается вдвое чаще, чем с «Обычно»; лучше выбрать 1–2 важные темы.'
+    expect(say(7, { ...top(1), p: 2 })).toBe(`При вашей норме 7 в день: около 3 из тем (из них 1–2 фразы), остальное\u00a0— самые частые слова. ${imp}`)
+    expect(say(7, { ...top(1), p: 0 })).toBe(`При вашей норме 7 в день: около 3 слов из тем, остальное\u00a0— самые частые слова. ${imp}`)
+    expect(say(7, { ...top(1), p: 1 })).toBe(`При вашей норме 7 в день: около 3 из тем (иногда фраза), остальное\u00a0— самые частые слова. ${imp}`)
+    expect(say(7, { w: { [topics[0].id]: 3 }, p: 2 })).toContain('Темы идут по вашим настройкам: правее\u00a0— чаще, левее\u00a0— реже.')
+    expect(say(7, { p: 2 })).toMatch(/Все темы идут поровну\.$/)
+    expect(say(7, { w: Object.fromEntries(topics.map((x) => [x.id, 0])) })).toBe('Все темы выключены: новые слова идут по частоте, без тем.')
+    expect(say(1, {})).toBe('При вашей норме 1 в день темы не используются: слова идут по частоте.')
+    expect(say(0, {})).toBe('Норма новых слов\u00a0— 0, поэтому темы не используются.')
+  })
+
+  it('the queue sentence is there only when words are waiting', () => {
+    setLanguage('ru')
+    expect(say(7, {}, 0)).not.toContain('очереди изучения')
+    expect(say(7, {}, 3)).toMatch(/ Слова из очереди изучения идут первыми, поэтому тем достанется меньше\.$/)
+    expect(say(1, {}, 3)).not.toContain('очереди изучения') // with no place for topics there is nothing to take
+  })
+
+  it('Russian numbers and endings: слова / слов, фраза / фразы / фраз, up to and a range', () => {
+    setLanguage('ru')
+    expect(say(2, { p: 0 })).toContain('около 1 слова из тем')
+    expect(say(5, { p: 0 })).toContain('около 2 слов из тем')
+    expect(say(20, { p: 0 })).toContain('около 10 слов из тем')
+    expect(say(5, { p: 2 })).toContain('(из них 1 фраза)')
+    expect(say(2, { p: 2 })).toContain('(из них до 1 фразы)')
+    expect(say(10, { p: 2 })).toContain('(из них 2–3 фразы)')
+    expect(say(20, { p: 2 })).toContain('(из них 4–6 фраз)')
+    expect(say(3, { p: 2 })).toContain('около 1 из тем')
+  })
+
+  it('in English, the same', () => {
+    expect(say(7, { ...top(1), p: 2 })).toBe('At your goal of 7 a day: about 3 from topics (of them 1–2 phrases), the rest are the most common words. A topic set to “Important” comes up twice as often as one set to “Usual”; one or two important topics work best.')
+    expect(say(7, { p: 0 })).toContain('about 3 words from topics, the rest')
+    expect(say(7, { p: 1 })).toContain('(sometimes a phrase)')
+    expect(say(1, {})).toBe('At 1 a day topics are not used: words come in order of frequency.')
+    expect(say(0, {})).toBe('Your daily goal is 0 new words, so topics are not used.')
+    expect(say(7, {}, 2)).toMatch(/Words in your learning queue come first, so topics get fewer places\.$/)
+  })
+
+  it('is on the mixer, under the lead and above the note, and follows the draft and the daily goal, not the saved mix', () => {
+    setLanguage('ru')
+    const html = mixer('ready', {}, { ...top(1), p: 2 })
+    expect(html).toContain('<p class="mixer-effect">При вашей норме 5 в день: около 2 из тем (из них 1 фраза)')
+    expect(html.indexOf('class="mixer-lead"')).toBeLessThan(html.indexOf('class="mixer-effect"'))
+    expect(html.indexOf('class="mixer-effect"')).toBeLessThan(html.indexOf('class="mixer-info"'))
+    expect(mixer('ready', top(1), {})).toContain('Все темы идут поровну.')
   })
 })
