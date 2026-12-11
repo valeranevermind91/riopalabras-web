@@ -25,7 +25,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const SAFETY = ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map((category) => ({ category, threshold: 'BLOCK_NONE' }))
 
 /** Ask for JSON matching `schema`; returns the parsed value. Retries transport errors and unparsable answers a few times. */
-export async function askJson({ system, user, schema, key, level = 'low', maxOutputTokens = 16384 }) {
+export async function askJson({ system, user, schema, key, level = 'low', maxOutputTokens = 16384, model = MODEL }) {
   const body = {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts: [{ text: user }] }],
@@ -34,7 +34,7 @@ export async function askJson({ system, user, schema, key, level = 'low', maxOut
   }
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) })
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) })
       if (!res.ok) {
         const text = (await res.text().catch(() => '')).slice(0, 300)
         if ((res.status === 429 || res.status >= 500) && attempt < 5) { usage.retries++; await sleep(Math.min(30000, 1500 * 2 ** attempt)); continue }

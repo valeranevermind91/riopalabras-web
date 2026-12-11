@@ -1,0 +1,1957 @@
+[
+ {
+  "row": 2,
+  "topic": "Супермаркет и продукты",
+  "phrase": "¿Cuánto sale?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Cuánto sale?"
+ },
+ {
+  "row": 3,
+  "topic": "Супермаркет и продукты",
+  "phrase": "medio kilo de",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 4,
+  "topic": "Супермаркет и продукты",
+  "phrase": "¿Precisa bolsita?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Precisa bolsita?"
+ },
+ {
+  "row": 5,
+  "topic": "Супермаркет и продукты",
+  "phrase": "un cuarto de",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "un cuarto de"
+ },
+ {
+  "row": 6,
+  "topic": "Супермаркет и продукты",
+  "phrase": "en un pago",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "en un pago"
+ },
+ {
+  "row": 7,
+  "topic": "Супермаркет и продукты",
+  "phrase": "feteado bien finito",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "feteado bien finito"
+ },
+ {
+  "row": 8,
+  "topic": "Супермаркет и продукты",
+  "phrase": "cambio de mil",
+  "mark": "да",
+  "action": "convert",
+  "why": "plain name turned into a question",
+  "result": "¿Tiene cambio de mil?"
+ },
+ {
+  "row": 9,
+  "topic": "Супермаркет и продукты",
+  "phrase": "no me queda más",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Слишком общее, не про магазин)"
+ },
+ {
+  "row": 10,
+  "topic": "Супермаркет и продукты",
+  "phrase": "¿A cuánto está?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿A cuánto está?"
+ },
+ {
+  "row": 11,
+  "topic": "Супермаркет и продукты",
+  "phrase": "cien gramos de",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 12,
+  "topic": "Супермаркет и продукты",
+  "phrase": "está de oferta",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "está de oferta"
+ },
+ {
+  "row": 13,
+  "topic": "Супермаркет и продукты",
+  "phrase": "te cobro la bolsa",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "te cobro la bolsa"
+ },
+ {
+  "row": 14,
+  "topic": "Супермаркет и продукты",
+  "phrase": "pagar con débito",
+  "mark": "да, но поправить",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned (the column-M fix would not change that)"
+ },
+ {
+  "row": 15,
+  "topic": "Супермаркет и продукты",
+  "phrase": "hay que pesarlo",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Мало пользы)"
+ },
+ {
+  "row": 16,
+  "topic": "Супермаркет и продукты",
+  "phrase": "hacer el surtido",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer el surtido"
+ },
+ {
+  "row": 17,
+  "topic": "Супермаркет и продукты",
+  "phrase": "voy al almacén",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "voy al almacén"
+ },
+ {
+  "row": 18,
+  "topic": "Супермаркет и продукты",
+  "phrase": "¿Algo más va a llevar?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Algo más va a llevar?"
+ },
+ {
+  "row": 19,
+  "topic": "Супермаркет и продукты",
+  "phrase": "está re caro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "está re caro"
+ },
+ {
+  "row": 20,
+  "topic": "Супермаркет и продукты",
+  "phrase": "pedir fiado",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "pedir fiado"
+ },
+ {
+  "row": 21,
+  "topic": "Супермаркет и продукты",
+  "phrase": "tarjeta del súper",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Мало пользы)"
+ },
+ {
+  "row": 22,
+  "topic": "Супермаркет и продукты",
+  "phrase": "leche en bolsita",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "leche en bolsita"
+ },
+ {
+  "row": 23,
+  "topic": "Супермаркет и продукты",
+  "phrase": "llevate tres por",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "llevate tres por"
+ },
+ {
+  "row": 24,
+  "topic": "Кафе и ресторан",
+  "phrase": "¿Me traés la carta?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Me traés la carta?"
+ },
+ {
+  "row": 25,
+  "topic": "Кафе и ресторан",
+  "phrase": "¡Perdón, mozo!",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¡Perdón, mozo!"
+ },
+ {
+  "row": 26,
+  "topic": "Кафе и ресторан",
+  "phrase": "¿Tienen menú del día?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Tienen menú del día?"
+ },
+ {
+  "row": 27,
+  "topic": "Кафе и ресторан",
+  "phrase": "yo voy a querer",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "yo voy a querer"
+ },
+ {
+  "row": 28,
+  "topic": "Кафе и ресторан",
+  "phrase": "¿Qué me recomendás?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Qué me recomendás?"
+ },
+ {
+  "row": 29,
+  "topic": "Кафе и ресторан",
+  "phrase": "un chivito canadiense",
+  "mark": "да",
+  "action": "fix",
+  "why": "article dropped: the term is «chivito canadiense»",
+  "result": "chivito canadiense"
+ },
+ {
+  "row": 30,
+  "topic": "Кафе и ресторан",
+  "phrase": "una porción de fritas",
+  "mark": "да",
+  "action": "fix",
+  "why": "restored; article dropped: the term is «porción de fritas»",
+  "result": "porción de fritas"
+ },
+ {
+  "row": 31,
+  "topic": "Кафе и ресторан",
+  "phrase": "agua sin gas",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "agua sin gas"
+ },
+ {
+  "row": 32,
+  "topic": "Кафе и ресторан",
+  "phrase": "una cerveza de litro",
+  "mark": "да",
+  "action": "fix",
+  "why": "article dropped: the term is «cerveza de litro»",
+  "result": "cerveza de litro"
+ },
+ {
+  "row": 33,
+  "topic": "Кафе и ресторан",
+  "phrase": "para compartir",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 34,
+  "topic": "Кафе и ресторан",
+  "phrase": "¿Viene con guarnición?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Viene con guarnición?"
+ },
+ {
+  "row": 35,
+  "topic": "Кафе и ресторан",
+  "phrase": "la carne a punto",
+  "mark": "да",
+  "action": "fix",
+  "why": "«a punto» is the phrase (the owner's example)",
+  "result": "a punto"
+ },
+ {
+  "row": 36,
+  "topic": "Кафе и ресторан",
+  "phrase": "para llevar, por favor",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "para llevar, por favor"
+ },
+ {
+  "row": 37,
+  "topic": "Кафе и ресторан",
+  "phrase": "la cuenta, por favor",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "la cuenta, por favor"
+ },
+ {
+  "row": 38,
+  "topic": "Кафе и ресторан",
+  "phrase": "¿Me cobrás?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Me cobrás?"
+ },
+ {
+  "row": 39,
+  "topic": "Кафе и ресторан",
+  "phrase": "¿Aceptan tarjeta?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Aceptan tarjeta?"
+ },
+ {
+  "row": 40,
+  "topic": "Кафе и ресторан",
+  "phrase": "cobrame con el diez",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Не уверен, что так говорят; перевод кривой. Надежнее «¿Me agregás la propina?» или убрать)"
+ },
+ {
+  "row": 41,
+  "topic": "Кафе и ресторан",
+  "phrase": "la propina en efectivo",
+  "mark": "да",
+  "action": "drop",
+  "why": "article + plain name, free combination"
+ },
+ {
+  "row": 42,
+  "topic": "Кафе и ресторан",
+  "phrase": "¿Cobran cubiertos?",
+  "mark": "да, но поправить",
+  "action": "fix",
+  "why": "fix (M)",
+  "result": "¿Cobran cubierto?"
+ },
+ {
+  "row": 43,
+  "topic": "Кафе и ресторан",
+  "phrase": "un cortado",
+  "mark": "да",
+  "action": "drop",
+  "why": "moved to the word list: «cortado» is a dictionary word (now in the cafe list)"
+ },
+ {
+  "row": 44,
+  "topic": "Кафе и ресторан",
+  "phrase": "una picada para dos",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "una picada para dos"
+ },
+ {
+  "row": 45,
+  "topic": "Врач и аптека",
+  "phrase": "en la mutualista",
+  "mark": "да, но поправить",
+  "action": "convert",
+  "why": "fix (M) + prepositional name turned into a sentence",
+  "result": "me atiendo en la mutualista"
+ },
+ {
+  "row": 46,
+  "topic": "Врач и аптека",
+  "phrase": "llamar a la emergencia",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "llamar a la emergencia"
+ },
+ {
+  "row": 47,
+  "topic": "Врач и аптека",
+  "phrase": "estoy engripado",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "estoy engripado"
+ },
+ {
+  "row": 48,
+  "topic": "Врач и аптека",
+  "phrase": "¿qué te anda pasando?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿qué te anda pasando?"
+ },
+ {
+  "row": 49,
+  "topic": "Врач и аптека",
+  "phrase": "me duele la cabeza",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "me duele la cabeza"
+ },
+ {
+  "row": 50,
+  "topic": "Врач и аптека",
+  "phrase": "comprar unos remedios",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "comprar unos remedios"
+ },
+ {
+  "row": 51,
+  "topic": "Врач и аптека",
+  "phrase": "me bajó la presión",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "me bajó la presión"
+ },
+ {
+  "row": 52,
+  "topic": "Врач и аптека",
+  "phrase": "cada ocho horas",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 53,
+  "topic": "Врач и аптека",
+  "phrase": "certificado médico",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "certificado médico"
+ },
+ {
+  "row": 54,
+  "topic": "Врач и аптека",
+  "phrase": "hacerme unos análisis",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacerme unos análisis"
+ },
+ {
+  "row": 55,
+  "topic": "Врач и аптека",
+  "phrase": "ir en ayunas",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ir en ayunas"
+ },
+ {
+  "row": 56,
+  "topic": "Врач и аптека",
+  "phrase": "¿tomaste algo?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿tomaste algo?"
+ },
+ {
+  "row": 57,
+  "topic": "Врач и аптека",
+  "phrase": "me siento re mal",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Повтор «re» (уже есть está re caro, está re lindo); «me quedo» без контекста непонятно)"
+ },
+ {
+  "row": 58,
+  "topic": "Врач и аптека",
+  "phrase": "pasar por la farmacia",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "pasar por la farmacia"
+ },
+ {
+  "row": 59,
+  "topic": "Врач и аптека",
+  "phrase": "¿tenés hora?",
+  "mark": "да, но поправить",
+  "action": "fix",
+  "why": "fix (M)",
+  "result": "¿tenés hora?"
+ },
+ {
+  "row": 60,
+  "topic": "Врач и аптека",
+  "phrase": "me torcí el tobillo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "me torcí el tobillo"
+ },
+ {
+  "row": 61,
+  "topic": "Врач и аптека",
+  "phrase": "estoy con fiebre",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "estoy con fiebre"
+ },
+ {
+  "row": 62,
+  "topic": "Врач и аптека",
+  "phrase": "dolor de garganta",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "dolor de garganta"
+ },
+ {
+  "row": 63,
+  "topic": "Транспорт и такси",
+  "phrase": "tomarse el bondi",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет («bondi» скорее аргентинское; в Уругвае чаще «ómnibus». Оставлять ли — тебе виднее)"
+ },
+ {
+  "row": 64,
+  "topic": "Транспорт и такси",
+  "phrase": "parada de ómnibus",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "parada de ómnibus"
+ },
+ {
+  "row": 65,
+  "topic": "Транспорт и такси",
+  "phrase": "cargar la tarjeta",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "cargar la tarjeta"
+ },
+ {
+  "row": 66,
+  "topic": "Транспорт и такси",
+  "phrase": "boleto de una hora",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "boleto de una hora"
+ },
+ {
+  "row": 67,
+  "topic": "Транспорт и такси",
+  "phrase": "¿me dejás acá?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿me dejás acá?"
+ },
+ {
+  "row": 68,
+  "topic": "Транспорт и такси",
+  "phrase": "tocar el timbre",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "tocar el timbre"
+ },
+ {
+  "row": 69,
+  "topic": "Транспорт и такси",
+  "phrase": "bajo en la próxima",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "bajo en la próxima"
+ },
+ {
+  "row": 70,
+  "topic": "Транспорт и такси",
+  "phrase": "pedir un Uber",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 71,
+  "topic": "Транспорт и такси",
+  "phrase": "está trancado el tránsito",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "está trancado el tránsito"
+ },
+ {
+  "row": 72,
+  "topic": "Транспорт и такси",
+  "phrase": "hora pico",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hora pico"
+ },
+ {
+  "row": 73,
+  "topic": "Транспорт и такси",
+  "phrase": "doblar a la derecha",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "doblar a la derecha"
+ },
+ {
+  "row": 74,
+  "topic": "Транспорт и такси",
+  "phrase": "seguir derecho",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "seguir derecho"
+ },
+ {
+  "row": 75,
+  "topic": "Транспорт и такси",
+  "phrase": "cargar nafta",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "cargar nafta"
+ },
+ {
+  "row": 76,
+  "topic": "Транспорт и такси",
+  "phrase": "¿cuánto te debo?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿cuánto te debo?"
+ },
+ {
+  "row": 77,
+  "topic": "Транспорт и такси",
+  "phrase": "pagar con tarjeta",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 78,
+  "topic": "Транспорт и такси",
+  "phrase": "no tengo cambio",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Дубль «cambio de mil» из супермаркета)"
+ },
+ {
+  "row": 79,
+  "topic": "Транспорт и такси",
+  "phrase": "subir al ómnibus",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Дубль «parada de ómnibus» / «tomarse el bondi»)"
+ },
+ {
+  "row": 80,
+  "topic": "Транспорт и такси",
+  "phrase": "ir para el centro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ir para el centro"
+ },
+ {
+  "row": 81,
+  "topic": "Транспорт и такси",
+  "phrase": "a un par de cuadras",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "a un par de cuadras"
+ },
+ {
+  "row": 82,
+  "topic": "Аренда и дом",
+  "phrase": "garantía de alquiler",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "garantía de alquiler"
+ },
+ {
+  "row": 83,
+  "topic": "Аренда и дом",
+  "phrase": "¿incluye los gastos comunes?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿incluye los gastos comunes?"
+ },
+ {
+  "row": 84,
+  "topic": "Аренда и дом",
+  "phrase": "firmar el contrato",
+  "mark": "да, но поправить",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned (the column-M fix would not change that)"
+ },
+ {
+  "row": 85,
+  "topic": "Аренда и дом",
+  "phrase": "dueño directo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "dueño directo"
+ },
+ {
+  "row": 86,
+  "topic": "Аренда и дом",
+  "phrase": "alquilar por inmobiliaria",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "alquilar por inmobiliaria"
+ },
+ {
+  "row": 87,
+  "topic": "Аренда и дом",
+  "phrase": "apartamento de un dormitorio",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "apartamento de un dormitorio"
+ },
+ {
+  "row": 88,
+  "topic": "Аренда и дом",
+  "phrase": "da al contrafrente",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "da al contrafrente"
+ },
+ {
+  "row": 89,
+  "topic": "Аренда и дом",
+  "phrase": "factura de UTE",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "factura de UTE"
+ },
+ {
+  "row": 90,
+  "topic": "Аренда и дом",
+  "phrase": "pagar la OSE",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "pagar la OSE"
+ },
+ {
+  "row": 91,
+  "topic": "Аренда и дом",
+  "phrase": "dar de alta la luz",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "dar de alta la luz"
+ },
+ {
+  "row": 92,
+  "topic": "Аренда и дом",
+  "phrase": "se rompió el calefón",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "se rompió el calefón"
+ },
+ {
+  "row": 93,
+  "topic": "Аренда и дом",
+  "phrase": "arreglar la cisterna",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "arreglar la cisterna"
+ },
+ {
+  "row": 94,
+  "topic": "Аренда и дом",
+  "phrase": "un mes de depósito",
+  "mark": "да",
+  "action": "drop",
+  "why": "article + plain name, free combination"
+ },
+ {
+  "row": 95,
+  "topic": "Аренда и дом",
+  "phrase": "estar al día con",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "estar al día con"
+ },
+ {
+  "row": 96,
+  "topic": "Аренда и дом",
+  "phrase": "¿acepta mascotas?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿acepta mascotas?"
+ },
+ {
+  "row": 97,
+  "topic": "Аренда и дом",
+  "phrase": "renovar el contrato",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 98,
+  "topic": "Аренда и дом",
+  "phrase": "no anda la estufa",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "no anda la estufa"
+ },
+ {
+  "row": 99,
+  "topic": "Аренда и дом",
+  "phrase": "¿de cuánto es la garantía?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿de cuánto es la garantía?"
+ },
+ {
+  "row": 100,
+  "topic": "Аренда и дом",
+  "phrase": "rescindir el contrato",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 101,
+  "topic": "Аренда и дом",
+  "phrase": "garantía de ANDA",
+  "mark": "да, но поправить",
+  "action": "fix",
+  "why": "fix (M)",
+  "result": "garantía de ANDA"
+ },
+ {
+  "row": 102,
+  "topic": "Банк и документы",
+  "phrase": "hacer un trámite",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer un trámite"
+ },
+ {
+  "row": 103,
+  "topic": "Банк и документы",
+  "phrase": "sacar la cédula",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "sacar la cédula"
+ },
+ {
+  "row": 104,
+  "topic": "Банк и документы",
+  "phrase": "abrir una cuenta",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned («abrir una caja de ahorro» is not asked for any more; «caja de ahorro» is the term)"
+ },
+ {
+  "row": 105,
+  "topic": "Банк и документы",
+  "phrase": "caja de ahorro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "caja de ahorro"
+ },
+ {
+  "row": 106,
+  "topic": "Банк и документы",
+  "phrase": "firmar acá",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Мало пользы)"
+ },
+ {
+  "row": 107,
+  "topic": "Банк и документы",
+  "phrase": "comprobante de domicilio",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "comprobante de domicilio"
+ },
+ {
+  "row": 108,
+  "topic": "Банк и документы",
+  "phrase": "estado de cuenta",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "estado de cuenta"
+ },
+ {
+  "row": 109,
+  "topic": "Банк и документы",
+  "phrase": "pagar en cuotas",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "pagar en cuotas"
+ },
+ {
+  "row": 110,
+  "topic": "Банк и документы",
+  "phrase": "¿preciso llevar algo?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿preciso llevar algo?"
+ },
+ {
+  "row": 111,
+  "topic": "Банк и документы",
+  "phrase": "constancia de ingresos",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "constancia de ingresos"
+ },
+ {
+  "row": 112,
+  "topic": "Банк и документы",
+  "phrase": "cajero automático",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "cajero automático"
+ },
+ {
+  "row": 113,
+  "topic": "Банк и документы",
+  "phrase": "cobrar el sueldo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "cobrar el sueldo"
+ },
+ {
+  "row": 114,
+  "topic": "Банк и документы",
+  "phrase": "cédula de identidad",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Дубль «sacar la cédula»)"
+ },
+ {
+  "row": 115,
+  "topic": "Банк и документы",
+  "phrase": "llenar este formulario",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 116,
+  "topic": "Банк и документы",
+  "phrase": "hacer un giro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer un giro"
+ },
+ {
+  "row": 117,
+  "topic": "Банк и документы",
+  "phrase": "certificado de antecedentes",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "certificado de antecedentes"
+ },
+ {
+  "row": 118,
+  "topic": "Банк и документы",
+  "phrase": "pagar al contado",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "pagar al contado"
+ },
+ {
+  "row": 119,
+  "topic": "Банк и документы",
+  "phrase": "número de RUT",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "número de RUT"
+ },
+ {
+  "row": 120,
+  "topic": "Банк и документы",
+  "phrase": "vencimiento de la factura",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "vencimiento de la factura"
+ },
+ {
+  "row": 121,
+  "topic": "Банк и документы",
+  "phrase": "¿tiene algún costo?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿tiene algún costo?"
+ },
+ {
+  "row": 122,
+  "topic": "Банк и документы",
+  "phrase": "plata en la cuenta",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 123,
+  "topic": "Разговор и сленг",
+  "phrase": "qué de más",
+  "mark": "да, но поправить",
+  "action": "drop",
+  "why": "column M asked for the phrase «de más», but «de más» is already a dictionary card (the Rioplatense form of «guay») and is in the slang word list"
+ },
+ {
+  "row": 124,
+  "topic": "Разговор и сленг",
+  "phrase": "está salado",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "está salado"
+ },
+ {
+  "row": 125,
+  "topic": "Разговор и сленг",
+  "phrase": "ni a palo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ni a palo"
+ },
+ {
+  "row": 126,
+  "topic": "Разговор и сленг",
+  "phrase": "es un embole",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "es un embole"
+ },
+ {
+  "row": 127,
+  "topic": "Разговор и сленг",
+  "phrase": "dejate de joder",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (joder — грубое, решили грубое не брать)"
+ },
+ {
+  "row": 128,
+  "topic": "Разговор и сленг",
+  "phrase": "ahí va",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ahí va"
+ },
+ {
+  "row": 129,
+  "topic": "Разговор и сленг",
+  "phrase": "pila de veces",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "pila de veces"
+ },
+ {
+  "row": 130,
+  "topic": "Разговор и сленг",
+  "phrase": "no me rompas los huevos",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Грубое)"
+ },
+ {
+  "row": 131,
+  "topic": "Разговор и сленг",
+  "phrase": "impecable, gracias",
+  "mark": "да",
+  "action": "drop",
+  "why": "one word and «gracias»"
+ },
+ {
+  "row": 132,
+  "topic": "Разговор и сленг",
+  "phrase": "esperame un cacho",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "esperame un cacho"
+ },
+ {
+  "row": 133,
+  "topic": "Разговор и сленг",
+  "phrase": "cero estrés",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Общее, не уругвайское)"
+ },
+ {
+  "row": 134,
+  "topic": "Разговор и сленг",
+  "phrase": "me da paja",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Грубоватое по происхождению (paja) — по правилу «грубое не берем»)"
+ },
+ {
+  "row": 135,
+  "topic": "Разговор и сленг",
+  "phrase": "cualquier fruta",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет («decir fruta» скорее аргентинское — проверь)"
+ },
+ {
+  "row": 136,
+  "topic": "Разговор и сленг",
+  "phrase": "ta, dale",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ta, dale"
+ },
+ {
+  "row": 137,
+  "topic": "Разговор и сленг",
+  "phrase": "un disparate",
+  "mark": "да",
+  "action": "convert",
+  "why": "plain name turned into «es un disparate»",
+  "result": "es un disparate"
+ },
+ {
+  "row": 138,
+  "topic": "Разговор и сленг",
+  "phrase": "tomar unos mates",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Дубль темы «Отдых, мате»)"
+ },
+ {
+  "row": 139,
+  "topic": "Разговор и сленг",
+  "phrase": "todo piola",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "todo piola"
+ },
+ {
+  "row": 140,
+  "topic": "Разговор и сленг",
+  "phrase": "qué lo parió",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Сокращение от грубого выражения)"
+ },
+ {
+  "row": 141,
+  "topic": "Разговор и сленг",
+  "phrase": "se hace el vivo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "se hace el vivo"
+ },
+ {
+  "row": 142,
+  "topic": "Разговор и сленг",
+  "phrase": "de novela",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "de novela"
+ },
+ {
+  "row": 143,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¿Cómo andás?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Cómo andás?"
+ },
+ {
+  "row": 144,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¿Todo bien?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Todo bien?"
+ },
+ {
+  "row": 145,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Que pases lindo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Que pases lindo"
+ },
+ {
+  "row": 146,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Nos vemos",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Nos vemos"
+ },
+ {
+  "row": 147,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Te agradezco pila",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Te agradezco pila"
+ },
+ {
+  "row": 148,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¿Me hacés un favor?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Me hacés un favor?"
+ },
+ {
+  "row": 149,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Disculpá la molestia",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Disculpá la molestia"
+ },
+ {
+  "row": 150,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Un gusto",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Un gusto"
+ },
+ {
+  "row": 151,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¡Dale, buenísimo!",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¡Dale, buenísimo!"
+ },
+ {
+  "row": 152,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Que te mejores",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Que te mejores"
+ },
+ {
+  "row": 153,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Buen fin de semana",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Buen fin de semana"
+ },
+ {
+  "row": 154,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Con permiso",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Con permiso"
+ },
+ {
+  "row": 155,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¿Me podés ayudar?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Me podés ayudar?"
+ },
+ {
+  "row": 156,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¡Vamo arriba!",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¡Vamo arriba!"
+ },
+ {
+  "row": 157,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Todo en orden",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Мало пользы)"
+ },
+ {
+  "row": 158,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Ta, impecable",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Дубль «impecable» и «ta, dale» из сленга)"
+ },
+ {
+  "row": 159,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Mil disculpas",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Mil disculpas"
+ },
+ {
+  "row": 160,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¿Qué contás?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Qué contás?"
+ },
+ {
+  "row": 161,
+  "topic": "Вежливость и приветствия",
+  "phrase": "Buen provecho",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "Buen provecho"
+ },
+ {
+  "row": 162,
+  "topic": "Вежливость и приветствия",
+  "phrase": "A las órdenes",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "A las órdenes"
+ },
+ {
+  "row": 163,
+  "topic": "Вежливость и приветствия",
+  "phrase": "No pasa nada",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "No pasa nada"
+ },
+ {
+  "row": 164,
+  "topic": "Вежливость и приветствия",
+  "phrase": "¿Andás bien?",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Дубль «¿Cómo andás?»)"
+ },
+ {
+  "row": 165,
+  "topic": "Работа и учеба",
+  "phrase": "buscar laburo",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned («laburo» is a word now, in the work list)"
+ },
+ {
+  "row": 166,
+  "topic": "Работа и учеба",
+  "phrase": "salvar el examen",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "salvar el examen"
+ },
+ {
+  "row": 167,
+  "topic": "Работа и учеба",
+  "phrase": "perder el examen",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "perder el examen"
+ },
+ {
+  "row": 168,
+  "topic": "Работа и учеба",
+  "phrase": "recibo de sueldo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "recibo de sueldo"
+ },
+ {
+  "row": 169,
+  "topic": "Работа и учеба",
+  "phrase": "estar a full",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "estar a full"
+ },
+ {
+  "row": 170,
+  "topic": "Работа и учеба",
+  "phrase": "cobrar el aguinaldo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "cobrar el aguinaldo"
+ },
+ {
+  "row": 171,
+  "topic": "Работа и учеба",
+  "phrase": "dar un examen",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "dar un examen"
+ },
+ {
+  "row": 172,
+  "topic": "Работа и учеба",
+  "phrase": "ir a bedelía",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Узко для студентов — оставь, если аудитория учится в UdelaR)"
+ },
+ {
+  "row": 173,
+  "topic": "Работа и учеба",
+  "phrase": "pedir la escolaridad",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Слишком узко)"
+ },
+ {
+  "row": 174,
+  "topic": "Работа и учеба",
+  "phrase": "licencia por enfermedad",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "licencia por enfermedad"
+ },
+ {
+  "row": 175,
+  "topic": "Работа и учеба",
+  "phrase": "trabajar en negro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "trabajar en negro"
+ },
+ {
+  "row": 176,
+  "topic": "Работа и учеба",
+  "phrase": "hacer un paro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer un paro"
+ },
+ {
+  "row": 177,
+  "topic": "Работа и учеба",
+  "phrase": "compañeros de laburo",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 178,
+  "topic": "Работа и учеба",
+  "phrase": "ganar en la mano",
+  "mark": "да, но поправить",
+  "action": "fix",
+  "why": "fix (M): «cobrar líquido»",
+  "result": "cobrar líquido"
+ },
+ {
+  "row": 179,
+  "topic": "Работа и учеба",
+  "phrase": "hacer horas extras",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer horas extras"
+ },
+ {
+  "row": 180,
+  "topic": "Работа и учеба",
+  "phrase": "salir del laburo",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 181,
+  "topic": "Работа и учеба",
+  "phrase": "faltar con aviso",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "faltar con aviso"
+ },
+ {
+  "row": 182,
+  "topic": "Работа и учеба",
+  "phrase": "mandar el currículum",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 183,
+  "topic": "Работа и учеба",
+  "phrase": "irse de licencia",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "irse de licencia"
+ },
+ {
+  "row": 184,
+  "topic": "Работа и учеба",
+  "phrase": "cursar una materia",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "cursar una materia"
+ },
+ {
+  "row": 185,
+  "topic": "Отдых, мате и погода",
+  "phrase": "aprontar el mate",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "aprontar el mate"
+ },
+ {
+  "row": 186,
+  "topic": "Отдых, мате и погода",
+  "phrase": "comprar bizcochos",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "comprar bizcochos"
+ },
+ {
+  "row": 187,
+  "topic": "Отдых, мате и погода",
+  "phrase": "ir a la rambla",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned («rambla» is a word now)"
+ },
+ {
+  "row": 188,
+  "topic": "Отдых, мате и погода",
+  "phrase": "hacer un asado",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer un asado"
+ },
+ {
+  "row": 189,
+  "topic": "Отдых, мате и погода",
+  "phrase": "¿sale un asadito?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿sale un asadito?"
+ },
+ {
+  "row": 190,
+  "topic": "Отдых, мате и погода",
+  "phrase": "jugar un picadito",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Дубль спорта (picado/fulbito))"
+ },
+ {
+  "row": 191,
+  "topic": "Отдых, мате и погода",
+  "phrase": "ir a la cancha",
+  "mark": "нет",
+  "action": "drop",
+  "why": "owner: нет (Это спорт — дубль темы)"
+ },
+ {
+  "row": 192,
+  "topic": "Отдых, мате и погода",
+  "phrase": "está re lindo",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "está re lindo"
+ },
+ {
+  "row": 193,
+  "topic": "Отдых, мате и погода",
+  "phrase": "hace un frío bárbaro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hace un frío bárbaro"
+ },
+ {
+  "row": 194,
+  "topic": "Отдых, мате и погода",
+  "phrase": "se largó a llover",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "se largó a llover"
+ },
+ {
+  "row": 195,
+  "topic": "Отдых, мате и погода",
+  "phrase": "hay un viento bárbaro",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hay un viento bárbaro"
+ },
+ {
+  "row": 196,
+  "topic": "Отдых, мате и погода",
+  "phrase": "está pesado hoy",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "está pesado hoy"
+ },
+ {
+  "row": 197,
+  "topic": "Отдых, мате и погода",
+  "phrase": "ir para el este",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ir para el este"
+ },
+ {
+  "row": 198,
+  "topic": "Отдых, мате и погода",
+  "phrase": "salir de joda",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "salir de joda"
+ },
+ {
+  "row": 199,
+  "topic": "Отдых, мате и погода",
+  "phrase": "¿me pasás el termo?",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 200,
+  "topic": "Отдых, мате и погода",
+  "phrase": "quedó lavado",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "quedó lavado"
+ },
+ {
+  "row": 201,
+  "topic": "Отдых, мате и погода",
+  "phrase": "ensillar el mate",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ensillar el mate"
+ },
+ {
+  "row": 202,
+  "topic": "Отдых, мате и погода",
+  "phrase": "¡pa, qué calor!",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¡pa, qué calor!"
+ },
+ {
+  "row": 203,
+  "topic": "Отдых, мате и погода",
+  "phrase": "armar la carpa",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "armar la carpa"
+ },
+ {
+  "row": 204,
+  "topic": "Отдых, мате и погода",
+  "phrase": "ir a la feria",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 205,
+  "topic": "Спорт и спортзал",
+  "phrase": "sacar hora",
+  "mark": "да, но поправить",
+  "action": "move",
+  "why": "moved to «Врач и аптека» (M)",
+  "result": "sacar hora"
+ },
+ {
+  "row": 206,
+  "topic": "Спорт и спортзал",
+  "phrase": "el carné de salud",
+  "mark": "да, но поправить",
+  "action": "fix",
+  "why": "fix (M); article dropped",
+  "result": "carné de salud"
+ },
+ {
+  "row": 207,
+  "topic": "Спорт и спортзал",
+  "phrase": "hacer fierros",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer fierros"
+ },
+ {
+  "row": 208,
+  "topic": "Спорт и спортзал",
+  "phrase": "entrenar en la rambla",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 209,
+  "topic": "Спорт и спортзал",
+  "phrase": "hacerse socio",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacerse socio"
+ },
+ {
+  "row": 210,
+  "topic": "Спорт и спортзал",
+  "phrase": "pagar la cuota",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "pagar la cuota"
+ },
+ {
+  "row": 211,
+  "topic": "Спорт и спортзал",
+  "phrase": "alquilar una cancha",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "alquilar una cancha"
+ },
+ {
+  "row": 212,
+  "topic": "Спорт и спортзал",
+  "phrase": "jugar un fulbito",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "jugar un fulbito"
+ },
+ {
+  "row": 213,
+  "topic": "Спорт и спортзал",
+  "phrase": "quedar hecho pelota",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "quedar hecho pelota"
+ },
+ {
+  "row": 214,
+  "topic": "Спорт и спортзал",
+  "phrase": "hacer un pique",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "hacer un pique"
+ },
+ {
+  "row": 215,
+  "topic": "Спорт и спортзал",
+  "phrase": "entrar en calor",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "entrar en calor"
+ },
+ {
+  "row": 216,
+  "topic": "Спорт и спортзал",
+  "phrase": "dar un calambre",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "dar un calambre"
+ },
+ {
+  "row": 217,
+  "topic": "Спорт и спортзал",
+  "phrase": "¿Me pasás la pelota?",
+  "mark": "да, но поправить",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned (the column-M fix would not change that)"
+ },
+ {
+  "row": 218,
+  "topic": "Спорт и спортзал",
+  "phrase": "¿Cuánto sale la cuota?",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "¿Cuánto sale la cuota?"
+ },
+ {
+  "row": 219,
+  "topic": "Спорт и спортзал",
+  "phrase": "anotarse en las clases",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "anotarse en las clases"
+ },
+ {
+  "row": 220,
+  "topic": "Спорт и спортзал",
+  "phrase": "ir a la piscina",
+  "mark": "да",
+  "action": "drop",
+  "why": "a free combination: the translation is word for word, nothing is learned"
+ },
+ {
+  "row": 221,
+  "topic": "Спорт и спортзал",
+  "phrase": "jugar de local",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "jugar de local"
+ },
+ {
+  "row": 222,
+  "topic": "Спорт и спортзал",
+  "phrase": "ser hincha de",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "ser hincha de"
+ },
+ {
+  "row": 223,
+  "topic": "Спорт и спортзал",
+  "phrase": "atajar un penal",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "atajar un penal"
+ },
+ {
+  "row": 224,
+  "topic": "Спорт и спортзал",
+  "phrase": "jugar un picado",
+  "mark": "да",
+  "action": "keep",
+  "why": "",
+  "result": "jugar un picado"
+ }
+]
