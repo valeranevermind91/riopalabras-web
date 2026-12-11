@@ -786,7 +786,7 @@ describe.skipIf(!CHROME)('the Words screen in a browser', () => {
 
     for (const [language, query, hint, description] of [
       ['English', '?lang=en&stars=0', 'Tap the star on a word to add it to the learning queue: it goes into Learn ahead of the others.', 'The word goes into Learn ahead of the others.'],
-      ['Russian', '?lang=ru&stars=0', 'Нажмите звездочку у слова, чтобы добавить его в очередь изучения: оно попадет в Learn раньше остальных.', 'Слово попадет в Learn раньше остальных.'],
+      ['Russian', '?lang=ru&stars=0', 'Нажмите звездочку у слова, чтобы добавить его в очередь изучения: оно попадет в «Учить» раньше остальных.', 'Слово попадет в «Учить» раньше остальных.'],
     ] as const) {
       it(`${language}, 320px: with nothing starred a line above the list says what the star does, fits the screen and ends on more than one word; the first star takes it away`, async () => {
         const page = await open(query)
@@ -935,7 +935,7 @@ describe.skipIf(!CHROME)('the Words screen in a browser', () => {
           const lastLine = words.filter((x) => x.top === words[words.length - 1].top)
           return { text: e.textContent, left: r.left, right: r.right, gap: r.top - b.bottom, clipped: e.scrollWidth > e.clientWidth, lines: new Set(words.map((x) => x.top)).size, lastLineWords: lastLine.length }
         })
-        expect(hint.text).toBe(language === 'English' ? 'The word goes into Learn ahead of the others.' : 'Слово попадет в Learn раньше остальных.')
+        expect(hint.text).toBe(language === 'English' ? 'The word goes into Learn ahead of the others.' : 'Слово попадет в «Учить» раньше остальных.')
         expect(hint.left).toBeGreaterThanOrEqual(0)
         expect(hint.right).toBeLessThanOrEqual(320)
         expect(hint.clipped).toBe(false)

@@ -173,7 +173,7 @@ describe('the Words screen', () => {
     it('in Russian', () => {
       setLanguage('ru')
       try {
-        expect(render(plain, view({ segment: 'all' }))).toContain('<p class="words-note words-star-hint">Нажмите звездочку у слова, чтобы добавить его в очередь изучения: оно попадет в Learn раньше остальных.</p>')
+        expect(render(plain, view({ segment: 'all' }))).toContain('<p class="words-note words-star-hint">Нажмите звездочку у слова, чтобы добавить его в очередь изучения: оно попадет в «Учить» раньше остальных.</p>')
       } finally {
         setLanguage('en')
       }
@@ -575,7 +575,7 @@ describe('the word detail', () => {
     it('in Russian the line is Russian', () => {
       setLanguage('ru')
       try {
-        expect(detail(base)).toContain('<p id="learn-sooner-hint" class="detail-hint">Слово попадет в Learn раньше остальных.</p>')
+        expect(detail(base)).toContain('<p id="learn-sooner-hint" class="detail-hint">Слово попадет в «Учить» раньше остальных.</p>')
       } finally {
         setLanguage('en')
       }

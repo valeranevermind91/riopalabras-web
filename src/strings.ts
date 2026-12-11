@@ -96,7 +96,7 @@ export const en = {
     streakToday: (done: number, needed: number) => `${done} / ${needed} today`,
     // the letters under the week of dots, Monday first
     weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as readonly string[],
-    streakDots: (active: number) => `Active on ${active} of the last 7 days`,
+    streakDots: (active: number, counted: number) => `Active on ${active} of the last 7 days${counted > 0 ? `, goal reached on ${counted}` : ''}`,
     wotdTitle: 'Word of the day',
     // what a screen reader says for the whole row (it is one button): the label, the word, its translation
     wotdAria: (word: string, translation: string) => `Word of the day: ${word}${translation ? `, ${translation}` : ''}`,
@@ -105,16 +105,16 @@ export const en = {
     progressReached: (done: number, goal: number) => `Daily goal reached: ${done} of ${goal}`,
     // the panel that opens over the dock from the Practice tile, holding Matching and Cloze
     practicePanel: 'Practice exercises',
-    // action tiles: the label, one line under it that says what the tile is for (the three modes are named in Latin letters in both languages, and the name alone did not
-    // say it), and, in its place, why a tile is disabled. Matching and Cloze keep the Spanish word under them.
+    // action tiles: the label, one line under it that says what the tile is for (the three modes are named in Latin letters in English; in Russian they are translated, and the name alone did not
+    // say it), and, in its place, why a tile is disabled. Matching and Cloze: in English the Spanish word under them, in Russian a short Russian line (never Spanish: the Russian interface has no English or Spanish labels).
     tiles: {
       learn: { label: 'Learn', sub: 'new words' },
       review: { label: 'Review', sub: 'recall what you learned' },
       // in place of that line, once more words are due than a session holds: the tile's count is the session's portion, and this says out of how many
       reviewOf: (n: number) => `of ${n}`,
       practice: { label: 'Practice', sub: 'exercises' },
-      matching: { label: 'Matching', es: 'parejas' },
-      cloze: { label: 'Cloze', es: 'completar' },
+      matching: { label: 'Matching', sub: 'parejas' },
+      cloze: { label: 'Cloze', sub: 'completar' },
     },
     wordsButton: 'Words',
     settingsButton: 'Settings',

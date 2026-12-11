@@ -320,11 +320,11 @@ describe.skipIf(!CHROME)('the placement test in a browser', () => {
         await page.close()
       }, 120_000)
 
-      it('in Russian the result says «Вы не отметили ни одного слова, поэтому ничего не изменилось: Learn продолжит с того же места.»', async () => {
+      it('in Russian the result says «Вы не отметили ни одного слова, поэтому ничего не изменилось: в «Учить» слова пойдут с того же места.»', async () => {
         const page = await openStandalone('goal=12&lang=ru&start_rank=2000')
         await takeTest(page, [0, 0, 0, 0, 0], false)
-        expect((await resultText(page)).lines).toEqual(['Вы не отметили ни одного слова, поэтому ничего не изменилось: Learn продолжит с того же места.'])
-        expect(ru.onboarding.placement.resultUnchanged).toBe('Вы не отметили ни одного слова, поэтому ничего не изменилось: Learn продолжит с того же места.')
+        expect((await resultText(page)).lines).toEqual(['Вы не отметили ни одного слова, поэтому ничего не изменилось: в «Учить» слова пойдут с того же места.'])
+        expect(ru.onboarding.placement.resultUnchanged).toBe('Вы не отметили ни одного слова, поэтому ничего не изменилось: в «Учить» слова пойдут с того же места.')
         await page.close()
       }, 120_000)
 
@@ -405,7 +405,7 @@ describe.skipIf(!CHROME)('the placement test in a browser', () => {
           note: ru.onboarding.placement.resultApprox,
           buttons: [ru.onboarding.placement.resultDone],
         })
-        expect(ru.onboarding.placement.resultMarked(15)).toBe('Отмечено слов: 15. Известные слова не будут появляться в Learn и Review.')
+        expect(ru.onboarding.placement.resultMarked(15)).toBe('Отмечено слов: 15. Известные слова не будут появляться в «Учить» и «Повторить».')
         await page.close()
       }, 90_000)
     })

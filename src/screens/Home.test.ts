@@ -197,20 +197,65 @@ describe('the status row: the week of dots, and the stored streak', () => {
       expect(streakOf(withStreak(12, TODAY, { activity: new Set<string>() }))).toBe('12')
     })
 
-    it('the dots and the number are read from different sources and may disagree: a gap under a number that keeps counting', () => {
+    it('a day the stored streak counted whose metrics row never arrived is still a filled dot: the number never runs on under a gap', () => {
       const html = withStreak(9, TODAY, { activity: new Set(['2026-10-05', '2026-10-04', '2026-10-02', '2026-10-01']) }) // 3 October has no metrics row
       expect(streakOf(html)).toBe('9')
-      expect(dotsOf(html).map((d) => d.cls.includes('is-active'))).toEqual([false, false, true, true, false, true, true])
+      expect(dotsOf(html).map((d) => d.cls.includes('is-counted'))).toEqual([true, true, true, true, true, true, true])
     })
   })
 
-  it('the dots are driven by the metrics alone: the stored streak does not light or dim any of them', () => {
+  describe('two kinds of lit dot: filled = the day counted toward the streak, pale = some activity but the bar was not reached', () => {
+    const kinds = (html: string) => dotsOf(html).map((d) => (d.cls.includes('is-counted') ? 'filled' : d.cls.includes('is-active') ? 'pale' : 'empty'))
+
+    it('yesterday has some activity but did not count: the number is 0 and yesterday is pale, not filled', () => {
+      // 4 October had some cards (a metrics row) but the streak was last counted on 1 October: 0 days in a row, and a pale dot for 4 October
+      const html = withStreak(3, '2026-10-01', { activity: new Set(['2026-10-04', '2026-10-05']) })
+      expect(streakOf(html)).toBe('0')
+      expect(kinds(html)).toEqual(['filled', 'filled', 'filled', 'empty', 'empty', 'pale', 'pale']) // the run of 29 September to 1 October counted; the 4th and the 5th did not
+    })
+
+    it('yesterday counted and today is still to come: yesterday filled, today pale with some cards, and the number is the stored one', () => {
+      const html = withStreak(2, YESTERDAY, { activity: new Set(['2026-10-03', '2026-10-04', '2026-10-05']) })
+      expect(streakOf(html)).toBe('2')
+      expect(kinds(html)).toEqual(['empty', 'empty', 'empty', 'empty', 'filled', 'filled', 'pale'])
+    })
+
+    it('today counted: the last dot is filled; a run longer than the week fills the whole week', () => {
+      expect(kinds(withStreak(1, TODAY, { activity: new Set(['2026-10-05']) }))).toEqual(['empty', 'empty', 'empty', 'empty', 'empty', 'empty', 'filled'])
+      expect(kinds(withStreak(40, TODAY))).toEqual(Array(7).fill('filled'))
+    })
+
+    it('a run that ended before a gap is still marked: Monday to Wednesday on the Friday after', () => {
+      expect(kinds(render({ activity: new Set<string>() }, undefined, { streak_count: 3, streak_last_activity_date: '2026-10-03' }))).toEqual(['empty', 'empty', 'filled', 'filled', 'filled', 'empty', 'empty'])
+    })
+
+    it('the stored streak with its date missing, or a count of 0, fills nothing; activity alone is pale', () => {
+      expect(kinds(withStreak(0, TODAY, { activity: new Set(['2026-10-05']) }))).toEqual(['empty', 'empty', 'empty', 'empty', 'empty', 'empty', 'pale'])
+      expect(kinds(withStreak(5, null, { activity: new Set(['2026-10-04']) }))).toEqual(['empty', 'empty', 'empty', 'empty', 'empty', 'pale', 'empty'])
+    })
+
+    it('says in words how many days reached the goal, once there is one', () => {
+      expect(render({ activity: new Set(['2026-10-05', '2026-10-03']) })).toContain('aria-label="Active on 2 of the last 7 days"')
+      expect(withStreak(2, TODAY, { activity: new Set(['2026-10-05']) })).toContain('aria-label="Active on 2 of the last 7 days, goal reached on 2"')
+    })
+
+    it('the styles: pale is outlined with a light fill, filled is solid, and today keeps its ring', () => {
+      const css = readFileSync('src/index.css', 'utf8')
+      expect(css).toMatch(/\.streak-dot\.is-active \{[^}]*border-color: var\(--teal\);[^}]*background: color-mix\(in srgb, var\(--teal\) 28%, transparent\)/s)
+      expect(css).toMatch(/\.streak-dot\.is-counted \{[^}]*background: var\(--teal\)/s)
+      expect(css.indexOf('.streak-dot.is-counted')).toBeGreaterThan(css.indexOf('.streak-dot.is-active')) // the later rule wins: a counted dot is solid
+      expect(css).toMatch(/\.streak-dot\.is-today \{[^}]*border-color: var\(--teal\)/s)
+    })
+  })
+
+  it('the metrics decide which days are lit at all, and the stored streak decides which of them are filled (and lights a counted day the metrics lack)', () => {
     const activity = new Set(['2026-10-05', '2026-10-03'])
     const lit = (html: string) => dotsOf(html).filter((d) => d.cls.includes('is-active')).map((d) => d.date)
     const without = lit(render({ activity }))
-    expect(lit(render({ activity }, undefined, { streak_count: 40, streak_last_activity_date: TODAY }))).toEqual(without)
     expect(lit(render({ activity }, undefined, { streak_count: 0 }))).toEqual(without)
     expect(without).toEqual(['2026-10-03', '2026-10-05'])
+    expect(lit(render({ activity }, undefined, { streak_count: 1, streak_last_activity_date: '2026-10-05' }))).toEqual(without) // a counted day that has a row is lit once
+    expect(lit(render({ activity }, undefined, { streak_count: 2, streak_last_activity_date: '2026-10-05' }))).toEqual(['2026-10-03', '2026-10-04', '2026-10-05'])
   })
 
   it('without the dots\' data (still loading, or the read failed) there are no dots, and the stored number stays', () => {
@@ -264,6 +309,19 @@ describe('the action tiles', () => {
     for (const id of ['learn', 'review', 'practice']) expect(tile(html, id)).toMatch(new RegExp(`class="tile tile-${id}( is-primary)?"`))
     for (const id of ['matching', 'cloze']) expect(tile(html, id)).toMatch(new RegExp(`class="mode mode-${id}"`))
     for (const id of ['learn', 'review', 'practice']) expect(tile(html, id)).toMatch(/<svg class="tile-icon"[^>]*aria-hidden="true"/)
+  })
+
+  it('in Russian the tiles and the exercises have Russian names and Russian lines under them: no English, and no Spanish under Matching and Cloze', () => {
+    setLanguage('ru')
+    try {
+      const html = render()
+      expect([part(html, 'learn', 'tile-label'), part(html, 'review', 'tile-label'), part(html, 'practice', 'tile-label')]).toEqual(['Учить', 'Повторить', 'Практика'])
+      expect([part(html, 'learn', 'tile-sub'), part(html, 'review', 'tile-sub'), part(html, 'practice', 'tile-sub')]).toEqual(['новые слова', 'вспомнить выученное', 'упражнения'])
+      expect([part(html, 'matching', 'mode-label'), part(html, 'cloze', 'mode-label')]).toEqual(['Пары', 'Пропуски'])
+      expect([part(html, 'matching', 'mode-sub'), part(html, 'cloze', 'mode-sub')]).toEqual(['слово и перевод', 'вставьте слово'])
+    } finally {
+      setLanguage('en')
+    }
   })
 
   it('Learn and Review show their counts; Practice and the exercises in its panel never do', () => {

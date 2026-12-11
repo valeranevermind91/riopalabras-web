@@ -17,7 +17,7 @@ describe('the practice offer: the words', () => {
   it('Russian', () => {
     expect(ru.learn.practiceLine).toBe('Эти слова придут на повторение завтра.')
     expect(ru.learn.practiceButton).toBe('Потренировать эти слова сейчас')
-    expect(ru.learn.practiceNote).toBe('Matching на словах из этой подборки. На расписание это не влияет.')
+    expect(ru.learn.practiceNote).toBe('Упражнение «Пары» на словах из этой подборки. На расписание это не влияет.')
     expect(ru.practice.groupComplete).toBe('Сессия завершена')
     expect(ru.practice.nextWords).toBe('Следующие слова')
     expect(ru.practice.practiceDone).toBe('Готово')

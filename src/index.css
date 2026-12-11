@@ -398,6 +398,13 @@ dd {
 }
 
 .streak-dot.is-active {
+  /* some activity that day, but the day's bar was not reached: pale and outlined */
+  border-color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 28%, transparent);
+}
+
+.streak-dot.is-counted {
+  /* the day counted toward the streak: filled */
   background: var(--teal);
 }
 
@@ -598,6 +605,11 @@ mark {
   line-height: 1.2;
   overflow-wrap: normal; /* a word is never split, and never hyphenated */
   hyphens: none;
+}
+
+/* The Russian names are longer than the English ones («Повторить» is 86px at 16px, where the label has 73px at 320px wide), so the type follows the width, down to 13px: the whole word, never split. */
+:lang(ru) .tile-label {
+  font-size: clamp(13px, 3.7vw, 16px);
 }
 
 .tile-sub {

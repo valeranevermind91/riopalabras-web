@@ -659,7 +659,7 @@ describe.skipIf(!CHROME)('the Review session limit', () => {
             const page = await open(query, language === 'ru' ? 'ru' : undefined)
             await page.setViewport({ width, height: 760, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
             const tiles = await tilesOf(page)
-            expect(tiles.map((t) => t.label)).toEqual(['Learn', 'Review', 'Practice'])
+            expect(tiles.map((t) => t.label)).toEqual(language === 'en' ? ['Learn', 'Review', 'Practice'] : ['Учить', 'Повторить', 'Практика'])
             expect(tiles.map((t) => t.count)).toEqual([learn, review, null]) // Learn offers the smaller of the pool and the goal (300), Review one session's portion (20, with "of 500" under its label)
             for (const t of tiles) {
               expect(t.lines, `${t.id}: "${t.label}" is split over lines`).toBe(1)

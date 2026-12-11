@@ -79,7 +79,7 @@ describe('What\'s new', () => {
     expect(entry!.en.text).toMatch(/turned off in Settings/)
   })
 
-  it('is still there, after the newer entries (the rating buttons, a word by voice, the order of the Words list, phrases)', () => {
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 6)).toEqual(['rating-when', 'reminder-times', 'feedback-replies', 'quick-word', 'words-recent', 'phrases'])
+  it('is still there, after the newer entries (the Russian button names, the rating buttons, a word by voice, the order of the Words list, phrases)', () => {
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 7)).toEqual(['russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies', 'quick-word', 'words-recent', 'phrases'])
   })
 })

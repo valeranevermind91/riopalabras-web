@@ -170,7 +170,7 @@ describe('what is stored: the columns the code writes are the ones the page desc
     expect(keys(cloze)).toEqual([...keys(answer), 'answer_kind'].sort())
     expect(['exact', 'accent', 'headword', 'form', 'wrong']).toContain(cloze.answer_kind)
     expect(pageText(en)).toContain('In Cloze, what kind of answer it was is logged too: exact, an accent slip, the dictionary form, or another form of the word.')
-    expect(pageText(ru)).toContain('В Cloze записывается еще и то, каким был ответ:')
+    expect(pageText(ru)).toContain('В упражнении «Пропуски» записывается еще и то, каким был ответ:')
     for (const kind of ['exact', 'an accent slip', 'the dictionary form', 'another form of the word']) expect(pageText(en)).toContain(kind) // what the page says the kinds are
     for (const kind of ['точный', 'с ошибкой в ударении', 'словарная форма', 'другая форма слова']) expect(pageText(ru)).toContain(kind)
     // learn_cards_seen is a count in that daily summary (how far into Learn the day got): a number per day, with no time, no card and no device; the page's "a summary for each day" covers it, so the policy date does not move
@@ -324,7 +324,9 @@ describe('the policy text and its date move together', () => {
   // 2026-12-03: the bot keeps a short record of each message sent to it as a word for 14 days (when, voice or text, how it ended; no text) for the owner's daily summary; a message from someone with no account is recorded without an ID. A change of substance, the date moved.
   // 2026-11-30: a word sent to the bot by voice or text goes to Gemini, and the bot keeps the Spanish answers for two days (quick word): the scope of what leaves the app and of what is kept grew, so the text changed in substance; it ships on 2026-12-02, so the date moved to that day.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
-  const FINGERPRINT = 'f8b37f978dd9ed0b'
+  // 2026-12-11: the Russian page names the exercise «Пропуски» instead of "Cloze" (the Russian interface has no English names of screens); nothing stored or sent changed, so the text changed and the policy did not:
+  // the fingerprint moved and PRIVACY_UPDATED did not (the owner is told, in the commit and the report, and can move the date).
+  const FINGERPRINT = '9aa960b1079c0495'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')

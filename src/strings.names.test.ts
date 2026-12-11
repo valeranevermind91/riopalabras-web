@@ -121,8 +121,8 @@ describe('hidden, not known', () => {
 
   it('Russian: «Скрыть: уже знаю или не нужно», «…» скрыто с адресом, and the tab and the state say «Скрытые» / «Скрытое»', () => {
     expect(ru.learn.hideWord).toBe('Скрыть: уже знаю или не нужно')
-    expect(ru.learn.wordHidden('x')).toBe(`«x» скрыто. Найти можно в ${ru.words.title} → ${ru.words.segments.hidden}`)
-    expect(ru.learn.wordHidden('x')).toBe('«x» скрыто. Найти можно в Words → Скрытые')
+    expect(ru.learn.wordHidden('x')).toBe(`«x» скрыто. Найти можно: ${ru.words.title} → ${ru.words.segments.hidden}`)
+    expect(ru.learn.wordHidden('x')).toBe('«x» скрыто. Найти можно: Словарь → Скрытые')
     expect(ru.words.segments.hidden).toBe('Скрытые')
     expect(ru.words.kindName.hidden).toBe('Скрытое')
   })
@@ -149,7 +149,7 @@ describe('hidden, not known', () => {
     expect(en.onboarding.placement.hidesNote).toContain(`the ${en.words.segments.hidden} tab`)
     expect(ru.onboarding.placement.hidesNote).toContain(`«${ru.words.segments.hidden}»`)
     expect(en.words.emptyHidden).toBe('No hidden words yet. Words you hide in Learn, or tick in the placement test, appear here.')
-    expect(ru.words.emptyHidden).toBe('Скрытых слов пока нет. Сюда попадают слова, которые вы скрыли в Learn или отметили во входном тесте.')
+    expect(ru.words.emptyHidden).toBe('Скрытых слов пока нет. Сюда попадают слова, которые вы скрыли в «Учить» или отметили во входном тесте.')
   })
 
   it('"Known well" is "Well learned" (Усвоенные): a progress state of its own, not the Hidden tab', () => {
@@ -230,7 +230,7 @@ describe('spelling and address', () => {
     for (const text of [en.words.learnSooner, en.words.learnSoonerOn, en.words.learnSoonerRow('x'), en.words.favourites]) expect(text).not.toMatch(/scheduled|will|soon/i)
     for (const text of [ru.words.learnSooner, ru.words.learnSoonerOn, ru.words.learnSoonerRow('x'), ru.words.favourites]) expect(text).not.toMatch(/запланирован|будет|скоро/i)
     expect(en.words.learnSoonerHint).toBe('The word goes into Learn ahead of the others.')
-    expect(ru.words.learnSoonerHint).toBe('Слово попадет в Learn раньше остальных.')
+    expect(ru.words.learnSoonerHint).toBe('Слово попадет в «Учить» раньше остальных.')
   })
 
   it('the short labels on a card carry no full stop, and the meaning-shift line is one of them: pill, standard meaning, usage hints, note label', () => {
@@ -383,10 +383,10 @@ describe('what the text says about the scheduler is what the scheduler does', ()
   it('"How it works", Learn: starring takes a word before the others and fills most of a day\'s new words, said in words (no figure to go stale); the button is called what it is called, and the text says WHERE the star is (in Words, not in Learn)', () => {
     const learn = [section(en, 'learn'), section(ru, 'learn')]
     expect(section(en, 'learn')).toContain(`To learn a word sooner, add it to the learning queue in Words, with the star on its row in the list or the ${en.words.learnSooner} button on the word's own page. Learn takes queued words before the others: they make up most of the new words each day, for as long as there are enough of them.`)
-    expect(section(ru, 'learn')).toContain(`Чтобы выучить слово раньше, добавьте его в очередь изучения в разделе Words\u00a0— звездочкой в списке или кнопкой «${ru.words.learnSooner}» на странице слова. Learn предлагает слова из очереди изучения первыми: из них набирается большая часть новых слов дня, пока они есть.`)
+    expect(section(ru, 'learn')).toContain(`Чтобы выучить слово раньше, добавьте его в очередь изучения в разделе «Словарь»\u00a0— звездочкой в списке или кнопкой «${ru.words.learnSooner}» на странице слова. «Учить» предлагает слова из очереди изучения первыми: из них набирается большая часть новых слов дня, пока они есть.`)
     // the star is where the text says: on each row of the Words list, and as a button on the word's own page; Learn's own card has none
     expect(en.words.title).toBe('Words')
-    expect(ru.words.title).toBe('Words') // the Russian text names the section by the name it has on screen
+    expect(ru.words.title).toBe('Словарь') // the Russian text names the section by the name it has on screen
     expect(readFileSync('src/components/WordRow.tsx', 'utf8')).toContain('learnSoonerRow')
     expect(readFileSync('src/screens/WordDetail.tsx', 'utf8')).toContain('t.learnSooner')
     expect(readFileSync('src/screens/Learn.tsx', 'utf8')).not.toMatch(/learnSooner|toggleFavourite|applyFavorite\(/)
@@ -448,7 +448,7 @@ describe('what the text says about the scheduler is what the scheduler does', ()
 
   it('"How it works", Cloze: what it shows and what you do, then what Hint does, then what Reveal does, then where the words come from', () => {
     expect(section(en, 'cloze')).toBe('Cloze shows a sentence with a blank: type in the missing word, in any form. Hint shows the word\'s first letter and how many letters it has. Reveal shows the word itself, and the question counts as “Gave up”. The words here also come from the ones you have started learning.')
-    expect(section(ru, 'cloze')).toBe('Cloze показывает предложение с пропуском: нужно вписать пропущенное слово в любой форме. «Подсказка» показывает первую букву слова и сколько в нем букв. «Ответ» показывает само слово, и вопрос засчитывается как «Не вспомнили». Слова здесь тоже берутся из тех, которые вы уже начали учить.')
+    expect(section(ru, 'cloze')).toBe('Упражнение «Пропуски» показывает предложение с пропуском: нужно вписать пропущенное слово в любой форме. «Подсказка» показывает первую букву слова и сколько в нем букв. «Ответ» показывает само слово, и вопрос засчитывается как «Не вспомнили». Слова здесь тоже берутся из тех, которые вы уже начали учить.')
     for (const map of [en, ru]) expect(section(map, 'cloze').split(/(?<=[.!?])\s/)).toHaveLength(4)
     // and it is what the screen does: a typed answer, a Hint button that shows the first letter and the length, and a Reveal button that gives the question up
     expect(en.practice.clozeHint).toBe('Type the missing word, in any form.')
@@ -474,7 +474,7 @@ describe('what a disabled tile and an empty state tell the person to do', () => 
   it('the Hidden tab\'s empty text does not say "hidden" twice: its second sentence names the two places a word comes from, Learn and the placement test (the hide button\'s own label is a phrase, not repeated here)', () => {
     for (const [text, learn, test, word] of [
       [en.words.emptyHidden, 'in Learn', 'placement test', /\bhidden\b/gi],
-      [ru.words.emptyHidden, 'в Learn', 'входном тесте', /скрытых/gi],
+      [ru.words.emptyHidden, 'в «Учить»', 'входном тесте', /скрытых/gi],
     ] as const) {
       expect(text).toContain(learn)
       expect(text).toContain(test)
@@ -495,7 +495,7 @@ describe('what a disabled tile and an empty state tell the person to do', () => 
 
   it('an empty list names the way out: Learn, or clearing the search and filters', () => {
     expect(en.words.emptyStarted).toContain('Learn')
-    expect(ru.words.emptyStarted).toContain('Learn')
+    expect(ru.words.emptyStarted).toContain('«Учить»')
     expect(en.words.emptyFiltered).toContain('clear the filters')
     expect(ru.words.emptyFiltered).toContain('сбросьте фильтры')
     expect(en.words.clearSearchAndFilters).toBe('Clear search and filters')

@@ -94,7 +94,7 @@ describe('the mixer', () => {
   it('the note after saving names when it applies, in both languages, with the name of the tile on Home; the dash keeps its non-breaking space', () => {
     expect(strings.topics.mixer.saved('Learn')).toBe('Saved. The change applies the next time you open Learn — even today.')
     setLanguage('ru')
-    expect(strings.topics.mixer.saved('Learn')).toBe('Сохранено. Изменения сработают в следующий раз, когда откроете «Learn»\u00a0— уже сегодня.')
+    expect(strings.topics.mixer.saved('Учить')).toBe('Сохранено. Изменения сработают в следующий раз, когда откроете «Учить»\u00a0— уже сегодня.')
     expect(ru.topics.mixer.lead).toBe('Что вам нужно в первую очередь? Сдвиньте ползунок вправо\u00a0— тема будет попадаться чаще, влево\u00a0— реже.')
   })
 

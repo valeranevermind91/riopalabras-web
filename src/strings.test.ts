@@ -59,8 +59,8 @@ describe('the two maps', () => {
     expect(ru.appTitle).toBe(en.appTitle)
   })
 
-  it('a Russian string is Russian: no English words are left in the interface, except the names of the app\'s own screens and Spanish examples', () => {
-    const allowed = new Set(['Learn', 'Review', 'Practice', 'Matching', 'Cloze', 'Words', 'Riopalabras', 'Debug', 'English', 'Telegram', 'Start' /* the name of Telegram's own button: the unreachable-reminder line tells the user to press it */, 'Supabase', 'Vercel', 'Railway', 'Gemini', 'Google', 'Fonts' /* names of the services the privacy page lists, and of the dictionary the About screen cites (DAMER): proper nouns, never translated */, 'DAMER', 'FreeLing' /* the tagger the source repository credits, named in About > Sources */, 'calabacín', 'zapallito', 'agarrar', 'coger' /* the Rioplatense form's hint: the standard word and its everyday Rioplatense one */, 'palabra', 'del', 'día', 'parejas', 'completar', 'calle', 'yo', 'vos', 'tenés', 'tú', 'tienes', 'llevar', 'salud' /* the pronunciation memo's Spanish examples */])
+  it('a Russian string is Russian: no English words are left in the interface, except proper names, the Debug tool and Spanish examples', () => {
+    const allowed = new Set(['Riopalabras', 'Debug', 'English', 'Telegram', 'Start' /* the name of Telegram's own button: the unreachable-reminder line tells the user to press it */, 'Supabase', 'Vercel', 'Railway', 'Gemini', 'Google', 'Fonts' /* names of the services the privacy page lists, and of the dictionary the About screen cites (DAMER): proper nouns, never translated */, 'DAMER', 'FreeLing' /* the tagger the source repository credits, named in About > Sources */, 'calabacín', 'zapallito', 'agarrar', 'coger' /* the Rioplatense form's hint: the standard word and its everyday Rioplatense one */, 'palabra', 'del', 'día', 'calle', 'yo', 'vos', 'tenés', 'tú', 'tienes', 'llevar', 'salud' /* the pronunciation memo's Spanish examples */])
     const leftovers: string[] = []
     const walk = (node: unknown, path: string) => {
       if (typeof node === 'string') {
@@ -104,7 +104,7 @@ describe('strings reads the current language at the moment it is used', () => {
     expect(strings.words.sheet.close).toBe('Закрыть')
     expect(strings.home.streak(3)).toBe('3 дня подряд')
     expect(strings.home.weekdays.join('')).toBe('ПВСЧПСВ')
-    expect(strings.onboarding.inside.items[2].name).toBe('Matching и Cloze')
+    expect(strings.onboarding.inside.items[2].name).toBe('Пары и Пропуски')
   })
 
   it('a group captured at the top of a file follows the language too (the files do this: `const t = strings.words`)', () => {
@@ -139,8 +139,12 @@ describe('strings reads the current language at the moment it is used', () => {
     expect(strings.debug.signedInAs('Ana')).toBe('Signed in as Ana')
   })
 
-  it('the names of the app\'s own screens stay in Latin in Russian', () => {
+  // THIS REVERSES AN EARLIER DECISION: the names of the app's own screens used to stay in Latin in Russian (Learn, Review, Practice, Matching, Cloze, Words). A Russian interface with
+  // English tile names read as unfinished, so they are translated; the English names stay English. (strings.latin.test.ts keeps the Latin out of the Russian titles.)
+  it('the names of the app\'s own screens are translated in Russian and stay in English in English', () => {
     setLanguage('ru')
+    expect([strings.home.tiles.learn.label, strings.home.tiles.review.label, strings.home.tiles.practice.label, strings.home.tiles.matching.label, strings.home.tiles.cloze.label, strings.words.title]).toEqual(['Учить', 'Повторить', 'Практика', 'Пары', 'Пропуски', 'Словарь'])
+    setLanguage('en')
     expect([strings.home.tiles.learn.label, strings.home.tiles.review.label, strings.home.tiles.practice.label, strings.home.tiles.matching.label, strings.home.tiles.cloze.label, strings.words.title]).toEqual(['Learn', 'Review', 'Practice', 'Matching', 'Cloze', 'Words'])
   })
 
@@ -270,11 +274,11 @@ describe('the placement test says what marking does, in the words the app alread
     expect(note.length).toBeLessThan(135)
   })
 
-  it('Russian: the same ideas in the same words as the existing strings: отмечаются как известные, Learn, Review и упражнения, Вернуть', () => {
+  it('Russian: the same ideas in the same words as the existing strings: отмечаются как известные, «Учить», «Повторить» и упражнения, Вернуть', () => {
     const note = ru.onboarding.placement.hidesNote
     expect(note).toContain('как известные') // ticking a word here IS saying it is known: the note keeps the person\'s own words
     expect(note).toContain(`«${ru.words.segments.hidden}»`) // and says where such a word is found
-    expect(note).toContain('Learn, Review и упражнения') // as in the Words screen\'s note and How it works
+    expect(note).toContain('«Учить», «Повторить» и упражнения') // as in the Words screen\'s note and How it works
     expect(note.toLowerCase()).toContain(ru.words.bringBack.toLowerCase())
     expect(note.match(/[.!?](\s|$)/g)).toHaveLength(1)
     expect(note.length).toBeLessThan(140)

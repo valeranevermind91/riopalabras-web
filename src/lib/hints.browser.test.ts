@@ -114,7 +114,7 @@ describe.skipIf(!CHROME)('the one-time hints in a browser', () => {
   })
 
   describe.each(SIZES)('the snackbar, $width×$height', (size) => {
-    it('after the add: «Добавлено в очередь» with «Открыть Learn», at the foot of the screen, not over the page\'s content for good', async () => {
+    it('after the add: «Добавлено в очередь» with «Открыть «Учить»», at the foot of the screen, not over the page\'s content for good', async () => {
       const page = await open('user=returning&screen=word&seen=word-queue', size)
       await page.tap('[data-hint="star"]')
       await page.waitForSelector('.snackbar')

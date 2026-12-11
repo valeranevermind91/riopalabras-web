@@ -14,7 +14,7 @@ import { ru } from '../strings.ru'
 const CHROME = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => p && existsSync(p))
 
 /** The English words that may stay in a Russian screen: the names of the app's own screens, and Spanish content. */
-const KEEP = new Set(['Learn', 'Review', 'Practice', 'Matching', 'Cloze', 'Words', 'Riopalabras', 'English', 'Telegram', 'palabra', 'nueva', 'Esta', 'del', 'día', 'parejas', 'completar', 'calle', 'vos', 'tenés', 'tú', 'tienes'])
+const KEEP = new Set(['Riopalabras', 'English', 'Telegram', 'palabra', 'nueva', 'Esta', 'del', 'día', 'calle', 'vos', 'tenés', 'tú', 'tienes'])
 const latin = (texts: readonly string[]) => texts.filter((t) => !/^@\w+$/.test(t) && !/^v?[0-9a-f]{7}\b/.test(t) && !/^dev · /.test(t)).flatMap((t) => (t.match(/\p{Script=Latin}{3,}\d*/gu) ?? []).map((w) => ({ w: w.replace(/\d+$/, ''), t }))).filter(({ w }) => !KEEP.has(w)).map(({ w, t }) => `${w} ← “${t.slice(0, 60)}”`)
 const cyrillic = (texts: readonly string[]) => texts.filter((t) => /[А-Яа-яЁё]/.test(t.replace(/Русский/g, '')))
 
@@ -177,7 +177,7 @@ describe.skipIf(!CHROME)('the interface language in a browser', () => {
       await ctx.close()
     }, 90_000)
 
-    it('"What is inside" says what to expect, in both languages, with the screen names in Latin', async () => {
+    it('"What is inside" says what to expect, in both languages, with the screen names in each language (Russian names in Russian)', async () => {
       const ctx = await context()
       const page = await settingsPage(ctx, 'fresh=1&goal=default')
       const inside = async () => {
@@ -199,10 +199,10 @@ describe.skipIf(!CHROME)('the interface language in a browser', () => {
       await clickText(page, '.intro-footer .btn', 'Дальше')
       await clickText(page, '.intro-footer .btn', 'Дальше')
       expect(await inside()).toEqual([
-        ['Learn', 'новые слова, каждое сразу в живом предложении, а не списком.'],
-        ['Review', 'карточки для самопроверки: вы отмечаете, вспомнили или нет, а приложение решает, когда показать слово снова.'],
-        ['Matching и Cloze', 'два других способа повторить: собрать пары слово\u00a0— перевод или вставить пропущенное слово в предложение.'],
-        ['Words', 'весь словарь: поиск, фильтры, очередь изучения и слова, которые вы добавили сами.'],
+        ['Учить', 'новые слова, каждое сразу в живом предложении, а не списком.'],
+        ['Повторить', 'карточки для самопроверки: вы отмечаете, вспомнили или нет, а приложение решает, когда показать слово снова.'],
+        ['Пары и Пропуски', 'два других способа повторить: собрать пары слово\u00a0— перевод или вставить пропущенное слово в предложение.'],
+        ['Словарь', 'весь словарь: поиск, фильтры, очередь изучения и слова, которые вы добавили сами.'],
       ])
       await ctx.close()
     }, 90_000)
@@ -290,8 +290,8 @@ describe.skipIf(!CHROME)('the interface language in a browser', () => {
       const texts = await everything(russian, '.home')
       expect(latin(texts)).toEqual([])
       expect(texts).toContain('0 дней подряд')
-      expect(await russian.$$eval('.tile-label, .mode-label', (els) => els.map((e) => e.textContent))).toEqual(['Learn', 'Review', 'Practice', 'Matching', 'Cloze'])
-      expect(await russian.$$eval('.screen-header-actions .icon-btn', (els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(['Words', 'Настройки'])
+      expect(await russian.$$eval('.tile-label, .mode-label', (els) => els.map((e) => e.textContent))).toEqual(['Учить', 'Повторить', 'Практика', 'Пары', 'Пропуски'])
+      expect(await russian.$$eval('.screen-header-actions .icon-btn', (els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(['Словарь', 'Настройки'])
       await russian.close()
 
       const english = await settingsPage(ctx, 'goal=12&ready=1')
@@ -358,7 +358,7 @@ describe.skipIf(!CHROME)('the interface language in a browser', () => {
       await page.waitForFunction(() => (window as never as { __ready?: boolean }).__ready === true)
       await page.waitForSelector('.word-row')
 
-      expect(await page.$eval('h1', (e) => e.textContent)).toBe('Words')
+      expect(await page.$eval('h1', (e) => e.textContent)).toBe('Словарь')
       expect(await page.$eval('.words-search', (e) => e.getAttribute('placeholder'))).toBe(ru.words.searchPlaceholder)
       expect(await page.$$eval('.segment', (els) => els.map((e) => e.textContent?.replace(/\d+$/, '').trim()))).toEqual(['Все', 'В работе', 'Скрытые'])
       expect(await page.$$eval('.control-btn', (els) => els.map((e) => e.textContent))).toEqual(['Фильтры', 'Недавно изучались']) // the Sort button's face is the value alone...

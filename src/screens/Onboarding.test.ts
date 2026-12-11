@@ -119,7 +119,7 @@ describe('the seven steps', () => {
     expect(html.match(/<li>/g)).toHaveLength(2)
     expect(html).toMatch(/<button type="button" class="link-btn intro-link">How Learn, Review and practice work<\/button>/)
     expect(html).not.toMatch(/intro-link">How it works</) // the old label read as more pronunciation to come, and it opens the app's modes
-    expect(ru.onboarding.pronunciation.link).toBe('Как работают Learn, Review и упражнения')
+    expect(ru.onboarding.pronunciation.link).toBe('Как работают «Учить», «Повторить» и упражнения')
   })
 
   it('the last step ends in Done, the others in Continue', () => {

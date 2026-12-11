@@ -18,7 +18,7 @@ import { wordKey } from '../data/words'
 import { waitingStars } from '../data/starred'
 import { TOUR_FLAGS, botCardShown, hintSeenPatch, homeHint, topicsCardShown, type HomeHint } from '../data/hints'
 import { saveSetting } from '../data/settingsActions'
-import { activityDots } from '../data/streakDots'
+import { activityDots, countedDays } from '../data/streakDots'
 import type { Word } from '../data/types'
 import type { DataState, UserData } from '../data/useUserData'
 import { wordOfTheDay, type WordOfTheDay } from '../data/wordOfDay'
@@ -198,6 +198,7 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
           <StatusRow
             streak={stats.streak}
             activity={activity}
+            counted={countedDays(data.data.settings)}
             todayActive={metrics?.today?.(now)?.active === true}
             now={now}
             today={streakCountedToday(data.data.settings, now) ? null : { done: cardsToday(data.data.settings, now), needed: streakCards(data.data.settings.dailyNewWordLimit) }}
@@ -278,7 +279,7 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
                     }}
                   >
                     <span className="mode-label">{mode.label}</span>
-                    <span className="mode-sub">{mode.disabled ? mode.reason : mode.es}</span>
+                    <span className="mode-sub">{mode.disabled ? mode.reason : mode.sub}</span>
                   </button>
                 ))}
               </div>
@@ -298,25 +299,25 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
 }
 
 /**
- * The streak and the week of dots. They are two readings of two sources and are not reconciled: the number is the stored
- * streak (streak_count with streak_last_activity_date, in the settings: the one both apps write; it has no cap and does not
- * depend on metrics rows landing), the dots are the last seven days that user_daily_metrics says were active. A day the
- * stored streak counted whose metrics row never arrived shows as a gap under a number that keeps counting.
+ * The streak and the week of dots. The number is the stored streak (streak_count with streak_last_activity_date, in the settings: the one both apps
+ * write; it has no cap and does not depend on metrics rows landing). A dot has three states: empty (nothing that day), pale (some activity: user_daily_metrics
+ * says so) and filled (the day counted toward the streak: it is one of the days the stored streak covers, see countedDays). So a green-looking day that did not
+ * reach its bar is pale, and the number next to the dots never seems to disagree with them.
  *
  * The number is shown whenever the settings are (a 0 is a real 0); without them (`streak` null) it is left out rather than shown
  * as 0. The dots are left out while their data is not there (still loading, or the read failed), and the number stays.
  */
-function StatusRow({ streak, activity, todayActive, now, today }: { streak: number | null; activity: ReadonlySet<string> | null; todayActive: boolean; now: Date; today: { done: number; needed: number } | null }) {
+function StatusRow({ streak, activity, counted, todayActive, now, today }: { streak: number | null; activity: ReadonlySet<string> | null; counted: ReadonlySet<string>; todayActive: boolean; now: Date; today: { done: number; needed: number } | null }) {
   if (streak === null && !activity) return null
-  const dots = activity ? activityDots(now, activity, todayActive) : null
+  const dots = activity ? activityDots(now, activity, todayActive, undefined, counted) : null
   return (
     <div className="home-status">
       <div className="streak">
         {dots && (
-          <span className="streak-dots" role="img" aria-label={strings.home.streakDots(dots.filter((d) => d.active).length)}>
+          <span className="streak-dots" role="img" aria-label={strings.home.streakDots(dots.filter((d) => d.active).length, dots.filter((d) => d.counted).length)}>
             {dots.map((d) => (
               <span key={d.date} className={d.today ? 'streak-day is-today' : 'streak-day'} data-date={d.date}>
-                <span className={`streak-dot${d.active ? ' is-active' : ''}${d.today ? ' is-today' : ''}`} />
+                <span className={`streak-dot${d.active ? ' is-active' : ''}${d.counted ? ' is-counted' : ''}${d.today ? ' is-today' : ''}`} />
                 <span className="streak-letter">{d.letter}</span>
               </span>
             ))}
@@ -395,8 +396,8 @@ interface DayEnd {
 interface Mode {
   id: ModeId
   label: string
-  /** The Spanish word under the label. */
-  es: string
+  /** The line under the label (English: the Spanish word; Russian: a short Russian line). */
+  sub: string
   disabled: boolean
   /** Why a disabled button is disabled, shown in place of the Spanish word. */
   reason: string
@@ -446,8 +447,8 @@ function buildModes(
   const need = strings.practice.needWords
   return [
     // at the end of the day Matching (and Cloze) open on today's words, when they can run on them; otherwise, and at any other time, the usual practice
-    { id: 'matching', label: t.matching.label, es: t.matching.es, disabled: practice.matching < PRACTICE_MIN_WORDS, reason: need, onPress: day?.matching && on.onMatchingToday ? on.onMatchingToday : on.onMatching },
-    { id: 'cloze', label: t.cloze.label, es: t.cloze.es, disabled: practice.cloze < PRACTICE_MIN_WORDS, reason: need, onPress: day?.cloze && on.onClozeToday ? on.onClozeToday : on.onCloze },
+    { id: 'matching', label: t.matching.label, sub: t.matching.sub, disabled: practice.matching < PRACTICE_MIN_WORDS, reason: need, onPress: day?.matching && on.onMatchingToday ? on.onMatchingToday : on.onMatching },
+    { id: 'cloze', label: t.cloze.label, sub: t.cloze.sub, disabled: practice.cloze < PRACTICE_MIN_WORDS, reason: need, onPress: day?.cloze && on.onClozeToday ? on.onClozeToday : on.onCloze },
   ]
 }
 

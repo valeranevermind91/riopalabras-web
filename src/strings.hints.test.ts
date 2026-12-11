@@ -29,9 +29,9 @@ describe('the tour', () => {
   it('says, in Russian, what the owner wrote', () => {
     const t = ru.hints.tour
     expect([t.learn, t.review, t.practice, t.words, t.wotd]).toEqual([
-      { title: 'Learn', text: 'Новые слова. Листайте карточки\u00a0— каждое слово сохраняется в ваш запас.' },
-      { title: 'Review', text: 'Сюда слова возвращаются, когда их пора вспомнить. Начинайте день с повторения.' },
-      { title: 'Practice', text: 'Упражнения на уже выученных словах.' },
+      { title: 'Учить', text: 'Новые слова. Листайте карточки\u00a0— каждое слово сохраняется в ваш запас.' },
+      { title: 'Повторить', text: 'Сюда слова возвращаются, когда их пора вспомнить. Начинайте день с повторения.' },
+      { title: 'Практика', text: 'Упражнения на уже выученных словах.' },
       { title: 'Словарь', text: 'Все слова и поиск. Здесь же можно добавить свое слово.' },
       { title: 'Слово дня', text: 'Каждый день новое местное слово, просто для знакомства.' },
     ])
@@ -49,17 +49,17 @@ describe('the tour', () => {
 
 describe('the other hints', () => {
   it('the snackbar and the strip on the Learn tile, as decided', () => {
-    expect([ru.hints.queuedNote, ru.hints.openLearn, ru.hints.queuedTile(2)]).toEqual(['Добавлено в очередь', 'Открыть Learn', 'в очереди: 2'])
+    expect([ru.hints.queuedNote, ru.hints.openLearn, ru.hints.queuedTile(2)]).toEqual(['Добавлено в очередь', 'Открыть «Учить»', 'в очереди: 2'])
     expect([en.hints.queuedNote, en.hints.openLearn, en.hints.queuedTile(2)]).toEqual(['Added to the learning queue', 'Open Learn', 'queued: 2'])
   })
 
   it('the two bubbles, in Russian as the owner wrote them', () => {
-    expect(ru.hints.wordQueue).toBe('Хотите выучить это слово? Добавьте его\u00a0— оно появится в Learn раньше остальных')
-    expect(ru.hints.homeWotd).toBe('Каждый день новое местное слово, просто для знакомства. Учить слова\u00a0— в Learn')
+    expect(ru.hints.wordQueue).toBe('Хотите выучить это слово? Добавьте его\u00a0— оно появится в «Учить» раньше остальных')
+    expect(ru.hints.homeWotd).toBe('Каждый день новое местное слово, просто для знакомства. Новые слова\u00a0— в «Учить»')
   })
 
   it('the end screen of the first batch, and the Settings row', () => {
-    expect(ru.learn.firstBatchWhy).toBe('Завтра эти слова вернутся в Review\u00a0— так они запоминаются')
+    expect(ru.learn.firstBatchWhy).toBe('Завтра эти слова вернутся в «Повторить»\u00a0— так они запоминаются')
     expect(en.learn.firstBatchWhy).toBe('Tomorrow these words come back in Review — that is how they stick')
     expect([ru.settings.showHints, en.settings.showHints]).toEqual(['Показать подсказки снова', 'Show hints again'])
   })
