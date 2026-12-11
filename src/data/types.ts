@@ -1,3 +1,4 @@
+import type { TopicMix } from './topicMix'
 import type { UiLanguage } from '../lib/language'
 import type { ThemeChoice } from '../lib/theme'
 import type { NounGender } from './gender'
@@ -71,6 +72,8 @@ export interface UserSettings {
   readonly whatsNewSeen: string | null
   /** The ids of the one-time hints already shown (see data/hints.ts); empty until one has been. */
   readonly hintsSeen: readonly string[]
+  /** The topic mixer: where each topic stands and the share of phrases (see data/topicMix.ts); the usual mix when none is stored. Only read where the topic_sets flag is on. */
+  readonly topicMix: TopicMix
   /** The Cyrillic transcription after a headword (the Russian interface only): the `show_transcription` key; on when not stored. */
   readonly showTranscription: boolean
   /** The Debug section of Settings was unlocked on this account (seven taps on the version row, see lib/tapCount.ts). Never set by default. */

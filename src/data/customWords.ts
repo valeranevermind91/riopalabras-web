@@ -228,10 +228,10 @@ const saveSettings = (patch: SettingsPatch, deps: Pick<CustomWordDeps, 'applySet
 
 /**
  * Adds a word: checks it, looks for a duplicate (nothing is written on a hit), saves it through the write queue, removes a tombstone for its
- * key in the settings (a Flutter sync would delete the new row otherwise) and stars it ("learn sooner"), where custom words have to be: they have no
+ * key in the settings (a Flutter sync would delete the new row otherwise) and stars it ("learn sooner", unless `options.star` is false: a topic phrase saved the moment Learn shows it), where custom words have to be: they have no
  * frequency rank, so the 150-word window would never reach them, and a word the person typed in is one they want to learn.
  */
-export function addCustomWord(values: WordValues, deps: CustomWordDeps): AddResult {
+export function addCustomWord(values: WordValues, deps: CustomWordDeps, options: { star?: boolean } = {}): AddResult {
   const checked = checkSave(values)
   if (!checked.ok) return { status: 'invalid', problem: checked.problem }
   const duplicate = findDuplicate(deps.words, values.esWord)
@@ -247,7 +247,7 @@ export function addCustomWord(values: WordValues, deps: CustomWordDeps): AddResu
   const patch: SettingsPatch = {}
   if (settings.pendingWordDeletes.some((k) => wordKey(k) === key)) patch.pending_word_deletes = settings.pendingWordDeletes.filter((k) => wordKey(k) !== key)
   saveSettings(patch, deps)
-  if (canStar(word)) {
+  if (options.star !== false && canStar(word)) {
     deps.applyFavorite([word.esWord], true)
     deps.queue.enqueueFavorite(word.esWord, true)
   }

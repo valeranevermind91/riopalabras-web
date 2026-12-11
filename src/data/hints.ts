@@ -8,13 +8,19 @@ import type { SettingsPatch, UserSettings, Word } from './types'
 /** The settings-blob key: a list of the ids below (and any a later version adds; they are kept). */
 export const HINTS_SEEN_KEY = 'hints_seen'
 
-export type HintId = 'tour' | 'home-wotd' | 'word-queue' | 'review-rating' | 'review-spacing' | 'bot-card'
+export type HintId = 'tour' | 'home-wotd' | 'word-queue' | 'review-rating' | 'review-spacing' | 'bot-card' | 'topics-card'
 
 /** What the tour covers: seeing or skipping it also counts as seeing the bubble on the Word of the day, which it already explained. */
 export const TOUR_FLAGS: readonly HintId[] = ['tour', 'home-wotd']
 
 /** Whether Home still shows the card about the bot: until it was closed or its button pressed (it is written the same way as a hint seen, and "Show hints again" brings it back). */
 export const botCardShown = (settings: Pick<UserSettings, 'hintsSeen'>): boolean => !seen(settings, 'bot-card')
+
+/**
+ * Whether Home still shows the card that asks the person to set up their topics (people who learned before the mixer, once the topic_sets flag is on): until it was closed, its button
+ * pressed, the mixer opened, or the intro's topics step finished (all of them write the same hint). While it shows, the card about the bot waits.
+ */
+export const topicsCardShown = (settings: Pick<UserSettings, 'hintsSeen'>): boolean => !seen(settings, 'topics-card')
 
 /** The ids in the blob's value, once each; anything that is not a list of strings is none. */
 export function parseHintsSeen(value: unknown): readonly string[] {

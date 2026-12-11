@@ -3,6 +3,7 @@ import { THEME_SETTING_KEY, parseThemeChoice } from '../lib/theme'
 import { HINTS_SEEN_KEY, parseHintsSeen } from './hints'
 import { ONBOARDING_KEY } from './onboarding'
 import { parseReminderOfferShows } from './reminderOffer'
+import { TOPIC_MIX_KEY, parseTopicMix } from './topicMix'
 import type { UserSettings } from './types'
 
 function num(value: unknown, fallback: number): number {
@@ -52,6 +53,7 @@ export function parseSettings(blob: Record<string, unknown> | null): UserSetting
     reminderOfferShows: parseReminderOfferShows(raw.reminder_offer_shown),
     whatsNewSeen: str(raw.whats_new_seen),
     hintsSeen: parseHintsSeen(raw[HINTS_SEEN_KEY]),
+    topicMix: parseTopicMix(raw[TOPIC_MIX_KEY]),
     showTranscription: bool(raw.show_transcription, true),
     debugUnlocked: raw.debug_unlocked === true,
     raw,

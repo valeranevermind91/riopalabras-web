@@ -4,7 +4,10 @@ import { dayPatch, learnedToday, newWordsPatch, uncountPatch } from './daily'
 import { nothingDueNow } from './dayCards'
 import { pickBatch, replaceKnown, restoreKnown, type BatchPick } from './learnPick'
 import { splitAtStartRank } from './placement'
-import { waitingStars } from './starred'
+import { localDateKey } from './dates'
+import { starredSlots, waitingStars } from './starred'
+import { NO_PICKS, pickTopicItems, topicSlots } from './topicMix'
+import type { Topic, TopicPhrase } from './topics'
 import { computeRemainingToday, getLearnPool } from './stats'
 import type { ProgressUpdate, SettingsPatch, UserSettings, Word } from './types'
 import { wordKey } from './words'
@@ -18,6 +21,8 @@ export const UNDO_WINDOW_MS = 10_000
 export interface LearnBatch extends BatchPick {
   /** Words in the batch that were never learned before — fixed when the batch is built, so a retry can't recount. */
   readonly newCount: number
+  /** Topic phrases in the batch that are not the person's own words yet, by word key: each is saved as one when its card is first reached (see createBatchKeeper), not before. */
+  readonly drafts: ReadonlyMap<string, TopicPhrase>
 }
 
 /** A batch of exactly these words (no window behind it): what a screen or a test holds when the words are already decided. */
@@ -25,6 +30,7 @@ export function batchOf(words: readonly Word[]): LearnBatch {
   return {
     words,
     newCount: words.filter((w) => w.repetitions === 0).length,
+    drafts: new Map(),
     strata: words.map((_, i) => i),
     window: words,
     windowStrata: words.map((_, i) => i),
@@ -39,7 +45,7 @@ export function batchOf(words: readonly Word[]): LearnBatch {
   }
 }
 
-const withCount = (pick: BatchPick): LearnBatch => ({ ...pick, newCount: pick.words.filter((w) => w.repetitions === 0).length })
+const withCount = (pick: BatchPick, drafts: ReadonlyMap<string, TopicPhrase> = new Map()): LearnBatch => ({ ...pick, newCount: pick.words.filter((w) => w.repetitions === 0).length, drafts })
 
 /**
  * Next Learn batch: min(10, remainingToday) new words, mostly from the start rank on when the placement test set one, with about 30% of the filler
@@ -49,11 +55,15 @@ const withCount = (pick: BatchPick): LearnBatch => ({ ...pick, newCount: pick.wo
  * learns are counted towards the daily limit (newCount is the batch itself). The stars are only read here: a star goes when the word is learned
  * (createBatchFinisher) or marked as known (markKnown), never when it is only drawn.
  */
-export function selectLearnBatch(words: readonly Word[], settings: UserSettings, now: Date): LearnBatch {
+export function selectLearnBatch(words: readonly Word[], settings: UserSettings, now: Date, topics: readonly Topic[] | null = null): LearnBatch {
   const limit = Math.min(LEARN_BATCH_SIZE, computeRemainingToday(settings, now))
   if (limit <= 0) return withCount(pickBatch([], 0, now))
   const { window, below } = splitAtStartRank(getLearnPool(words), settings.startRank)
-  return withCount(pickBatch(window, limit, now, waitingStars(words), below))
+  const stars = waitingStars(words)
+  // The topic lane (behind the topic_sets flag: `topics` is null without it): half the batch at most, within the room the stars leave under their own cap (see topicMix.ts).
+  const room = Math.max(0, Math.min(topicSlots(limit), starredSlots(limit) - Math.min(stars.length, starredSlots(limit))))
+  const picks = topics && room > 0 ? pickTopicItems({ topics, mix: settings.topicMix, words, slots: room, seed: `${localDateKey(now)}|${learnedToday(settings, now)}`, now }) : NO_PICKS
+  return withCount(pickBatch(window, limit, now, [...stars, ...picks.items], below), picks.drafts)
 }
 
 /** A person who hides this many of a batch's first NUDGE_CARDS cards, or NUDGE_TOTAL of it anywhere, is finding the words too easy: Learn then suggests the placement test. */
@@ -93,8 +103,9 @@ export function markKnown(batch: LearnBatch, index: number, deps: KnownDeps): Le
   deps.applyHidden([word.esWord], true)
   deps.queue.enqueueHidden(word.esWord, true)
   const next = replaceKnown(batch, index)
-  if (next.known[next.known.length - 1].wasStarred) setStar(word.esWord, false, deps)
-  return withCount(next)
+  // a word that led the batch as a topic pick was never starred: only a real star is cleared (and put back by Undo)
+  if (next.known[next.known.length - 1].wasStarred && word.isFavorite) setStar(word.esWord, false, deps)
+  return withCount(next, batch.drafts)
 }
 
 /** Undo for the last "already know it": the word is shown again (and un-hidden), and starred again if it was. */
@@ -103,8 +114,8 @@ export function undoKnown(batch: LearnBatch, deps: KnownDeps): LearnBatch {
   if (!last) return batch
   deps.applyHidden([last.word.esWord], false)
   deps.queue.enqueueHidden(last.word.esWord, false)
-  if (last.wasStarred) setStar(last.word.esWord, true, deps)
-  return withCount(restoreKnown(batch))
+  if (last.wasStarred && last.word.isFavorite) setStar(last.word.esWord, true, deps)
+  return withCount(restoreKnown(batch), batch.drafts)
 }
 
 export function learnProgressUpdates(batch: Pick<LearnBatch, 'words'>, now: Date): ProgressUpdate[] {
@@ -144,6 +155,8 @@ export interface FinishDeps {
   applySettings: (patch: SettingsPatch) => void
   /** Optimistic: mirror the cleared stars into the in-memory words. Without it only the write is queued. */
   applyFavorite?: (esWords: readonly string[], favorite: boolean) => void
+  /** Saves a topic phrase as one of the person's own words (without the star), when its card is first reached. Without it a draft is never saved and its progress goes nowhere. */
+  saveDraft?: (phrase: TopicPhrase) => void
   /** The words as they are now (for "no review is due": a light day counts for the streak). Learn does not change what is due. */
   getWords?: () => readonly Word[]
   /** Called after every step that counted or took back words (the counters are current). Must not throw. */
@@ -178,6 +191,7 @@ export function createBatchKeeper(deps: FinishDeps): BatchKeeper {
   const seen = new Set<string>() // keys of the words the person has reached
   const kept = new Map<string, Word>() // the words counted now, as drawn
   const logged = new Set<string>()
+  const saved = new Set<string>() // the topic phrases saved as own words so far
   let last: QueueTicket | null = null
   let finished: QueueTicket | null = null
 
@@ -226,6 +240,14 @@ export function createBatchKeeper(deps: FinishDeps): BatchKeeper {
     const dropped = [...kept.keys()].filter((key) => !inBatch.has(key)).map((key) => kept.get(key)!)
     const added = [...seen].filter((key) => inBatch.has(key) && !kept.has(key)).map((key) => inBatch.get(key)!)
     if (dropped.length > 0) unkeep(dropped)
+    // a topic phrase is the person's own word from the moment its card is reached: saved first, so the progress below has a word to land on
+    for (const word of added) {
+      const draft = batch.drafts.get(wordKey(word.esWord))
+      if (draft && !saved.has(wordKey(word.esWord))) {
+        saved.add(wordKey(word.esWord))
+        deps.saveDraft?.(draft)
+      }
+    }
     if (added.length > 0) keep(added)
     flushLog(current)
   }

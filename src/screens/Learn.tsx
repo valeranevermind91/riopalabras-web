@@ -10,6 +10,8 @@ import { learnedToday } from '../data/daily'
 import { batchPracticeAvailable, buildBatchRounds, type MatchGroup } from '../data/practice'
 import { offerOutcome, reminderOfferAnsweredPatch, reminderOfferShownPatch, shouldOfferReminder } from '../data/reminderOffer'
 import { saveSetting } from '../data/settingsActions'
+import { addCustomWord } from '../data/customWords'
+import { valuesOfPhrase, type Topic } from '../data/topics'
 import { UNDO_WINDOW_MS, createBatchKeeper, learnPhase, markKnown, selectLearnBatch, suggestsPlacement, undoKnown, type BatchKeeper } from '../data/learn'
 import type { MetricsRecorder } from '../data/metrics'
 import type { UserData } from '../data/useUserData'
@@ -43,11 +45,13 @@ interface LearnScreenProps {
   onBack?: () => void
   /** Lets the screen take the back press first (Telegram's BackButton) while the batch is being practised: Back then returns to the end screen. */
   registerBack?: (handler: (() => boolean) | null) => void
+  /** The topics, where the topic_sets flag is on and the file has been read: half of each batch then comes from them by the person's mix (see data/topicMix.ts). */
+  topics?: readonly Topic[] | null
 }
 
-export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendReport, onHome, onReview, onPlacement, onBack, registerBack }: LearnScreenProps) {
+export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendReport, onHome, onReview, onPlacement, onBack, registerBack, topics = null }: LearnScreenProps) {
   useVerticalSwipesOff() // the card scrolls inside itself: keep Telegram's swipe-down-to-minimize out of the way
-  const [batch, setBatch] = useState(() => selectLearnBatch(data.words, data.settings, new Date()))
+  const [batch, setBatch] = useState(() => selectLearnBatch(data.words, data.settings, new Date(), topics))
   // The first batch a person ever learns (no word has been through Learn when it starts): its hint under the cards is made more visible and its end screen says why the words return (see data/hints.ts). Decided when the batch starts, as the words it teaches count the moment they are reached.
   const [firstBatch, setFirstBatch] = useState(() => !hasProgress(data.words))
   // The keeper counts the batch as it is read: a word is learned the moment its card is reached (see createBatchKeeper), not when "Finish batch" is pressed. One per batch.
@@ -159,6 +163,8 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
       applyProgress: data.applyProgress,
       applySettings: data.applySettings,
       applyFavorite: data.applyFavorite,
+      saveDraft: (phrase) =>
+        addCustomWord(valuesOfPhrase(phrase), { words: data.getWords(), getSettings: data.getSettings, applySettings: data.applySettings, applyFavorite: data.applyFavorite, upsertCustomWord: data.upsertCustomWord, removeCustomWord: data.removeCustomWord, queue }, { star: false }),
       onKept: () => metrics?.markActiveToday(),
       onFinished: () => metrics?.markActiveToday(),
       ...(reviewLog ? { log: reviewLog, sessionId } : {}),
@@ -202,7 +208,7 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
   const startNextBatch = () => {
     haptic('tap')
     setUndoOffer(null)
-    setBatch(selectLearnBatch(data.words, data.settings, new Date()))
+    setBatch(selectLearnBatch(data.words, data.settings, new Date(), topics))
     setFirstBatch(false)
     keeper.current = null
     setSessionId(reviewLog?.startSession() ?? null)

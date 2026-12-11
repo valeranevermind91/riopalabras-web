@@ -1,4 +1,7 @@
 import { useMemo } from 'react'
+import { useFlag } from './lib/featureFlags'
+import type { Topic } from './data/topics'
+import { useTopics } from './lib/useTopics'
 import { emptyMessage, previewLearnBatch, previewLine } from './data/learnPreview'
 import { settingsEntries } from './data/settingsEntries'
 import type { DataState, UserData } from './data/useUserData'
@@ -13,8 +16,18 @@ function Row({ label, value }: { label: string; value: string | number }) {
 }
 
 function LearnBatchPreview({ words, settings }: { words: UserData['words']; settings: UserData['settings'] }) {
-  // Selecting a batch writes nothing and consumes nothing, so this is safe to run on every render of the Debug screen.
-  const preview = useMemo(() => previewLearnBatch(words, settings, new Date()), [words, settings])
+  // The same topics Learn is given: only where the topic_sets flag is on (with it off the topics file is never asked for, here or anywhere).
+  return useFlag('topic_sets') ? <TopicsBatchPreview words={words} settings={settings} /> : <BatchPreview words={words} settings={settings} topics={null} />
+}
+
+function TopicsBatchPreview({ words, settings }: { words: UserData['words']; settings: UserData['settings'] }) {
+  // Until the file is read, or if it cannot be, the order without the topics (as Learn does when it cannot read them).
+  const { state } = useTopics()
+  return <BatchPreview words={words} settings={settings} topics={state.status === 'ready' ? state.topics : null} />
+}
+
+function BatchPreview({ words, settings, topics }: { words: UserData['words']; settings: UserData['settings']; topics: readonly Topic[] | null }) {
+  const preview = useMemo(() => previewLearnBatch(words, settings, new Date(), topics), [words, settings, topics])
   return (
     <>
       <span className="settings-key">start_rank: {preview.startRank ?? 'none'}</span>
