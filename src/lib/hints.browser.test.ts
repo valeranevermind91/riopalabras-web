@@ -209,6 +209,86 @@ describe.skipIf(!CHROME)('the one-time hints in a browser', () => {
     })
   })
 
+  describe.each(SIZES)('Home, the card about the bot, $width×$height', (size) => {
+    const SEEN = 'seen=tour,home-wotd'
+    /** Records what window.open is asked for (outside Telegram the card falls back to it), without opening anything. */
+    const recordOpen = (page: Page) => page.evaluate(() => { ;(window as never as { __opened: string[] }).__opened = []; window.open = ((url: string) => void (window as never as { __opened: string[] }).__opened.push(url)) as never })
+    const opened = (page: Page) => page.evaluate(() => (window as never as { __opened: string[] }).__opened)
+
+    it('is there from the first day, under the row of the day, with its line and its button, inside the screen; without a bot address there is none', async () => {
+      const page = await open(`user=new&bot=1&${SEEN}`, size)
+      await page.waitForSelector('.bot-card')
+      expect(await texts(page, '.bot-card-text')).toEqual([ru.home.botCard.text])
+      expect(await texts(page, '.bot-card-open')).toEqual([ru.home.botCard.open])
+      const card = (await box(page, '.bot-card'))!
+      const row = (await box(page, '[data-hint="wotd"]'))!
+      expect(card.top).toBeGreaterThanOrEqual(row.bottom)
+      expect(card.left).toBeGreaterThanOrEqual(0)
+      expect(card.right).toBeLessThanOrEqual(size.width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
+      const close = (await box(page, '.bot-card-close'))!
+      expect(close.right - close.left).toBeGreaterThanOrEqual(44)
+      expect(close.bottom - close.top).toBeGreaterThanOrEqual(44)
+      await page.close()
+      const none = await open(`user=new&${SEEN}`, size)
+      expect(await box(none, '.bot-card')).toBeNull()
+      await none.close()
+    })
+
+    it('the cross closes it for good: it goes at once, and one write says so', async () => {
+      const page = await open(`user=returning&bot=1&${SEEN}`, size)
+      await page.waitForSelector('.bot-card')
+      await click(page, '.bot-card-close')
+      await page.waitForFunction(() => document.querySelector('.bot-card') === null)
+      expect(await made(page)).toEqual([{ hints_seen: ['tour', 'home-wotd', 'bot-card'] }])
+      await page.close()
+    })
+
+    it('the button opens the bot\'s chat and closes the card the same way', async () => {
+      const page = await open(`user=returning&bot=1&${SEEN}`, size)
+      await page.waitForSelector('.bot-card')
+      await recordOpen(page)
+      await click(page, '.bot-card-open')
+      await page.waitForFunction(() => document.querySelector('.bot-card') === null)
+      expect(await opened(page)).toEqual(['https://t.me/riopalabras_test_bot'])
+      expect(await made(page)).toEqual([{ hints_seen: ['tour', 'home-wotd', 'bot-card'] }])
+      await page.close()
+    })
+
+    it('a person who closed it does not get it again; "Show hints again" is what brings it back', async () => {
+      const page = await open(`user=returning&bot=1&seen=tour,home-wotd,bot-card`, size)
+      await frames(page, 5)
+      expect(await box(page, '.bot-card')).toBeNull()
+      await page.close()
+    })
+
+    it('is the sixth and last step of the tour, lit on the card, with the card above it or below it, not over it; the tour then ends without closing the card', async () => {
+      const page = await open('user=new&bot=1', size)
+      await page.waitForSelector('.tour-card')
+      for (let i = 0; i < 5; i++) {
+        await frames(page)
+        await click(page, '.tour-next')
+      }
+      await frames(page)
+      expect(await texts(page, '.tour-step')).toEqual([ru.hints.tour.step(6, 6)])
+      expect(await texts(page, '.tour-card h3')).toEqual([ru.hints.tour.bot.title])
+      expect(await texts(page, '.tour-card p')).toEqual([ru.hints.tour.bot.text])
+      expect(await texts(page, '.tour-next')).toEqual([ru.hints.tour.done])
+      const target = (await box(page, '[data-hint="bot"]'))!
+      const spot = (await box(page, '.tour-spot'))!
+      const card = (await box(page, '.tour-card'))!
+      expect(near(spot, target, 3)).toBe(true)
+      expect(inside(card, size.width, size.height)).toBe(true)
+      expect(overlaps(card, target)).toBe(false)
+      expect(inside(target, size.width, size.height)).toBe(true)
+      await click(page, '.tour-next')
+      await page.waitForFunction(() => document.querySelector('.tour-card') === null)
+      expect(await made(page)).toEqual([{ hints_seen: ['tour', 'home-wotd'] }])
+      expect(await box(page, '.bot-card')).not.toBeNull()
+      await page.close()
+    })
+  })
+
   describe.each(SIZES)('Home, the tour, $width×$height', (size) => {
     const STEPS = ['tile-learn', 'tile-review', 'tile-practice', 'words', 'wotd']
     const TITLES = ['learn', 'review', 'practice', 'words', 'wotd'] as const

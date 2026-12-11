@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HINTS_SEEN_KEY, TOUR_FLAGS, hasProgress, hintSeenPatch, hintsResetPatch, homeHint, parseHintsSeen, wordQueueHint } from './hints'
+import { HINTS_SEEN_KEY, TOUR_FLAGS, botCardShown, hasProgress, hintSeenPatch, hintsResetPatch, homeHint, parseHintsSeen, reviewHint, wordQueueHint } from './hints'
 import { applySettingsPatch } from './mutations'
 import { parseSettings } from './settings'
 import { makeWord } from '../testing/makeWord'
@@ -103,5 +103,29 @@ describe('the bubble on a word\'s queue button', () => {
     expect(wordQueueHint({ word: makeWord('casa', { repetitions: 2, interval: 3 }), settings: none })).toBe(false)
     expect(wordQueueHint({ word: makeWord('casa', { isHidden: true }), settings: none })).toBe(false)
     expect(wordQueueHint({ word: makeWord('de', { pos: 'prep' }), settings: none })).toBe(false)
+  })
+})
+
+describe('the bubbles in Review and the card about the bot', () => {
+  const seenOf = (...hintsSeen: string[]) => ({ hintsSeen })
+  it('Review shows the first bubble not yet seen, one at a time, and none once both are', () => {
+    expect(reviewHint(seenOf())).toBe('review-rating')
+    expect(reviewHint(seenOf('review-rating'))).toBe('review-spacing')
+    expect(reviewHint(seenOf('review-spacing'))).toBe('review-rating')
+    expect(reviewHint(seenOf('review-rating', 'review-spacing'))).toBeNull()
+    expect(reviewHint(seenOf('tour', 'home-wotd', 'word-queue'))).toBe('review-rating') // the other hints do not count for these
+  })
+
+  it('seeing a bubble adds only its own id to the list and keeps the rest', () => {
+    expect(hintSeenPatch(seenOf('tour'), 'review-rating')).toEqual({ hints_seen: ['tour', 'review-rating'] })
+    expect(hintSeenPatch(seenOf('review-rating'), 'review-rating')).toBeNull()
+  })
+
+  it('the card about the bot is shown until it is closed, and "Show hints again" brings it back', () => {
+    expect(botCardShown(seenOf())).toBe(true)
+    expect(botCardShown(seenOf('tour', 'home-wotd'))).toBe(true) // the tour does not close it
+    expect(botCardShown(seenOf('bot-card'))).toBe(false)
+    expect(hintSeenPatch(seenOf('tour'), 'bot-card')).toEqual({ hints_seen: ['tour', 'bot-card'] })
+    expect(hintsResetPatch()).toEqual({ hints_seen: null })
   })
 })

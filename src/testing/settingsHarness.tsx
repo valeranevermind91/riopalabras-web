@@ -201,6 +201,7 @@ export function Harness() {
   if (loaded && needsOnboarding(settings)) return <Onboarding data={data} queue={queue} mode="first" registerBack={registerBack} />
   return (
     <HomeScreen
+      botUrl={new URLSearchParams(location.search).get('bot') === '1' ? 'https://t.me/riopalabras_test_bot' : null} // the card about the bot only where a test asks for it (?bot=1): the real address would make every test depend on the environment
       auth={{ status: 'no-telegram' }}
       data={loaded && params.get('ready') === '1' ? ({ status: 'ready', data: { ...(data as object), words, degraded: [], retryDegraded: () => {} } } as never) : { status: 'loading' }}
       onLearn={() => void taps.push('learn')}

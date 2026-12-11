@@ -5,10 +5,25 @@ import { ru } from './strings.ru'
 
 // The words of the one-time hints (data/hints.ts). The Russian is the owner's, word for word; the English is drafted to match.
 
+describe('the card about the bot and the bubbles in Review', () => {
+  it('say, in Russian, what the owner wrote (the second bubble is in «вы»)', () => {
+    expect(ru.hints.tour.bot).toEqual({ title: 'Слово голосом', text: 'Не знаете, как сказать по-испански? Скажите боту по-русски, голосом или текстом: он покажет перевод и добавит слово в изучение.' })
+    expect(ru.home.botCard.text).toBe('Скажите боту слово по-русски — оно попадет в изучение')
+    expect(ru.hints.reviewRating).toBe('Оцените, насколько хорошо вы помнили слово — от этого зависит, когда оно вернется.')
+    expect(ru.hints.reviewSpacing).toBe('Слово лучше всего запоминается, если повторить его как раз тогда, когда начинаете забывать. Поэтому трудные слова будут приходить чаще, а знакомые — все реже.')
+  })
+
+  it('say the same in English, and none of them mentions a limit', () => {
+    expect(en.hints.reviewRating).toBe('Rate how well you remembered the word — that decides when it comes back.')
+    expect(en.hints.reviewSpacing).toContain('hard words come back more often')
+    for (const text of [en.hints.tour.bot.text, en.home.botCard.text, ru.hints.tour.bot.text, ru.home.botCard.text]) expect(text).not.toMatch(/\d|limit|лимит|в день|a day/i)
+  })
+})
+
 describe('the tour', () => {
-  it('has the five steps, in this order: Learn, Review, Practice, the Words button at the top, the Word of the day', () => {
-    expect(TOUR_STEPS.map((s) => s.id)).toEqual(['learn', 'review', 'practice', 'words', 'wotd'])
-    expect(TOUR_STEPS.map((s) => s.target)).toEqual(['tile-learn', 'tile-review', 'tile-practice', 'words', 'wotd'])
+  it('has the six steps, in this order: Learn, Review, Practice, the Words button at the top, the Word of the day, the card about the bot (left out where there is no card)', () => {
+    expect(TOUR_STEPS.map((s) => s.id)).toEqual(['learn', 'review', 'practice', 'words', 'wotd', 'bot'])
+    expect(TOUR_STEPS.map((s) => s.target)).toEqual(['tile-learn', 'tile-review', 'tile-practice', 'words', 'wotd', 'bot'])
   })
 
   it('says, in Russian, what the owner wrote', () => {

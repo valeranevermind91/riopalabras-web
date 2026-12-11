@@ -37,6 +37,8 @@ export const en = {
     queuedTile: (n: number) => `queued: ${n}`,
     gotIt: 'Got it',
     wordQueue: 'Want to learn this word? Add it — it will show up in Learn before the others',
+    reviewRating: 'Rate how well you remembered the word — that decides when it comes back.',
+    reviewSpacing: "A word sticks best when you repeat it just as you start to forget it. That's why hard words come back more often, and familiar ones less and less.",
     homeWotd: 'A new local word every day, just to get acquainted. To learn words, go to Learn',
     tour: {
       label: 'A quick tour of the app',
@@ -49,6 +51,7 @@ export const en = {
       practice: { title: 'Practice', text: 'Exercises on words you have already learned.' },
       words: { title: 'Words', text: 'All the words, with search. You can add a word of your own here too.' },
       wotd: { title: 'Word of the day', text: 'A new local word every day, just to get acquainted.' },
+      bot: { title: 'A word by voice', text: "Don't know how to say something in Spanish? Tell the bot in Russian, by voice or in text: it will show the translation and add the word to your learning." },
     },
   },
 
@@ -60,6 +63,8 @@ export const en = {
     learnCapReached: 'More tomorrow',
     learnGoalOff: 'Daily goal is 0',
     learnPoolEmpty: 'No new words available',
+    // the card that tells people about the bot (the quick word): the line, the button that opens the bot's chat, and the name of the close button
+    botCard: { text: 'Tell the bot a word in Russian — it goes straight into your learning', open: 'Open the bot', close: 'Close' },
     reviewWithCount: (n: number) => `Review due words (${n})`,
     reviewNothingDue: 'Nothing to review',
     degradedTables: { user_favorites: 'learning queue', user_hidden_words: 'hidden words' } as Record<string, string>,

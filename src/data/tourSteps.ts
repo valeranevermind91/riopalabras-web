@@ -5,6 +5,7 @@ export const TOUR_STEPS = [
   { id: 'practice', target: 'tile-practice' },
   { id: 'words', target: 'words' },
   { id: 'wotd', target: 'wotd' },
+  { id: 'bot', target: 'bot' },
 ] as const
 
 export type TourStepId = (typeof TOUR_STEPS)[number]['id']

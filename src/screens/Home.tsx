@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { BotCard } from '../components/BotCard'
 import { HintBubble } from '../components/HintBubble'
 import { Tour } from '../components/Tour'
 import { UnsavedNotice } from '../components/UnsavedNotice'
@@ -15,7 +16,7 @@ import { learnedTodayKeys, tomorrowPreview } from '../data/dayEnd'
 import { WHATS_NEW, hasUnreadNews, type NewsEntry } from '../data/whatsNew'
 import { wordKey } from '../data/words'
 import { waitingStars } from '../data/starred'
-import { TOUR_FLAGS, hintSeenPatch, homeHint, type HomeHint } from '../data/hints'
+import { TOUR_FLAGS, botCardShown, hintSeenPatch, homeHint, type HomeHint } from '../data/hints'
 import { saveSetting } from '../data/settingsActions'
 import { activityDots } from '../data/streakDots'
 import type { Word } from '../data/types'
@@ -23,6 +24,8 @@ import type { DataState, UserData } from '../data/useUserData'
 import { wordOfTheDay, type WordOfTheDay } from '../data/wordOfDay'
 import type { WriteQueue } from '../data/writeQueue'
 import type { AuthState } from '../lib/auth'
+import { botLink } from '../lib/botLink'
+import { openInTelegram } from '../lib/links'
 import { haptic } from '../lib/telegram'
 import { useDueClock } from '../lib/useDueClock'
 import { strings } from '../strings'
@@ -45,6 +48,8 @@ interface HomeScreenProps {
   onTopics?: () => void
   /** Opens Settings (theme, daily goal, translation, About, and Debug for those allowed). */
   onSettings?: () => void
+  /** The bot's address (botLink of VITE_BOT_USERNAME). Without a usable one there is no card about the bot. */
+  botUrl?: string | null
   /** The "What's new" entries, for a test; the real ones otherwise. */
   news?: readonly NewsEntry[]
   queue: WriteQueue | null
@@ -58,7 +63,7 @@ interface HomeScreenProps {
   onTourEnd?: () => void
 }
 
-export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze, onMatchingToday, onClozeToday, onWords, onTopics, onSettings, news = WHATS_NEW, onOpenWord, queue, metrics, activity = null, now: nowProp, replayTour = false, onTourEnd }: HomeScreenProps) {
+export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze, onMatchingToday, onClozeToday, onWords, onTopics, onSettings, botUrl = botLink(import.meta.env.VITE_BOT_USERNAME), news = WHATS_NEW, onOpenWord, queue, metrics, activity = null, now: nowProp, replayTour = false, onTourEnd }: HomeScreenProps) {
   // The time the counts are taken at: when Home is shown (it remounts on navigation), so "due" and "today" are never stale. A word rated Again is
   // due in ten minutes and the Review count does not hold it until then (Review would not hand it out): so that the number does not stay as it
   // was while Home stays open, the counts are taken again the moment the next such word comes due, and when the app comes back to the foreground
@@ -149,6 +154,16 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
   }
   const wotdBubbleShown = useCallback(() => markSeen('home-wotd'), [data, queue]) // eslint-disable-line react-hooks/exhaustive-deps -- markSeen reads the latest settings itself
   const closeWotdBubble = useCallback(() => setHint(null), [])
+  // The card about the bot: it goes for good when it is closed, and when its button is pressed (the person has seen what it was for); it leaves the screen at once, the write follows.
+  const [botClosed, setBotClosed] = useState(false)
+  const closeBotCard = () => {
+    setBotClosed(true)
+    markSeen('bot-card')
+  }
+  const openBot = (url: string) => {
+    if (!openInTelegram(url)) window.open(url, '_blank', 'noopener')
+    closeBotCard()
+  }
   const endTour = () => {
     setHint(null)
     markSeen(...TOUR_FLAGS)
@@ -199,6 +214,7 @@ export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze,
 
           {wotd && <WordOfTheDayRow wotd={wotd} onOpen={onOpenWord} />}
           {onTopics && <TopicsRow onOpen={onTopics} />}
+          {botUrl && botCardShown(data.data.settings) && !botClosed && <BotCard onOpen={() => openBot(botUrl)} onClose={closeBotCard} />}
           <div className="home-spacer" />
 
           <div className="home-actions">

@@ -1,17 +1,20 @@
 import { canStar } from './starred'
 import type { SettingsPatch, UserSettings, Word } from './types'
 
-// The one-time hints: the coach-mark tour on Home (new people), the bubble on Home's Word of the day row (people who already learn), and the bubble on a word's "add to the
-// learning queue" button. What was shown is remembered in one key of the settings blob, a list of ids (like whats_new_seen): it follows the account across devices, and
+// The one-time hints: the coach-mark tour on Home (new people), the bubble on Home's Word of the day row (people who already learn), the bubble on a word's "add to the
+// learning queue" button, and the two bubbles on the rating buttons in Review. What was shown is remembered in one key of the settings blob, a list of ids (like whats_new_seen): it follows the account across devices, and
 // "Show hints again" in Settings removes the key.
 
 /** The settings-blob key: a list of the ids below (and any a later version adds; they are kept). */
 export const HINTS_SEEN_KEY = 'hints_seen'
 
-export type HintId = 'tour' | 'home-wotd' | 'word-queue'
+export type HintId = 'tour' | 'home-wotd' | 'word-queue' | 'review-rating' | 'review-spacing' | 'bot-card'
 
 /** What the tour covers: seeing or skipping it also counts as seeing the bubble on the Word of the day, which it already explained. */
 export const TOUR_FLAGS: readonly HintId[] = ['tour', 'home-wotd']
+
+/** Whether Home still shows the card about the bot: until it was closed or its button pressed (it is written the same way as a hint seen, and "Show hints again" brings it back). */
+export const botCardShown = (settings: Pick<UserSettings, 'hintsSeen'>): boolean => !seen(settings, 'bot-card')
 
 /** The ids in the blob's value, once each; anything that is not a list of strings is none. */
 export function parseHintsSeen(value: unknown): readonly string[] {
@@ -45,6 +48,13 @@ export function homeHint({ words, settings, replay }: { words: readonly Pick<Wor
   if (!hasProgress(words)) return 'tour'
   return seen(settings, 'home-wotd') ? null : 'wotd'
 }
+
+/** The two bubbles on the rating buttons in Review, in the order they come: what the buttons are for, then why the words come back when they do. */
+export const REVIEW_HINTS = ['review-rating', 'review-spacing'] as const
+export type ReviewHint = (typeof REVIEW_HINTS)[number]
+
+/** The first of the Review bubbles the person has not seen (one at a time; the next comes on the next card), or null when they have seen both. */
+export const reviewHint = (settings: Pick<UserSettings, 'hintsSeen'>): ReviewHint | null => REVIEW_HINTS.find((id) => !seen(settings, id)) ?? null
 
 /** Whether a word's page shows the bubble on its queue button: the button is there (a word Learn can still teach, not queued yet) and the bubble has not been shown. */
 export const wordQueueHint = ({ word, settings }: { word: Word; settings: Pick<UserSettings, 'hintsSeen'> }): boolean => canStar(word) && !word.isFavorite && !seen(settings, 'word-queue')

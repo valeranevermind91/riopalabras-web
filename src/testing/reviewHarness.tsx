@@ -69,6 +69,7 @@ export function Harness({ extra = [] }: { extra?: readonly Word[] }) {
   if (screen === 'review') return <ReviewScreen data={data} queue={queue} metrics={null} onHome={() => setScreen('home')} onLearn={() => {}} />
   return (
     <HomeScreen
+      botUrl={new URLSearchParams(location.search).get('bot') === '1' ? 'https://t.me/riopalabras_test_bot' : null} // the card about the bot only where a test asks for it (?bot=1): the real address would make every test depend on the environment
       auth={{ status: 'no-telegram' }}
       data={{ status: 'ready', data: { ...(data as object), words, degraded: notice ? ['user_hidden_words'] : [], retryDegraded: () => {} } } as never}
       onLearn={() => {}}

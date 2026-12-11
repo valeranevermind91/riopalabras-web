@@ -4055,3 +4055,80 @@ mark {
   text-overflow: clip;
   white-space: normal;
 }
+
+/* The card about the bot on Home (BotCard.tsx): soft teal, so it reads as a suggestion and not as one more row of the list above it. */
+.bot-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 12px 44px 12px 12px;
+  border: 1px solid var(--teal-soft-border);
+  border-radius: var(--radius-card);
+  background: var(--teal-soft);
+  color: var(--text);
+}
+
+.bot-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--teal-on-soft);
+}
+
+.bot-card-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.bot-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.bot-card-text {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.bot-card-open {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--teal);
+  color: var(--teal-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bot-card-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bot-card-open:focus-visible,
+.bot-card-close:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}

@@ -308,6 +308,86 @@ describe.skipIf(!CHROME)('the Review session limit', () => {
       await page.close()
     }, 180_000)
   })
+  describe('the one-time bubbles on the rating buttons', () => {
+    const bubble = (page: Page) => page.$$eval('.hint-bubble p', (els) => els.map((e) => e.textContent))
+    const startReview = async (page: Page) => {
+      await page.click('[data-tile="review"]')
+      await page.waitForSelector('.flip')
+    }
+    it.each(['en', 'ru'] as const)('%s: the first answer shows what the buttons are for, the next card shows why words come back when they do, the third shows nothing; each is written as seen', async (language) => {
+      const t = (language === 'en' ? en : ru).hints
+      const page = await open('due=5', language === 'ru' ? 'ru' : undefined)
+      await startReview(page)
+      expect(await bubble(page)).toEqual([]) // nothing before the answer is up
+      await page.click('.flip')
+      await page.waitForSelector('.hint-bubble')
+      expect(await bubble(page)).toEqual([t.reviewRating])
+      await page.click('.rate-good') // any tap closes it, and the rating still happens
+      await page.waitForFunction(() => document.querySelector('.review-count')?.textContent?.startsWith('2') === true)
+      expect(await bubble(page)).toEqual([]) // the answer is not up yet
+      await page.click('.flip')
+      await page.waitForSelector('.hint-bubble')
+      expect(await bubble(page)).toEqual([t.reviewSpacing])
+      await page.click('.rate-good')
+      await page.waitForFunction(() => document.querySelector('.review-count')?.textContent?.startsWith('3') === true)
+      await page.click('.flip')
+      await page.waitForSelector('.rating:not(.is-hidden) .rate-good')
+      expect(await bubble(page)).toEqual([])
+      const written = await page.evaluate(() => (window as never as { __sent: { settings: Record<string, unknown>[] } }).__sent.settings.filter((p) => 'hints_seen' in p).map((p) => p.hints_seen))
+      expect(written.at(-1)).toEqual(['review-rating', 'review-spacing'])
+      await page.close()
+    }, 60_000)
+
+    it('the bubble is above the buttons at 320 x 568, inside the screen, and does not stop the rating', async () => {
+      const page = await open('due=5')
+      await page.setViewport({ width: 320, height: 568, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+      await startReview(page)
+      await page.click('.flip')
+      await page.waitForSelector('.hint-bubble')
+      const box = await page.evaluate(() => {
+        const b = document.querySelector('.hint-bubble')!.getBoundingClientRect()
+        const r = document.querySelector('.rate-row')!.getBoundingClientRect()
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, rowTop: r.top }
+      })
+      expect(box.left).toBeGreaterThanOrEqual(0)
+      expect(box.right).toBeLessThanOrEqual(320)
+      expect(box.top).toBeGreaterThanOrEqual(0)
+      expect(box.bottom).toBeLessThanOrEqual(box.rowTop)
+      await page.close()
+    }, 60_000)
+  })
+
+  // The label under each rating button is one line at the smallest phone, whatever it says: the longest of each kind is put in every button and measured.
+  it.each(['en', 'ru'] as const)('%s, 320 x 568: the longest "when it comes back" label of every kind fits one line inside its button', async (language) => {
+    const page = await open('due=5', language === 'ru' ? 'ru' : undefined)
+    await page.setViewport({ width: 320, height: 568, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+    await page.click('[data-tile="review"]')
+    await page.waitForSelector('.flip')
+    await page.click('.flip')
+    await page.waitForSelector('.rating:not(.is-hidden) .rate-good')
+    const w = (language === 'en' ? en : ru).interval.when
+    const labels = [w.minutes(10), w.tomorrow, w.days(13), w.days(12), w.weeks(8), w.months(9)]
+    const measured = await page.evaluate((all) => {
+      const out: { label: string; lines: number; inside: boolean }[] = []
+      for (const label of all) {
+        for (const small of document.querySelectorAll<HTMLElement>('.rate-interval')) small.textContent = label
+        for (const small of document.querySelectorAll<HTMLElement>('.rate-interval')) {
+          const button = small.closest('button')!.getBoundingClientRect()
+          const box = small.getBoundingClientRect()
+          const range = document.createRange()
+          range.selectNodeContents(small)
+          out.push({ label, lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size, inside: box.left >= button.left - 0.5 && box.right <= button.right + 0.5 })
+        }
+      }
+      return out
+    }, labels)
+    for (const m of measured) {
+      expect(m.lines, m.label).toBe(1)
+      expect(m.inside, m.label).toBe(true)
+    }
+    await page.close()
+  }, 60_000)
+
   // The legend under the four rating buttons costs the card some height. At the smallest phone (320 x 568) it must still fit the screen: no scrolling, the card still tall enough to read.
   it.each(['en', 'ru'] as const)('%s, 320 x 568: the legend under the rating buttons fits in the screen, in two lines at most, and the card keeps its room', async (language) => {
     const page = await open('due=5', language === 'ru' ? 'ru' : undefined)

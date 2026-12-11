@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { HintBubble } from '../components/HintBubble'
 import { RatingButtons } from '../components/RatingButtons'
 import { ReviewCard } from '../components/ReviewCard'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { UnsavedNotice } from '../components/UnsavedNotice'
 import { buildReviewSession, createRater, dueWords, requeueAgain, withUpdate } from '../data/review'
+import { hintSeenPatch, reviewHint } from '../data/hints'
 import type { MetricsRecorder } from '../data/metrics'
+import { saveSetting } from '../data/settingsActions'
 import type { ReviewLog } from '../data/reviewLog'
 import type { UserData } from '../data/useUserData'
 import type { WriteQueue } from '../data/writeQueue'
@@ -34,6 +37,17 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
   const [revealed, setRevealed] = useState(false)
   const [completed, setCompleted] = useState(false)
   const ratedIndex = useRef(-1)
+  // The one-time bubbles on the rating buttons: one per card (the first unseen one, from the person's settings), shown when the answer is up and counted as seen when it is closed, which
+  // any tap does, the rating included. `hintClosedAt` is the card it was closed on, so the second bubble waits for the next card and does not follow the first at once.
+  const [hintClosedAt, setHintClosedAt] = useState(-1)
+  const hint = revealed && !completed && hintClosedAt !== index ? reviewHint(data.settings) : null
+  const closeHint = () => {
+    if (hint) {
+      const patch = hintSeenPatch(data.getSettings(), hint)
+      if (patch) saveSetting(patch, { applySettings: data.applySettings, queue })
+    }
+    setHintClosedAt(index)
+  }
   // The review log: this session's id (a new one when "Continue" starts the next session), and when the card now in front of the user appeared.
   const [sessionId, setSessionId] = useState(() => reviewLog?.startSession() ?? null)
   const timer = useCardTimer() // the time on a card: null if the app was away meanwhile or it took over a minute (see cardTimer.ts)
@@ -111,6 +125,7 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
     setCompleted(false)
     ratedIndex.current = -1
     ratedInSession.current = new Set()
+    setHintClosedAt(-1)
   }
 
   const header = <ScreenHeader title={strings.review.title} onBack={onBack} />
@@ -201,6 +216,7 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
       </div>
 
       <RatingButtons word={word} onRate={onRate} hidden={!revealed} />
+      {hint && <HintBubble target="rating" placement="above" text={hint === 'review-rating' ? strings.hints.reviewRating : strings.hints.reviewSpacing} onDismiss={closeHint} />}
     </main>
   )
 }

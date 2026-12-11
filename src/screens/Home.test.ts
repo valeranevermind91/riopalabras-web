@@ -1126,3 +1126,33 @@ describe('the topics row (topic_sets flag)', () => {
     expect(render({ onOpenWord: () => {}, onTopics: () => {} }, real).match(/class="wotd"/g)).toHaveLength(1)
   })
 })
+
+describe('the card about the bot', () => {
+  const settingsSeen = (...seen: string[]) => ({ hints_seen: seen })
+  it('is not there without a usable bot address (the row is left out, as the link is in Settings)', () => {
+    expect(render({ botUrl: null }, real)).not.toContain('bot-card')
+  })
+
+  it('is there from the first day, once the data is, after the word of the day and before the spacer, as one block with a button and a close button', () => {
+    setLanguage('en')
+    const html = render({ botUrl: 'https://t.me/riopalabras_bot', onOpenWord: () => {}, onTopics: () => {} }, real)
+    const order = ['class="wotd"', 'topics-row', 'class="bot-card"', 'class="home-spacer"'].map((c) => html.indexOf(c))
+    expect(order.every((i) => i >= 0), JSON.stringify(order)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(html).toContain('data-hint="bot"')
+    expect(html).toContain('Tell the bot a word in Russian — it goes straight into your learning')
+    expect(html).toMatch(/<button[^>]*class="bot-card-open"[^>]*>Open the bot<\/button>/)
+    expect(html).toMatch(/<button[^>]*class="bot-card-close"[^>]*aria-label="Close"/)
+  })
+
+  it('is gone for a person who closed it', () => {
+    expect(render({ botUrl: 'https://t.me/riopalabras_bot' }, real, settingsSeen('bot-card'))).not.toContain('bot-card')
+    expect(render({ botUrl: 'https://t.me/riopalabras_bot' }, real, settingsSeen('tour', 'home-wotd'))).toContain('class="bot-card"')
+  })
+
+  it('says its line in Russian', () => {
+    setLanguage('ru')
+    expect(render({ botUrl: 'https://t.me/riopalabras_bot' }, real)).toContain('Скажите боту слово по-русски — оно попадет в изучение')
+    setLanguage('en')
+  })
+})
