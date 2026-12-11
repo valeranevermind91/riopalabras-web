@@ -3818,3 +3818,240 @@ mark {
   font-weight: 800;
   color: var(--text-2);
 }
+
+/* ---- Topic sets (behind the topic_sets flag): the row on Home, the list of topics, one topic ---- */
+
+/* The row under the word of the day: the same white row, with a teal icon and a title in the interface face. */
+.topics-row {
+  margin-top: 8px;
+}
+
+.topics-row-icon {
+  background: var(--teal-soft);
+  color: var(--teal-on-soft);
+}
+
+.topics-row-title {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.topics {
+  gap: 12px;
+}
+
+.topics-intro,
+.topics-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 14px 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 80ms ease, opacity 80ms ease;
+}
+
+.topic-card:active {
+  transform: scale(0.985);
+  opacity: 0.82;
+}
+
+.topic-card:focus-visible,
+.topic-add:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.topic-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  color: var(--teal-on-soft);
+}
+
+.topic-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.topic-card-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.topic-card-sub {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.topic-bar {
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-soft);
+}
+
+.topic-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+.topic-chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted-2);
+}
+
+.topic {
+  gap: 12px;
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topic-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.topic-add-all {
+  width: 100%;
+}
+
+.topic-note {
+  margin: -2px 0 2px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.topic-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.topic-item-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.topic-item-line {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.topic-item-example {
+  color: var(--muted-2);
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+.topic-add {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--teal-soft-border, var(--border-soft));
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-on-soft);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.topic-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.topic-state.is-queued {
+  color: var(--teal-on-soft);
+}
+
+.topic-confirm .form-actions {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* a long topic name wraps beside the Back link, never under it */
+.topics .back-link,
+.topic .back-link {
+  white-space: nowrap;
+}
+
+/* a phrase is the whole row: its headword wraps instead of being cut, and the kind tag drops under it when there is no room */
+.topic-item .word-row-top {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.topic-item .word-row-head {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}

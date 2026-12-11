@@ -119,6 +119,52 @@ export const en = {
     signInRejected: "Your progress can't be saved: the sign-in was refused. Retry, or close and reopen the app to sign in again.",
   },
 
+  // Topic sets (behind the topic_sets flag): words and phrases by situation, opened from a row on Home.
+  topics: {
+    rowLabel: 'New · Topics',
+    rowTitle: 'Words and phrases by situation',
+    rowAria: 'New: topics. Words and phrases by situation',
+    title: 'Topics',
+    intro: 'Words and phrases for life in Uruguay. Add what you need now: they arrive at your usual pace, together with the rest.',
+    loading: 'Loading topics…',
+    loadFailed: "Couldn't load the topics. Check your connection and try again.",
+    summary: (words: number, phrases: number, learned: number) =>
+      `${words} ${plural(words, { one: 'word', other: 'words' })} · ${phrases} ${plural(phrases, { one: 'phrase', other: 'phrases' })}${learned > 0 ? ` · learned ${learned}` : ''}`,
+    openTopic: (name: string) => `Open topic: ${name}`,
+    progress: (learned: number, total: number) => `Learned ${learned} of ${total}`,
+    // the chips at the top of a topic: a count, then what it counts
+    chips: {
+      learned: (n: number) => `${n} learned`,
+      learning: (n: number) => `${n} learning`,
+      queued: (n: number) => `${n} queued`,
+      new: (n: number) => `${n} new`,
+    },
+    segmentsLabel: 'Words or phrases',
+    segments: { words: 'Words', phrases: 'Phrases' },
+    addAll: (n: number) => `Add all new (${n})`,
+    allAdded: 'Everything here is added',
+    wordsNote: (goal: number) => (goal > 0 ? `They join the learning queue and are taught at your pace: ${goal} new words a day, together with the rest.` : 'They join the learning queue. Your daily goal is off, so Learn gives no new words until you turn it on.'),
+    phrasesNote: 'Phrases are saved as your own words: you can edit and delete them.',
+    add: '+ Add',
+    addAria: (head: string) => `Add ${head} to the learning queue`,
+    state: { learned: 'Learned', learning: 'Learning', queued: 'Queued' },
+    kind: { phrase: 'phrase', expression: 'expression', idiom: 'idiom' } as Record<string, string>,
+    addedNote: (n: number) => `Added to the learning queue: ${n}`,
+    confirm: {
+      wordsTitle: (n: number) => `Add ${n} ${plural(n, { one: 'word', other: 'words' })}?`,
+      phrasesTitle: (n: number) => `Add ${n} ${plural(n, { one: 'phrase', other: 'phrases' })}?`,
+      // `time` is "about 3 days" / "about 2 weeks", or null when the daily goal is off
+      wordsBody: (goal: number, perDay: number, time: string | null) =>
+        time === null
+          ? 'They join the learning queue, the most useful for this situation first. Your daily goal is off, so nothing will be taught until you turn it on in Settings.'
+          : `They join the learning queue, the most useful for this situation first. You learn ${goal} new words a day, up to ${perDay} of them from the ones you added, so it will take ${time}. You can change your goal in Settings.`,
+      phrasesBody: 'They are saved as your own words and join the learning queue, the most useful first. You can edit or delete them at any time.',
+      about: (n: number, unit: 'days' | 'weeks') => (unit === 'days' ? `about ${n} ${plural(n, { one: 'day', other: 'days' })}` : `about ${n} ${plural(n, { one: 'week', other: 'weeks' })}`),
+      cancel: 'Cancel',
+      ok: 'Add',
+    },
+  },
+
   // The Words screen: browse, search and manage the dictionary. English chrome.
   words: {
     title: 'Words',
