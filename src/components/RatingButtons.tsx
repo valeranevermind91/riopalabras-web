@@ -1,5 +1,5 @@
 import type { Word } from '../data/types'
-import { formatWhen, previewInterval } from '../sm2/sm2'
+import { formatWhen, previewInterval, RELEARN_MINUTES } from '../sm2/sm2'
 import { strings } from '../strings'
 
 /** The four ratings. The labels are read when the buttons are drawn (not once at load), so they follow the interface language. */
@@ -25,6 +25,29 @@ export function RatingButtons({ word, onRate, hidden = false }: { word: Word; on
         ))}
       </div>
       <p className="rating-guide">{strings.review.ratingGuide}</p>
+    </div>
+  )
+}
+
+/**
+ * The two answers on a word that is back after an Again, in place of the four ratings, with a line that says why they differ. «Еще раз» says when the word comes back: at the
+ * end of this session (`comesBack`), or in ten minutes once it has had its turns here.
+ */
+export function RecheckButtons({ comesBack, onAnswer, hidden = false }: { comesBack: boolean; onAnswer: (remembered: boolean) => void; hidden?: boolean }) {
+  const t = strings.review.recheck
+  return (
+    <div className={hidden ? 'rating is-hidden' : 'rating'} aria-hidden={hidden || undefined} inert={hidden || undefined}>
+      <p className="rating-recheck">{t.note}</p>
+      <div className="rate-row is-two">
+        <button type="button" className="rate-btn rate-again" onClick={() => onAnswer(false)}>
+          <span className="rate-label">{t.again}</span>
+          <small className="rate-interval">{comesBack ? t.atEnd : t.inMinutes(RELEARN_MINUTES)}</small>
+        </button>
+        <button type="button" className="rate-btn rate-good" onClick={() => onAnswer(true)}>
+          <span className="rate-label">{t.remember}</span>
+          <small className="rate-interval">{formatWhen(1)}</small>
+        </button>
+      </div>
     </div>
   )
 }

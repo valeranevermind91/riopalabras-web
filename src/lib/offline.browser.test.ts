@@ -153,7 +153,7 @@ describe.skipIf(!CHROME)('with the network gone', () => {
         return { interval: row.interval, repetitions: row.repetitions, easeFactor: row.easeFactor, nextReview: row.nextReview.getTime() }
       }, word)
 
-    it('the button says 10 min, and the word comes back at the end of the same session once; a second Again lets it leave, its ten minutes already set', async () => {
+    it('the button says 10 min, and the word comes back at the end of the same session, checked with two answers; «Once more» twice and it leaves, never penalised again', async () => {
       const { page } = await open('review', false) // the network is down: every write waits in the queue, where it can be read
       await page.waitForSelector('.flip')
       expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['10 min', '4 days', '8 days', '10 days']) // the others preview from interval 3, ease 2.5
@@ -176,20 +176,25 @@ describe.skipIf(!CHROME)('with the network gone', () => {
       expect(await counter(page)).toBe('7 / 7')
       expect(await headword(page)).toBe(word) // and then it is back, last
 
-      // this time its buttons preview from repetitions 1 at the lowered ease
+      // back after its Again, it is checked with two answers, not rated: nothing it answers takes the ease down again
       await page.click('.flip')
       await page.waitForSelector('.rating:not(.is-hidden) .rate-again')
-      expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['10 min', 'tomorrow', '2 days', '3 days'])
+      expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['end of session', 'tomorrow'])
 
-      await page.click('.rate-again') // Again a second time: it leaves the session (a word returns once), and the session is over
+      await rate(page, 'again') // «Once more»: it comes back a third time, and nothing is written
+      expect(await counter(page)).toBe('8 / 8')
+      expect(await progressOf(page, word)).toEqual(first)
+
+      await page.click('.flip')
+      await page.waitForSelector('.rating:not(.is-hidden) .rate-again')
+      expect(await page.$$eval('.rate-btn .rate-interval', (els) => els.map((e) => e.textContent))).toEqual(['in 10 min', 'tomorrow'])
+      await page.click('.rate-again') // it has had its turns: it leaves, and the session is over
       await page.waitForSelector('.post-batch')
-      expect(await page.$('.review-count')).toBeNull() // no 8 / 8
-      const second = await progressOf(page, word)
-      expect(second).toMatchObject({ interval: 0, repetitions: 1 }) // still relearning, not forgotten: it was scheduled again
-      expect(second.easeFactor).toBeLessThan(first.easeFactor) // and the ease kept dropping from the lowered value, not from the snapshot's 2.5
-      expect(second.easeFactor).toBeCloseTo(1.86, 2) // 2.5 → 2.18 → 1.86
-      const wait2 = second.nextReview - Date.now()
-      expect(wait2).toBeGreaterThan(9 * 60 * 1000) // its ten minutes, so it comes back on its own in a later session
+      expect(await page.$('.review-count')).toBeNull() // no 9 / 9
+      const last = await progressOf(page, word)
+      expect(last).toMatchObject({ interval: 0, repetitions: 1, easeFactor: first.easeFactor }) // still relearning, and not penalised again: only its date moved
+      const wait2 = last.nextReview - Date.now()
+      expect(wait2).toBeGreaterThan(9 * 60 * 1000) // the ten minutes the button said
       expect(wait2).toBeLessThanOrEqual(10 * 60 * 1000)
       await page.close()
     }, 60_000)

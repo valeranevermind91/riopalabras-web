@@ -131,6 +131,63 @@ describe.skipIf(!CHROME)('the Review session limit', () => {
     await page.close()
   }, 120_000)
 
+  describe('a word that is back after «Снова»', () => {
+    const buttons = (page: Page) => page.$$eval('.rating .rate-btn', (els) => els.map((e) => `${e.querySelector('.rate-label')!.textContent} | ${e.querySelector('.rate-interval')!.textContent}`))
+    const reveal = async (page: Page) => {
+      await page.click('.flip')
+      await page.waitForSelector('.rating:not(.is-hidden)')
+    }
+
+    it('has two answers and a line saying why; «Еще раз» brings it back once more, and on the third showing says ten minutes and lets it go', async () => {
+      const page = await open('due=1', 'ru')
+      await page.setViewport({ width: 320, height: 568, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+      await page.click('[data-tile="review"]')
+      await page.waitForSelector('.flip')
+      await reveal(page)
+      expect(await page.$$eval('.rating .rate-btn', (els) => els.length)).toBe(4)
+      await rate(page, 'again')
+
+      expect(await counter(page)).toBe('2 / 2')
+      await reveal(page)
+      expect(await page.$eval('.rating-recheck', (e) => e.textContent)).toBe('Это слово вы уже отметили как незнакомое. Теперь просто проверьте себя: помните его?')
+      expect(await buttons(page)).toEqual(['Еще раз | в конце занятия', 'Помню | завтра'])
+      expect(await page.$('.hint-bubble'), 'the bubbles are about the four buttons').toBeNull()
+      expect(await page.$('.rating-guide')).toBeNull()
+      // fits the smallest screen: nothing scrolls sideways, both buttons inside it, and the card still has room
+      const box = await page.evaluate(() => ({
+        wide: document.documentElement.scrollWidth,
+        bottom: Math.max(...Array.from(document.querySelectorAll('.rating .rate-btn'), (e) => e.getBoundingClientRect().bottom)),
+        card: document.querySelector('.review-slot')!.getBoundingClientRect().height,
+      }))
+      expect(box.wide).toBe(320)
+      expect(box.bottom).toBeLessThanOrEqual(568)
+      expect(box.card).toBeGreaterThan(250)
+      await rate(page, 'again')
+
+      expect(await counter(page)).toBe('3 / 3')
+      await reveal(page)
+      expect(await buttons(page)).toEqual(['Еще раз | через 10 мин', 'Помню | завтра'])
+      await page.click('.rate-again')
+      await page.waitForSelector('.post-batch')
+      await page.close()
+    }, 120_000)
+
+    it('«Помню» ends it: the word leaves the session and the next card has four buttons again', async () => {
+      const page = await open('due=2')
+      await page.click('[data-tile="review"]')
+      await page.waitForSelector('.flip')
+      await rate(page, 'again')
+      await rate(page, 'good')
+      expect(await counter(page)).toBe('3 / 3')
+      await reveal(page)
+      expect(await buttons(page)).toEqual(['Once more | end of session', 'I remember | tomorrow'])
+      await page.click('.rate-good')
+      await page.waitForSelector('.post-batch')
+      expect((await postBatch(page)).title).toBe(en.review.allCaughtUp)
+      await page.close()
+    }, 120_000)
+  })
+
   it('a backlog of fewer than 20 behaves as it always did: every due word, then "All caught up"', async () => {
     const page = await open('due=12')
     expect(await tile(page)).toBe(12)
@@ -144,22 +201,22 @@ describe.skipIf(!CHROME)('the Review session limit', () => {
     await page.close()
   }, 120_000)
 
-  it('rating Again over and over ends at 40 cards, and says nothing about a ceiling; the words left over are still due', async () => {
+  it('rating Again over and over ends at 60 cards, and says nothing about a ceiling; the words left over are still due', async () => {
     const page = await open('due=30')
     await page.click('[data-tile="review"]')
     await page.waitForSelector('.flip')
     expect(await counter(page)).toBe('1 / 20')
     const shown = await playSession(page, 'again')
-    expect(shown).toHaveLength(40) // 20 words, each shown twice: the session did not grow past 40
+    expect(shown).toHaveLength(60) // 20 words, each shown three times: the session did not grow past 60
     expect(new Set(shown).size).toBe(20)
-    // the end screen says how many are still due (the 10 of the 30 that were never in the session), and nothing about 40
+    // the end screen says how many are still due (the 10 of the 30 that were never in the session), and nothing about 60
     const end = await postBatch(page)
     expect(end).toEqual({ title: 'Session complete', subtitle: '10 words are still due.', buttons: ['Continue', 'Back to home'] })
-    expect(JSON.stringify(end)).not.toMatch(/40|limit|ceiling|maximum/i)
+    expect(JSON.stringify(end)).not.toMatch(/60|limit|ceiling|maximum/i)
     await page.close()
   }, 180_000)
 
-  it('a word rated Again twice leaves the session: a stuck last card reads 21 / 21 once, and then the session ends (no 22 / 22)', async () => {
+  it('a word never remembered leaves after its third showing: a stuck last card reads 21 / 21, 22 / 22, and then the session ends (no 23 / 23)', async () => {
     const page = await open('due=20')
     await page.click('[data-tile="review"]')
     await page.waitForSelector('.flip')
@@ -175,14 +232,17 @@ describe.skipIf(!CHROME)('the Review session limit', () => {
     expect(await counter(page)).toBe('21 / 21')
     expect(await headword(page)).toBe(stuck) // the same word, once more
     counters.push(await counter(page))
-    await rate(page, 'again') // the second Again: it leaves, and the session has nothing left to show
+    await rate(page, 'again') // «Once more»: a third showing
+    expect(await counter(page)).toBe('22 / 22')
+    counters.push(await counter(page))
+    await rate(page, 'again') // and once more again: it has had its turns, and the session has nothing left to show
     await page.waitForSelector('.post-batch')
     expect(await page.$('.review-count')).toBeNull()
-    expect(counters.some((c) => c.startsWith('22 /'))).toBe(false)
+    expect(counters.some((c) => c.startsWith('23 /'))).toBe(false)
     await page.close()
   }, 120_000)
 
-  it('rating Again on every card: the counter reads at most 40, in both numbers, from the first card to the last', async () => {
+  it('rating Again on every card: the counter reads at most 60, in both numbers, from the first card to the last', async () => {
     const page = await open('due=30')
     await page.click('[data-tile="review"]')
     await page.waitForSelector('.flip')
@@ -193,9 +253,9 @@ describe.skipIf(!CHROME)('the Review session limit', () => {
     }
     await page.waitForSelector('.post-batch')
     const parsed = counters.map((c) => c.split(' / ').map(Number))
-    expect(parsed.every(([n, m]) => n <= m && m <= 40)).toBe(true)
-    expect(parsed[parsed.length - 1]).toEqual([40, 40]) // 20 words, each shown twice, and then it ends
-    expect(parsed.map(([n]) => n)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1)) // one step at a time, never a card more than once
+    expect(parsed.every(([n, m]) => n <= m && m <= 60)).toBe(true)
+    expect(parsed[parsed.length - 1]).toEqual([60, 60]) // 20 words, each shown three times, and then it ends
+    expect(parsed.map(([n]) => n)).toEqual(Array.from({ length: 60 }, (_, i) => i + 1)) // one step at a time, never a card more than once
     await page.close()
   }, 180_000)
 

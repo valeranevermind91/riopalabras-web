@@ -120,7 +120,7 @@ describe('the mixer', () => {
     setLanguage('ru')
     const ru = mixer('ready', { w: { [supermarket.id]: 4 }, p: 2 })
     for (const word of ['Важно', 'Поровну', 'Без фраз', 'Немного']) expect(ru).toContain(word)
-    expect(ru).toContain('обучение вернется к обычному порядку')
+    expect(ru).toContain('Когда новые слова темы закончатся, они снова пойдут в обычном порядке. Выученное из тем остается в повторении.')
     expect(ru).not.toMatch(/Learn/)
   })
 

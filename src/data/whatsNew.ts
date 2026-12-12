@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'two-buttons-after-again',
+    at: '2026-12-12T13:54',
+    en: {
+      title: 'Two buttons after “Again”',
+      text: 'A word that comes back after “Again” now has two buttons: “Once more” and “I remember”. One mistake counts only once.',
+    },
+    ru: {
+      title: 'Две кнопки после «Снова»',
+      text: 'Когда слово возвращается после «Снова», кнопок теперь две: «Еще раз» и «Помню». Одна ошибка учитывается только один раз.',
+    },
+  },
+  {
     id: 'russian-button-names',
     at: '2026-12-11T17:02',
     en: {

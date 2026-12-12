@@ -1,4 +1,4 @@
-import { applyReview, type Quality } from '../sm2/sm2'
+import { applyReview, recalledAfterAgain, stillForgotten, RELEARN_MS, type Quality } from '../sm2/sm2'
 import { recordCards } from './dayCards'
 import type { ReviewLog } from './reviewLog'
 import type { MetricsRecorder } from './metrics'
@@ -18,13 +18,15 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 
 /** A session takes at most this many words from the due list. (If 20 turns out wrong, change the number: there is no setting for it.) */
 export const REVIEW_SESSION_SIZE = 20
+/** A word is shown at most this many times in one session: once as itself (four ratings), then as a check after an Again (two answers: see requeueAgain). */
+export const REVIEW_MAX_SHOWINGS = 3
 /**
- * A session never holds more cards than this, re-queues included. It is a BACKSTOP: what keeps an Again from looping is that a word returns at most
- * once (see requeueAgain), which already caps a session of REVIEW_SESSION_SIZE words at twice that. The ceiling is the second, independent limit, on
- * the session as a whole: it binds whatever the session's size, and it is what the progress counter's denominator can never pass. Nothing on screen
+ * A session never holds more cards than this, re-queues included. It is a BACKSTOP: what keeps an Again from looping is that a word is shown at most
+ * REVIEW_MAX_SHOWINGS times, which already caps a session of REVIEW_SESSION_SIZE words at this number. The ceiling is the second, independent limit,
+ * on the session as a whole: it binds whatever the session's size, and it is what the progress counter's denominator can never pass. Nothing on screen
  * mentions it.
  */
-export const REVIEW_SESSION_CEILING = 40
+export const REVIEW_SESSION_CEILING = REVIEW_SESSION_SIZE * REVIEW_MAX_SHOWINGS
 
 /**
  * One session's worth of the words due: what Home offers as "today's portion" when more are due than a session holds (the whole pile is not what the person is asked to do at once),
@@ -62,10 +64,9 @@ export function withUpdate(word: Word, update: ProgressUpdate): Word {
  * The session after an Again: the word, as the rating left it, goes to the very end, so it comes back in the same sitting (however few cards
  * are left, it is last). Every card that was in the session stays as it was, so the cursor keeps its place.
  *
- * A word returns AT MOST ONCE. A word is in the session twice at most: once where the session put it, and once as its return. So an Again on a
- * word that is already there twice (the return itself, or a first showing whose return is already waiting) does not queue it again, and the
- * word leaves the session: its rating has already scheduled it ten minutes out, so it comes back on its own, in a later session, and repeating
- * it now would only trap the user. Every word adds at most one card, so a session always ends.
+ * A word is in the session REVIEW_MAX_SHOWINGS times at most: once where the session put it, then as its returns (after the Again, and after «Еще раз»
+ * on the first return). On the last one it does not come back again: it is scheduled ten minutes out and returns on its own, in a later session,
+ * and repeating it now would only trap the user. Every word adds a bounded number of cards, so a session always ends.
  *
  * Returns do not count against the session's REVIEW_SESSION_SIZE (they are a repeat, not a new word), but the session never holds more than
  * `ceiling` cards, the backstop on the whole session: past it the session is returned as it is, the word keeps its ten minutes, and it comes
@@ -73,9 +74,15 @@ export function withUpdate(word: Word, update: ProgressUpdate): Word {
  */
 export function requeueAgain(session: readonly Word[], updated: Word, ceiling: number = REVIEW_SESSION_CEILING): readonly Word[] {
   const key = wordKey(updated.esWord)
-  if (session.filter((w) => wordKey(w.esWord) === key).length >= 2) return session // already back once: it leaves
+  if (session.filter((w) => wordKey(w.esWord) === key).length >= REVIEW_MAX_SHOWINGS) return session // shown enough: it leaves
   const next = [...session, updated]
   return next.length > ceiling ? session : Object.freeze(next)
+}
+
+/** Whether the card at `index` is a word that already had its turn in this session: it is back after an Again, and is checked with two answers, not rated with four. */
+export function isReshown(session: readonly Word[], index: number): boolean {
+  const key = wordKey(session[index].esWord)
+  return session.slice(0, index).some((w) => wordKey(w.esWord) === key)
 }
 
 /** The SM-2 result of rating a word, shaped for the store and for user_progress. */
@@ -134,6 +141,31 @@ export function createRater(deps: RaterDeps) {
     // The metrics row mirrors today's counters, which the streak does not touch.
     deps.metrics?.recordReviewRating(quality, now)
 
+    return update
+  }
+}
+
+/**
+ * Handles the two answers on a word that is back after an Again. The Again has already taken what a lapse takes, so neither answer takes anything more:
+ *  - remembered: the word is due tomorrow, its ease as the Again left it (recalledAfterAgain);
+ *  - not yet, and it comes back at the end of this session (`comesBack`): nothing is written, the word is as it was;
+ *  - not yet, and it has had its turns: only its date moves, ten minutes on (stillForgotten).
+ * Each answer is a row in the review log (3 remembered, 1 not yet: what happened, for a scheduler to fit later), and the card was counted toward the day when the word
+ * was first rated, so it is not counted again. Today's metrics row takes a remembered word as a review and leaves a «not yet» out: it is not a second lapse.
+ */
+export function createRechecker(deps: RaterDeps) {
+  return function recheck(word: Word, remembered: boolean, comesBack: boolean, now: Date = new Date(), context?: RatingContext): ProgressUpdate {
+    const unchanged = { easeFactor: word.easeFactor, interval: word.interval, repetitions: word.repetitions, nextReview: word.nextReview ?? new Date(now.getTime() + RELEARN_MS) }
+    const next = remembered ? recalledAfterAgain(word, now) : comesBack ? unchanged : stillForgotten(word, now)
+    const update: ProgressUpdate = { esWord: word.esWord, easeFactor: next.easeFactor, interval: next.interval, repetitions: next.repetitions, nextReview: next.nextReview }
+    const writes = remembered || !comesBack
+    if (writes) {
+      deps.applyProgress([update])
+      deps.queue.enqueueProgress(update)
+    }
+    deps.log?.review({ word, rating: remembered ? 3 : 1, update, sessionId: context?.sessionId ?? null, durationMs: context?.durationMs ?? null, now })
+    recordCards(deps, 0, now) // the streak still asks whether a review is left (a light day)
+    if (remembered) deps.metrics?.recordReviewRating(3, now)
     return update
   }
 }

@@ -1431,6 +1431,20 @@ mark {
   gap: 8px;
 }
 
+/* a word that is back after an Again: two answers, and a line above them that says why */
+.rate-row.is-two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.rating-recheck {
+  margin: 0 0 10px;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .rate-btn {
   display: flex;
   flex-direction: column;

@@ -10,11 +10,11 @@ const PROXY = process.env.RIOPALABRAS_PROXY_DIR ?? '../riopalabras-proxy'
 describe('What\'s new: replies to feedback', () => {
   const entry = WHATS_NEW.find((e) => e.id === 'feedback-replies')
 
-  it('is dated the day it ships (2 December 2026), and is newer than every entry after it (the Russian button names, rating buttons and reminder times entries are the ones newer)', () => {
+  it('is dated the day it ships (2 December 2026), and is newer than every entry after it (the two buttons after Again, Russian button names, rating buttons and reminder times entries are the ones newer)', () => {
     expect(entry).toBeDefined()
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 4)).toEqual(['russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies'])
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 5)).toEqual(['two-buttons-after-again', 'russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies'])
     expect(entry!.at.slice(0, 10)).toBe('2026-12-02')
-    for (const e of WHATS_NEW.slice(3)) expect(entry!.at >= e.at, e.id).toBe(true)
+    for (const e of WHATS_NEW.slice(4)) expect(entry!.at >= e.at, e.id).toBe(true)
   })
 
   it('says, in both languages, that we can now answer in the bot, and that the person can answer back; it names no rule that can change', () => {

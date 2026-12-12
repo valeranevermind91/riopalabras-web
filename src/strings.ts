@@ -187,7 +187,7 @@ export const en = {
       sliderLabel: (name: string) => `${name}: how often`,
       openTopic: (name: string) => `Open topic: ${name}`,
       reset: 'Reset: everything as usual',
-      note: 'Topics give about half of the new words each day; the rest are the most common words, as before. When the words of a topic run out, learning goes back to the usual order.',
+      note: 'Topics give about half of the new words each day; the rest are the most common words. When a topic has no new words left, they go in the usual order again. What you learned from topics stays in review.',
     },
     // the step of the intro
     onboarding: {
@@ -756,6 +756,14 @@ export const en = {
     hard: 'Hard',
     good: 'Good',
     easy: 'Easy',
+    // a word that is back in the same session after Again: two answers instead of four, and why
+    recheck: {
+      note: 'You already marked this word as one you didn’t know. Now just check yourself: do you remember it?',
+      again: 'Once more',
+      remember: 'I remember',
+      atEnd: 'end of session',
+      inMinutes: (n: number) => `in ${n} min`,
+    },
     emptyTitle: 'No cards to review',
     emptyMessage: 'Complete a Learn batch first!',
     goLearn: 'Learn',

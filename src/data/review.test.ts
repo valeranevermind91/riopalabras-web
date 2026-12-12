@@ -4,7 +4,8 @@ import { fakeSupabase } from '../testing/fakeSupabase'
 import { makeWord } from '../testing/makeWord'
 import { parseDictionary } from './dictionary'
 import { applyProgressUpdates, applySettingsPatch } from './mutations'
-import { REVIEW_SESSION_CEILING, REVIEW_SESSION_SIZE, buildReviewSession, createRater, dueWords, overdueMs, rateWord, requeueAgain, reviewPortion, shuffle, withUpdate } from './review'
+import { REVIEW_MAX_SHOWINGS, REVIEW_SESSION_CEILING, REVIEW_SESSION_SIZE, buildReviewSession, createRater, createRechecker, dueWords, isReshown, overdueMs, rateWord, requeueAgain, reviewPortion, shuffle, withUpdate } from './review'
+import { recalledAfterAgain, stillForgotten } from '../sm2/sm2'
 import { seededRandom } from '../lib/random'
 import { selectLearnBatch } from './learn'
 import { parseSettings } from './settings'
@@ -386,24 +387,20 @@ describe('an Again re-queues the word at the end of the session', () => {
     expect(order(requeueAgain(cards('only'), rated(learned('only'))))).toEqual(['only', 'only'])
   })
 
-  it('a second Again on the copy lets the word leave the session: nothing is queued, and the rating has still scheduled it ten minutes out', () => {
+  it('a word comes back twice at most: after its Again and after one more «Еще раз»; then it leaves, its date still ahead of it', () => {
     const session = cards('a', 'b', 'c')
-    const now = requeueAgain(session, rated(session[0])) // a b c a'
-    expect(order(now)).toEqual(['a', 'b', 'c', 'a'])
-    // b and c are rated Good, nothing is re-queued; then the copy is rated Again
-    const second = rated(now[3])
-    const after = requeueAgain(now, second)
-    expect(after).toBe(now) // untouched: no third card for a
-    expect(order(after).filter((n) => n === 'a')).toHaveLength(2) // the first showing and the one return
-    // it is not forgotten: its rating still wrote a lowered ease and a next review ten minutes out, so it comes back on its own
-    expect(second.easeFactor).toBeLessThan(now[3].easeFactor)
-    expect(now[3].easeFactor).toBeLessThan(2.5)
-    expect(second.nextReview?.getTime()).toBe(NOW.getTime() + 10 * 60 * 1000)
+    const once = requeueAgain(session, rated(session[0])) // a b c a'
+    expect(order(once)).toEqual(['a', 'b', 'c', 'a'])
+    const twice = requeueAgain(once, once[3]) // «Еще раз» on the return: the card as it is goes to the end again
+    expect(order(twice)).toEqual(['a', 'b', 'c', 'a', 'a'])
+    expect(twice[4]).toBe(once[3])
+    expect(requeueAgain(twice, twice[4])).toBe(twice) // three showings: no fourth
+    expect(requeueAgain(twice, rated(twice[0]))).toBe(twice) // whatever card asks
   })
 
-  it('a word that already has its return waiting is not queued a second time, whatever card the Again is on', () => {
-    const session = [...cards('a', 'b'), learned('a')] // a, b, and a's return waiting at the end
-    expect(requeueAgain(session, rated(session[0]))).toBe(session)
+  it('a card is a check (two answers) when the word had its turn earlier in the session, and not otherwise', () => {
+    const session = [...cards('a', 'b'), learned('A'), learned('a')]
+    expect([0, 1, 2, 3].map((i) => isReshown(session, i))).toEqual([false, false, true, true]) // the same word in another casing is the same word
   })
 
   it('the ease floors at 1.3 however often a word is rated Again', () => {
@@ -501,13 +498,17 @@ describe('the session limit', () => {
   const numberOf = (w: Word) => Number(w.esWord.slice(1))
   const overdueOrder = (words: readonly Word[]) => [...words].sort((a, b) => numberOf(b) - numberOf(a)).map((w) => w.esWord)
 
-  /** What the Review screen does with a session: rate each card in turn, an Again re-queuing the word. Returns how many cards were shown. */
+  /** What the Review screen does with a session: rate each card in turn, an Again re-queuing the word; a word that is back is checked, and with an Again here it asks for «Еще раз». */
   function play(session: readonly Word[], quality: number, words?: { current: readonly Word[] }) {
     let cards = session
     let shown = 0
     for (let i = 0; i < cards.length; i++) {
       shown++
       const word = cards[i]
+      if (isReshown(cards, i)) {
+        if (quality === 1) cards = requeueAgain(cards, word)
+        continue
+      }
       const update = rateWord(word, quality, NOW)
       if (words) words.current = applyProgressUpdates(words.current, [update])
       if (quality === 1) cards = requeueAgain(cards, withUpdate(word, update))
@@ -517,9 +518,10 @@ describe('the session limit', () => {
 
   // The daily-reminder job (riopalabras-proxy, reminders.js: REVIEW_SESSION_SIZE) names one session's worth when more words than this are due, so the number in the
   // reminder is the number Review serves. If this has to change, change that copy in the same breath (it is pinned there by a test in reminders.test.js).
-  it('the numbers: 20 words a session, at most 40 cards', () => {
+  it('the numbers: 20 words a session, a word shown three times at most, at most 60 cards', () => {
     expect(REVIEW_SESSION_SIZE).toBe(20)
-    expect(REVIEW_SESSION_CEILING).toBe(40)
+    expect(REVIEW_MAX_SHOWINGS).toBe(3)
+    expect(REVIEW_SESSION_CEILING).toBe(60)
   })
 
   it('the portion Home shows: the words due, but never more than one session; and what is left after a session is shown again the same way', () => {
@@ -628,7 +630,7 @@ describe('the session limit', () => {
     for (const w of session.slice(5)) expect(next.map((n) => n.esWord)).toContain(w.esWord) // the 15 not yet rated are still due, and still the most overdue
   })
 
-  it('a session stops at 40 cards when Again is used over and over; the words still relearning simply come due later', () => {
+  it('a session of 20 ends at 60 cards when every answer is Again or «Еще раз»; the words still relearning simply come due later', () => {
     const words = { current: backlog(50) as readonly Word[] }
     const session = buildReviewSession(words.current, NOW)
     const { shown, cards } = play(session, 1, words)
@@ -641,21 +643,22 @@ describe('the session limit', () => {
     expect(dueWords(words.current, later).map((w) => w.esWord)).toEqual(expect.arrayContaining(lapsed))
   })
 
-  it('a few words rated Again for ever end at twice their number: each returns once and then leaves, far short of the ceiling', () => {
+  it('a few words never remembered end at three times their number: each returns twice and then leaves, far short of the ceiling', () => {
     const { shown, cards } = play(backlog(3), 1)
-    expect(shown).toBe(6)
-    expect(cards).toHaveLength(6)
+    expect(shown).toBe(9)
+    expect(cards).toHaveLength(9)
   })
 
   it('at the ceiling a word is not re-queued, and the session is returned as it is', () => {
     const full = backlog(REVIEW_SESSION_CEILING)
     const word = full[3]
     expect(requeueAgain(full, withUpdate(word, rateWord(word, 1, NOW)))).toBe(full)
-    expect(requeueAgain(full, withUpdate(word, rateWord(word, 1, NOW)), 41)).toHaveLength(41) // the ceiling is a parameter, 40 by default
-    // a word that is already there twice is not queued a third time, at the ceiling or below it
-    const withCopy = [...backlog(39), withUpdate(full[0], rateWord(full[0], 1, NOW))]
-    expect(requeueAgain(withCopy, withCopy[39])).toBe(withCopy)
-    expect(requeueAgain(withCopy, withCopy[39], 100)).toBe(withCopy) // and not for want of room
+    expect(requeueAgain(full, withUpdate(word, rateWord(word, 1, NOW)), 61)).toHaveLength(61) // the ceiling is a parameter, 60 by default
+    // a word that is already there three times is not queued a fourth time, at the ceiling or below it
+    const copy = withUpdate(full[0], rateWord(full[0], 1, NOW))
+    const thrice = [...backlog(39), copy, copy]
+    expect(requeueAgain(thrice, copy)).toBe(thrice)
+    expect(requeueAgain(thrice, copy, 100)).toBe(thrice) // and not for want of room
   })
 
   it('"Continue" draws a fresh session from what is still due, including a word that came due during the last one', () => {
@@ -682,7 +685,7 @@ describe('the session limit', () => {
   })
 })
 
-describe('a word returns within a session at most once', () => {
+describe('a word returns within a session at most twice', () => {
   const HOUR = 3_600_000
   const name = (i: number) => `w${String(i).padStart(2, '0')}`
   const backlog = (n: number): Word[] => Array.from({ length: n }, (_, k) => learned(name(k + 1), { rank: k + 1, nextReview: new Date(NOW.getTime() - (k + 1) * HOUR) }))
@@ -704,8 +707,8 @@ describe('a word returns within a session at most once', () => {
       seen.set(word.esWord, nth)
       shown.push(word.esWord)
       counters.push({ n: index + 1, m: cards.length })
-      const q = quality(word.esWord, nth)
-      if (q <= 1) cards = requeueAgain(cards, withUpdate(word, rateWord(word, q as never, NOW)), ceiling)
+      const q = quality(word.esWord, nth) // on a card that is back, 1 means «Еще раз» and anything else «Помню»
+      if (q <= 1) cards = requeueAgain(cards, isReshown(cards, index) ? word : withUpdate(word, rateWord(word, q as never, NOW)), ceiling)
       if (index >= cards.length - 1) return { ended: true, shown, counters, cards }
       index++
     }
@@ -713,7 +716,7 @@ describe('a word returns within a session at most once', () => {
   }
   const count = (shown: readonly string[], esWord: string) => shown.filter((w) => w === esWord).length
 
-  it('a word rated Again once comes back exactly once, at the end, and is not shown a third time', () => {
+  it('a word rated Again and then remembered comes back exactly once, at the end', () => {
     const session = backlog(5)
     const target = session[1].esWord
     const result = run(session, (esWord, nth) => (esWord === target && nth === 1 ? 1 : 3))
@@ -724,43 +727,43 @@ describe('a word returns within a session at most once', () => {
     for (const w of session) if (w.esWord !== target) expect(count(result.shown, w.esWord)).toBe(1)
   })
 
-  it('a word rated Again twice leaves the session: the second Again ends its stay, and the session ends with no card owed', () => {
+  it('a word never remembered is shown three times and leaves: the third card is its last, and the session ends with no card owed', () => {
     const session = backlog(5)
     const target = session[4].esWord // the last card: the case that used to loop
     const result = run(session, (esWord) => (esWord === target ? 1 : 3))
     expect(result.ended).toBe(true)
-    expect(count(result.shown, target)).toBe(2) // shown, returned, gone
-    expect(result.shown).toHaveLength(6)
-    expect(result.counters[result.counters.length - 1]).toEqual({ n: 6, m: 6 }) // the counter reads 6 / 6, never 7 / 7
+    expect(count(result.shown, target)).toBe(3)
+    expect(result.shown).toHaveLength(7)
+    expect(result.counters[result.counters.length - 1]).toEqual({ n: 7, m: 7 })
   })
 
-  it('the loop that was reported (a stuck last card: 21 / 21, 22 / 22, 23 / 23 …) is over after one return', () => {
+  it('the loop that was reported (a stuck last card: 21 / 21, 22 / 22, 23 / 23 …) is over after the two returns', () => {
     const session = backlog(20)
     const last = session[19].esWord
     const result = run(session, (esWord) => (esWord === last ? 1 : 3))
     expect(result.ended).toBe(true)
-    expect(result.shown).toHaveLength(21) // 20 cards and the one return: 21 / 21 is the most the counter reads
-    expect(result.counters[result.counters.length - 1]).toEqual({ n: 21, m: 21 })
-    expect(count(result.shown, last)).toBe(2)
+    expect(result.shown).toHaveLength(22)
+    expect(result.counters[result.counters.length - 1]).toEqual({ n: 22, m: 22 })
+    expect(count(result.shown, last)).toBe(3)
   })
 
-  it('a session of nothing but Again ends: every word is shown twice and no more', () => {
+  it('a session of nothing but Again ends: every word is shown three times and no more', () => {
     for (const size of [1, 2, 3, 7, 20]) {
       const result = run(backlog(size), () => 1)
       expect(result.ended, String(size)).toBe(true)
-      expect(result.shown, String(size)).toHaveLength(2 * size)
-      for (const w of backlog(size)) expect(count(result.shown, w.esWord), `${size}: ${w.esWord}`).toBe(2)
+      expect(result.shown, String(size)).toHaveLength(3 * size)
+      for (const w of backlog(size)) expect(count(result.shown, w.esWord), `${size}: ${w.esWord}`).toBe(3)
     }
   })
 
-  it('whatever the ratings, a session ends, no word is shown more than twice, and the counter never passes the ceiling', () => {
+  it('whatever the answers, a session ends, no word is shown more than three times, and the counter never passes the ceiling', () => {
     for (let seed = 1; seed <= 60; seed++) {
       const random = seededRandom(seed)
       const size = 1 + Math.floor(random() * 20)
       const againShare = random()
       const result = run(buildReviewSession(backlog(size), NOW, seededRandom(seed)), () => (random() < againShare ? 1 : 3))
       expect(result.ended, `seed ${seed}`).toBe(true)
-      for (const w of backlog(size)) expect(count(result.shown, w.esWord), `seed ${seed} ${w.esWord}`).toBeLessThanOrEqual(2)
+      for (const w of backlog(size)) expect(count(result.shown, w.esWord), `seed ${seed} ${w.esWord}`).toBeLessThanOrEqual(3)
       for (const { n, m } of result.counters) {
         expect(m).toBeLessThanOrEqual(REVIEW_SESSION_CEILING)
         expect(n).toBeLessThanOrEqual(m)
@@ -779,7 +782,7 @@ describe('a word returns within a session at most once', () => {
     }
   })
 
-  it('the ceiling really binds: a session of 30 words all rated Again would be 60 cards by the one-return rule alone, and stops at 40', () => {
+  it('the ceiling really binds: a session of 30 words all forgotten would be 90 cards by the two-return rule alone, and stops at 60', () => {
     const session = buildReviewSession(backlog(30), NOW, seededRandom(3), 30)
     expect(session).toHaveLength(30)
     const result = run(session, () => 1)
@@ -789,5 +792,78 @@ describe('a word returns within a session at most once', () => {
     expect(Math.max(...result.counters.map((c) => c.m))).toBe(REVIEW_SESSION_CEILING)
     // a smaller ceiling binds the same way
     expect(run(session, () => 1, 33).shown).toHaveLength(33)
+  })
+})
+
+describe('the two answers on a word that is back after an Again', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const MIN = 60 * 1000
+  const lapsed = () => withUpdate(learned('a', { repetitions: 5, interval: 30, easeFactor: 2.5 }), rateWord(learned('a', { repetitions: 5, interval: 30, easeFactor: 2.5 }), 1, NOW))
+  const later = new Date(NOW.getTime() + 3 * MIN)
+
+  function setup(raw: Record<string, unknown> = {}) {
+    const applied: ProgressUpdate[] = []
+    const sent: ProgressUpdate[] = []
+    const rows: { rating: number; update: unknown }[] = []
+    const metrics: number[] = []
+    let settings = parseSettings(raw)
+    const recheck = createRechecker({
+      applyProgress: (u) => void applied.push(...u),
+      applySettings: (p) => void (settings = applySettingsPatch(settings, p)),
+      getSettings: () => settings,
+      queue: { enqueueProgress: (u) => void sent.push(u), enqueueSettings: () => {} },
+      metrics: { recordReviewRating: (q) => void metrics.push(q) },
+      log: { review: (r: { rating: number; update: unknown }) => void rows.push(r) } as never,
+    })
+    return { recheck, applied, sent, rows, metrics, settings: () => settings }
+  }
+
+  it('what the four ratings would still do to such a word: Again and Hard take the ease down again, Good and Easy do not', () => {
+    const word = lapsed()
+    expect(word.easeFactor).toBeCloseTo(2.18, 10)
+    expect(rateWord(word, 1, later)).toMatchObject({ interval: 0 })
+    expect(rateWord(word, 1, later).easeFactor).toBeCloseTo(1.86, 10)
+    expect(rateWord(word, 2, later)).toMatchObject({ interval: 1 })
+    expect(rateWord(word, 2, later).easeFactor).toBeCloseTo(2.04, 10)
+  })
+
+  it('«Помню»: due tomorrow, the ease as the Again left it, never taken down twice', () => {
+    const word = lapsed()
+    const { recheck, applied, sent, rows, metrics } = setup()
+    const update = recheck(word, true, false, later)
+    expect(update).toEqual({ esWord: 'a', easeFactor: word.easeFactor, interval: 1, repetitions: word.repetitions + 1, nextReview: new Date(later.getTime() + DAY) })
+    expect(recalledAfterAgain(word, later).easeFactor).toBe(word.easeFactor)
+    expect(applied).toEqual([update])
+    expect(sent).toEqual([update])
+    expect(rows.map((r) => r.rating)).toEqual([3])
+    expect(metrics).toEqual([3])
+  })
+
+  it('«Еще раз» while the word comes back: nothing is written and no second lapse is counted; the answer is logged', () => {
+    const word = lapsed()
+    const { recheck, applied, sent, rows, metrics } = setup()
+    const update = recheck(word, false, true, later)
+    expect(update).toMatchObject({ easeFactor: word.easeFactor, interval: 0, repetitions: word.repetitions, nextReview: word.nextReview })
+    expect(applied).toEqual([])
+    expect(sent).toEqual([])
+    expect(metrics).toEqual([])
+    expect(rows.map((r) => r.rating)).toEqual([1])
+  })
+
+  it('«Еще раз» on the last showing: only the date moves, ten minutes from now, as the button says', () => {
+    const word = lapsed()
+    const { recheck, sent, rows, metrics } = setup()
+    const update = recheck(word, false, false, later)
+    expect(update).toEqual({ esWord: 'a', easeFactor: word.easeFactor, interval: 0, repetitions: word.repetitions, nextReview: new Date(later.getTime() + 10 * MIN) })
+    expect(stillForgotten(word, later).easeFactor).toBe(word.easeFactor)
+    expect(sent).toEqual([update])
+    expect(rows.map((r) => r.rating)).toEqual([1])
+    expect(metrics).toEqual([])
+  })
+
+  it('a check is not a second card for the day', () => {
+    const { recheck, settings } = setup({ cards_done_today_count: 4, cards_done_today_date: localDay(later) })
+    recheck(lapsed(), true, false, later)
+    expect(settings().cardsDoneTodayCount).toBe(4)
   })
 })

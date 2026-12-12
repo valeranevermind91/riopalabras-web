@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { HintBubble } from '../components/HintBubble'
-import { RatingButtons } from '../components/RatingButtons'
+import { RatingButtons, RecheckButtons } from '../components/RatingButtons'
 import { ReviewCard } from '../components/ReviewCard'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { UnsavedNotice } from '../components/UnsavedNotice'
-import { buildReviewSession, createRater, dueWords, requeueAgain, withUpdate } from '../data/review'
+import { buildReviewSession, createRater, createRechecker, dueWords, isReshown, requeueAgain, withUpdate } from '../data/review'
 import { hintSeenPatch, reviewHint } from '../data/hints'
 import type { MetricsRecorder } from '../data/metrics'
 import { saveSetting } from '../data/settingsActions'
 import type { ReviewLog } from '../data/reviewLog'
+import type { Word } from '../data/types'
 import type { UserData } from '../data/useUserData'
 import type { WriteQueue } from '../data/writeQueue'
 import { useCardTimer } from '../lib/cardTimer'
@@ -40,7 +41,9 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
   // The one-time bubbles on the rating buttons: one per card (the first unseen one, from the person's settings), shown when the answer is up and counted as seen when it is closed, which
   // any tap does, the rating included. `hintClosedAt` is the card it was closed on, so the second bubble waits for the next card and does not follow the first at once.
   const [hintClosedAt, setHintClosedAt] = useState(-1)
-  const hint = revealed && !completed && hintClosedAt !== index ? reviewHint(data.settings) : null
+  // a word that is back after an Again is checked with two answers, not rated: the bubbles are about the four buttons, so none on such a card
+  const reshown = !completed && index < session.length && isReshown(session, index)
+  const hint = revealed && !completed && !reshown && hintClosedAt !== index ? reviewHint(data.settings) : null
   const closeHint = () => {
     if (hint) {
       const patch = hintSeenPatch(data.getSettings(), hint)
@@ -54,11 +57,8 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
   useEffect(() => {
     timer.start() // the first card is in front of the user from the moment the screen is
   }, [timer])
-  // The words rated in this session: a word comes back at the end after an Again (once: see requeueAgain), and rating it again is the same card, not a second one.
-  const ratedInSession = useRef(new Set<string>())
-
-  const [rate] = useState(() =>
-    createRater({
+  const [{ rate, recheck }] = useState(() => {
+    const deps = {
       applyProgress: data.applyProgress,
       applySettings: data.applySettings,
       getSettings: data.getSettings,
@@ -66,8 +66,9 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
       queue,
       ...(metrics ? { metrics } : {}),
       ...(reviewLog ? { log: reviewLog } : {}),
-    }),
-  )
+    }
+    return { rate: createRater(deps), recheck: createRechecker(deps) }
+  })
 
   const reveal = () => {
     if (revealed || completed) return
@@ -81,20 +82,33 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
     ratedIndex.current = index
     haptic('select')
 
-    const word = session[index]
-    const repeat = ratedInSession.current.has(word.esWord)
-    ratedInSession.current.add(word.esWord)
-    const update = rate(word, quality, new Date(), !repeat, { sessionId, durationMs: timer.stop() })
+    const update = rate(session[index], quality, new Date(), true, { sessionId, durationMs: timer.stop() })
 
-    // An Again brings the word back at the end of this sitting, as the rating left it (so its next rating starts from the lowered ease), but only
-    // once: a second Again lets it leave (it is already scheduled ten minutes out). The end is one card further on whenever a word is brought
-    // back, so the session cannot finish with a word still owed, and the card counter's total never passes the ceiling.
+    // An Again brings the word back at the end of this sitting, as the rating left it, to be checked with two answers. The end is one card further on
+    // whenever a word is brought back, so the session cannot finish with a word still owed, and the card counter's total never passes the ceiling.
     let cards = session
     if (isAgain(quality)) {
       cards = requeueAgain(session, withUpdate(session[index], update))
       setSession(cards)
     }
+    next(cards)
+  }
 
+  // The answer on a word that is back after an Again. «Еще раз» brings it back once more while it has turns left (see requeueAgain).
+  const onRecheck = (remembered: boolean) => {
+    if (!revealed || ratedIndex.current === index) return
+    ratedIndex.current = index
+    haptic('select')
+
+    const cards = remembered ? session : requeueAgain(session, session[index])
+    const comesBack = cards !== session
+    recheck(session[index], remembered, comesBack, new Date(), { sessionId, durationMs: timer.stop() })
+    if (comesBack) setSession(cards)
+    next(cards)
+  }
+
+  // On to the card after this one, or the end of the session.
+  function next(cards: readonly Word[]) {
     if (index >= cards.length - 1) {
       clock.refresh() // the count on the end screen is taken as of now, not as of when the screen opened
       setCompleted(true)
@@ -124,7 +138,6 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
     setRevealed(false)
     setCompleted(false)
     ratedIndex.current = -1
-    ratedInSession.current = new Set()
     setHintClosedAt(-1)
   }
 
@@ -215,7 +228,11 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
         <ReviewCard key={index} word={word} settings={data.settings} revealed={revealed} onReveal={reveal} />
       </div>
 
-      <RatingButtons word={word} onRate={onRate} hidden={!revealed} />
+      {reshown ? (
+        <RecheckButtons comesBack={requeueAgain(session, word) !== session} onAnswer={onRecheck} hidden={!revealed} />
+      ) : (
+        <RatingButtons word={word} onRate={onRate} hidden={!revealed} />
+      )}
       {hint && <HintBubble target="rating" placement="above" text={hint === 'review-rating' ? strings.hints.reviewRating : strings.hints.reviewSpacing} onDismiss={closeHint} />}
     </main>
   )
