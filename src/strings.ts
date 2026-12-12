@@ -677,7 +677,7 @@ export const en = {
       {
         id: 'review',
         heading: 'Review',
-        text: 'Review shows the words that are due. Turn a card over, then say how well you knew it: Again, Hard, Good or Easy. That answer decides when the word comes back. A session takes the most overdue words, about twenty at a time. While more are due, Continue starts another.',
+        text: 'Review shows the words that are due. Turn a card over, then say how well you knew it: Again, Hard, Good or Easy. That answer decides when the word comes back. If a word comes back in the same session, there are two buttons: “Once more” and “I remember”. A session takes the most overdue words, about twenty at a time. While more are due, Continue starts another.',
       },
       {
         id: 'matching',

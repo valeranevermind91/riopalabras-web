@@ -80,6 +80,20 @@ describe('Russian strings: no Latin words in tiles and titles (except proper nam
     expect(ru.home.tiles.cloze.sub).toMatch(/^[а-я ]+$/)
   })
 
+  // A sitting is «занятие» in Russian, not the borrowed word: in no string, function, help text or What's new entry, in any case or ending.
+  it('no «сесси» anywhere in the Russian interface', () => {
+    const borrowed = /сесси/i
+    const lines = readFileSync('src/strings.ru.ts', 'utf8')
+      .split('\n')
+      .map((l, i) => [i + 1, l.replace(/(^\s*(\/\/|\*|\/\*).*)|(\s\/\/ .*$)/, '')] as const)
+    expect(lines.filter(([, l]) => borrowed.test(l)).map(([n, l]) => `${n}: ${l.trim().slice(0, 120)}`)).toEqual([])
+    expect(WHATS_NEW.flatMap((e) => [e.ru.title, e.ru.text]).filter((t) => borrowed.test(t))).toEqual([])
+    // the screens that say a sitting is over, and the help that names the two buttons of a word that is back
+    expect([ru.review.sessionDone, ru.practice.groupComplete, ru.practice.sessionComplete]).toEqual(Array(3).fill('Занятие завершено'))
+    expect([ru.practice.nextGroup, ru.practice.newSession]).toEqual(Array(2).fill('Новое занятие'))
+    expect(JSON.stringify(ru)).toContain(`Если слово вернулось в том же занятии, кнопок две: «${ru.review.recheck.again}» и «${ru.review.recheck.remember}».`)
+  })
+
   it('the mixer\'s saved toast names the tile as the Russian tile is named', () => {
     expect(ru.topics.mixer.saved(ru.home.tiles.learn.label)).toBe('Сохранено. Изменения сработают в следующий раз, когда откроете «Учить» — уже сегодня.')
   })

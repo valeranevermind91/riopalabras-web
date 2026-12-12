@@ -172,7 +172,7 @@ describe('the line under the rating buttons', () => {
 
 describe('one name for the end of a run of Matching, Cloze and Review', () => {
   it('"Session complete" in all three, and "New session" to go again, in both languages', () => {
-    for (const [map, complete, again] of [[en, 'Session complete', 'New session'], [ru, 'Сессия завершена', 'Новая сессия']] as const) {
+    for (const [map, complete, again] of [[en, 'Session complete', 'New session'], [ru, 'Занятие завершено', 'Новое занятие']] as const) {
       expect(map.practice.sessionComplete).toBe(complete)
       expect(map.practice.groupComplete).toBe(complete)
       expect(map.review.sessionDone).toBe(complete)
@@ -347,7 +347,7 @@ describe('what the text says about the scheduler is what the scheduler does', ()
     expect(RELEARN_MINUTES).toBe(10) // the stored wait is a detail: the text does not repeat it
     for (const text of [spaced(en), spaced(ru)]) expect(text).not.toMatch(/\d+\s*(min|мин)|minute|минут|\bten\b|десят/i)
     expect(spaced(en)).toContain('Again means the word needs another look today: it returns later in this session, or the next time you open the app. The gaps start again from one day.')
-    expect(spaced(ru)).toContain('Ответ «Снова» означает, что слово нужно повторить сегодня же: оно вернется позже в этой сессии или при следующем заходе. Промежутки начнутся заново с одного дня.')
+    expect(spaced(ru)).toContain('Ответ «Снова» означает, что слово нужно повторить сегодня же: оно вернется позже в этом занятии или при следующем заходе. Промежутки начнутся заново с одного дня.')
     for (const text of [spaced(en), spaced(ru)]) expect(text).not.toMatch(/wipe|стира/i) // no answer to a worry nobody has
     expect(spaced(en)).not.toMatch(/front of the queue/i) // a session takes the most overdue words, and a word that has just come due is the least overdue: no promise of its place
   })
@@ -415,7 +415,7 @@ describe('what the text says about the scheduler is what the scheduler does', ()
     expect(REVIEW_SESSION_SIZE).toBe(20)
     // two sentences, not one joined by a semicolon
     expect(section(en, 'review')).toContain('A session takes the most overdue words, about twenty at a time. While more are due, Continue starts another.')
-    expect(section(ru, 'review')).toContain('За один раз берутся самые просроченные слова, около двадцати. Пока есть что повторять, «Продолжить» начинает следующую сессию.')
+    expect(section(ru, 'review')).toContain('За один раз берутся самые просроченные слова, около двадцати. Пока есть что повторять, «Продолжить» начинает следующее занятие.')
     for (const text of [section(en, 'review'), section(ru, 'review')]) expect(text).not.toContain(';')
     expect(en.review.continue).toBe('Continue') // the buttons the sentence names
     expect(ru.review.continue).toBe('Продолжить')

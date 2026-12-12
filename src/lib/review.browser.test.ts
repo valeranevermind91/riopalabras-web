@@ -120,7 +120,7 @@ describe.skipIf(!CHROME)('the Review session limit', () => {
     setLanguage('ru') // the plural form follows the language of the process, as it does in the page
     try {
       expect(await postBatch(page)).toEqual({ title: ru.review.sessionDone, subtitle: ru.review.sessionLeft(5), buttons: [ru.review.continue, ru.common.backToHome] })
-      expect(ru.review.sessionDone).toBe('Сессия завершена')
+      expect(ru.review.sessionDone).toBe('Занятие завершено')
       expect(ru.review.sessionLeft(5)).toBe('Осталось повторить: 5 слов.')
       expect(ru.review.sessionLeft(1)).toBe('Осталось повторить: 1 слово.')
       expect(ru.review.sessionLeft(2)).toBe('Осталось повторить: 2 слова.')
