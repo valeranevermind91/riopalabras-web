@@ -107,8 +107,8 @@ describe('the clean-up after the gender study', () => {
       expect(entry(taught)).toBeDefined()
     })
 
-    it('the dictionary has 4748 entries: the 4749 it had, less these six and jo (removed later), and repente, which came back as "de repente", plus the six core words added for the topic sets', () => {
-      expect(raw.length).toBe(4748)
+    it('the dictionary has 4746 entries: the 4749 it had, less these six and jo (removed later), and repente, which came back as "de repente", plus the six core words added for the topic sets, less lesbiano and borracha', () => {
+      expect(raw.length).toBe(4746)
     })
   })
 
@@ -476,5 +476,46 @@ describe('solo: one card for the adjective and the adverb', () => {
     const listed = (pos: 'adj' | 'adv') => buildWordList(words, { segment: 'all', query: '', filters: { ...initialListView().filters, pos } }, new Date()).rows.map((r) => r.word.esWord)
     expect(listed('adj')).toContain('solo')
     expect(listed('adv')).toContain('solo')
+  })
+})
+
+// The part-of-speech check of 13 December (every card's example against its label): the owner approved these.
+describe('pos, gloss and example agree', () => {
+  const gendered = parseDictionary(raw, null, null, parseNounGender(JSON.parse(readFileSync('public/noun_gender.json', 'utf8'))))
+  const keyed = (esWord: string) => gendered.find((w) => w.esWord === esWord)!
+
+  it.each([
+    ['rápido', 'adj, adv', 'быстро; быстрый'],
+    ['virgen', 'n', 'дева; Дева Мария'],
+    ['forense', 'n', 'судмедэксперт'],
+    ['cuarta', 'n', 'четвертая (передача)'],
+    ['acusado', 'n', 'обвиняемый, подсудимый'],
+    ['encargado', 'n', 'ответственный, заведующий'],
+    ['comunista', 'n', 'коммунист'],
+    ['pervertido', 'n', 'извращенец'],
+    ['poquito', 'adv', 'немножко, чуть-чуть'],
+  ])('%s is %s, «%s», and its example still marks the word', (esWord, pos, ru) => {
+    expect(entry(esWord)).toMatchObject({ pos, ru_translation: ru })
+    expect(highlightTarget(keyed(esWord)).range).not.toBeNull()
+  })
+
+  it.each([['acusado', 'el'], ['encargado', 'el'], ['comunista', 'el/la'], ['pervertido', 'el']])('%s, now a noun, has the article %s', (esWord, article) => {
+    expect(genderArticle(keyed(esWord))).toBe(article)
+  })
+
+  it('igual agrees with its plural subject', () => {
+    expect(keyed('igual').exampleSentence).toContain('iguales')
+    expect(highlightTarget(keyed('igual')).range).not.toBeNull()
+  })
+
+  // lesbiano: «un amigo lesbiano» is not real Spanish. borracha: a form of borracho, which stays.
+  it.each(['lesbiano', 'borracha'])('%s is in no shipped data file and has no article', (esWord) => {
+    expect(entry(esWord), 'dictionary').toBeUndefined()
+    // («borracha» is still named in the legacy field of «mona», which no card shows: the overlay review rejected it)
+    for (const file of ['rio_overlay', 'examples_fallback', 'word_aliases', 'noun_gender', 'topics']) expect(readFileSync(`public/${file}.json`, 'utf8'), file).not.toContain(`"${esWord}"`)
+  })
+
+  it('borracho is still taught', () => {
+    expect(entry('borracho')).toBeDefined()
   })
 })

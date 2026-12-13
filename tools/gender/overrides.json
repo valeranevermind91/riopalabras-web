@@ -16,7 +16,11 @@
     "rambla": "la rambla",
     "calefón": "el calefón",
     "picada": "la picada",
-    "vacaciones": "las vacaciones"
+    "vacaciones": "las vacaciones",
+    "acusado": "el acusado",
+    "encargado": "el encargado",
+    "comunista": "el/la comunista",
+    "pervertido": "el pervertido"
   },
   "none": [
     "malo",
@@ -36,7 +40,8 @@
     "may.",
     "repente",
     "través",
-    "ma"
+    "ma",
+    "borracha"
   ],
   "none_notes": {
     "i": "letter name",
@@ -45,6 +50,7 @@
     "repente": "renamed to \"de repente\" (adverb) in the dictionary on 15 November; no article",
     "través": "a fixed phrase (a través de)",
     "ma": "owner: no article",
+    "borracha": "removed from the dictionary on 13 December (a form of borracho)",
     "gana": "renamed to \"ganas\" in the dictionary on 15 November (see set)"
   }
 }
