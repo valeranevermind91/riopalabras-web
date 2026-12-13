@@ -76,8 +76,9 @@ export interface BuiltList {
 const POS_CODES: Record<PosFilter, readonly string[]> = {
   verb: ['v', 'verb'],
   noun: ['n', 'noun'],
-  adj: ['adj', 'adjective'],
-  adv: ['adv', 'adverb'],
+  // "adj, adv": one card that is both, so either filter finds it
+  adj: ['adj', 'adjective', 'adj, adv'],
+  adv: ['adv', 'adverb', 'adj, adv'],
 }
 
 const matchesPos = (word: Word, pos: PosFilter) => POS_CODES[pos].includes(word.pos.toLowerCase())

@@ -265,7 +265,7 @@ export const en = {
     sorts: { frequency: 'Frequency', az: 'A to Z', due: 'Due soonest', recent: 'Recently studied', random: 'Random' },
     bestMatch: 'Best match',
     // short part-of-speech tags on a row
-    posTag: { n: 'noun', v: 'verb', adj: 'adj', adv: 'adv', phrase: 'phrase', expression: 'expression', idiom: 'idiom', pron: 'pron', num: 'num', prep: 'prep', determiner: 'det', conj: 'conj', interj: 'interj', letter: 'letter', contraction: 'contr', art: 'art' } as Record<string, string>,
+    posTag: { n: 'noun', v: 'verb', adj: 'adj', adv: 'adv', 'adj, adv': 'adj, adv', phrase: 'phrase', expression: 'expression', idiom: 'idiom', pron: 'pron', num: 'num', prep: 'prep', determiner: 'det', conj: 'conj', interj: 'interj', letter: 'letter', contraction: 'contr', art: 'art' } as Record<string, string>,
     due: 'Due now',
     // the detail screen's State line: the word's kind (a due word keeps its stage; "due now" is a note under Next review)
     kindName: { hidden: 'Hidden', reference: 'Reference only', new: 'New', learning: 'Learning', wellLearned: 'Well learned' } as Record<string, string>,
@@ -838,6 +838,7 @@ export const en = {
     n: 'Noun',
     adj: 'Adjective',
     adv: 'Adverb',
+    'adj, adv': 'Adjective, adverb',
     custom: 'Other',
     // what kind of phrase a phrase is (a phrase has no part of speech)
     phrase: 'Phrase',

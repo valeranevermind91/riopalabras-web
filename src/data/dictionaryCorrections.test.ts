@@ -12,6 +12,8 @@ import { wordStatus } from './wordState'
 import { parseFallbackExamples, parseRioOverlay } from './rio'
 import { rowTitle } from './rowTitle'
 import { wordOfTheDayPool } from './wordOfDay'
+import { posLabel } from './pos'
+import { buildWordList, initialListView } from './wordList'
 
 // Corrections to single dictionary entries after a word report or an evidence check. Each is a decision with its reason; the test keeps it from going stale.
 
@@ -460,5 +462,19 @@ describe('six core Uruguayan words added for the topic sets', () => {
   it('«ómnibus» is the card of «autobús», not a card of its own', () => {
     expect(entry('ómnibus')).toBeUndefined()
     expect(headword(card('autobús')).text).toBe('ómnibus')
+  })
+})
+
+describe('solo: one card for the adjective and the adverb', () => {
+  // Word report 217d0f13: the card said «наречие» while its example ("Quiero estar solo un rato") uses the adjective.
+  it('names both parts of speech and glosses both senses, the adjective first like the example', () => {
+    expect(entry('solo')).toMatchObject({ pos: 'adj, adv', ru_translation: 'один, одинокий; только', en_translation: 'alone; only' })
+    expect(posLabel(word('solo').pos)).toBe('Adjective, adverb')
+  })
+
+  it('is found by the adjective filter and by the adverb filter', () => {
+    const listed = (pos: 'adj' | 'adv') => buildWordList(words, { segment: 'all', query: '', filters: { ...initialListView().filters, pos } }, new Date()).rows.map((r) => r.word.esWord)
+    expect(listed('adj')).toContain('solo')
+    expect(listed('adv')).toContain('solo')
   })
 })

@@ -27,7 +27,7 @@ describe('function words are never the word of the day', () => {
   // The pool is the overlay entries, and an overlay entry can be a function word: «vuestro» (a determiner) is replaced by «su» in Rioplatense, so on 9 November 2026 the card read
   // «su», a word nobody learns from a Home card; «tú», «vos» and «vosotros» are in it as pronouns. The part of speech decides, whatever the overlay says.
   const rawPos = new Set((JSON.parse(readFileSync('public/words_enriched.json', 'utf8')) as { pos: string }[]).map((w) => w.pos))
-  const CONTENT_POS = ['n', 'v', 'adj', 'adv', 'num', 'letter']
+  const CONTENT_POS = ['n', 'v', 'adj', 'adv', 'adj, adv', 'num', 'letter']
 
   it('names the function-word codes the dictionary uses: articles, determiners, pronouns, prepositions, conjunctions, interjections, and the contractions (al, del: preposition and article)', () => {
     expect([...FUNCTION_WORD_POS].sort()).toEqual(['art', 'conj', 'contraction', 'determiner', 'interj', 'prep', 'pron'])
