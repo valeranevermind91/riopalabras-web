@@ -511,8 +511,8 @@ describe('pos, gloss and example agree', () => {
   // lesbiano: «un amigo lesbiano» is not real Spanish. borracha: a form of borracho, which stays.
   it.each(['lesbiano', 'borracha'])('%s is in no shipped data file and has no article', (esWord) => {
     expect(entry(esWord), 'dictionary').toBeUndefined()
-    // («borracha» is still named in the legacy field of «mona», which no card shows: the overlay review rejected it)
-    for (const file of ['rio_overlay', 'examples_fallback', 'word_aliases', 'noun_gender', 'topics']) expect(readFileSync(`public/${file}.json`, 'utf8'), file).not.toContain(`"${esWord}"`)
+    // «borracha» is another name of «borracho» (word_aliases.json, see aliases.test.ts): found, never a card
+    for (const file of ['rio_overlay', 'examples_fallback', 'noun_gender', 'topics']) expect(readFileSync(`public/${file}.json`, 'utf8'), file).not.toContain(`"${esWord}"`)
   })
 
   it('borracho is still taught', () => {

@@ -27,8 +27,8 @@ const real = parseDictionary(
 const cerdo = real.find((w) => w.esWord === 'cerdo')!
 
 describe('the aliases file', () => {
-  it('is { v: 1, e: { chancho: cerdo } }, and every alias points at a dictionary word and is not a dictionary word itself', () => {
-    expect(file).toEqual({ v: 1, e: { chancho: 'cerdo' } })
+  it('is { v: 1, e: { chancho: cerdo, borracha: borracho } }, and every alias points at a dictionary word and is not a dictionary word itself', () => {
+    expect(file).toEqual({ v: 1, e: { chancho: 'cerdo', borracha: 'borracho' } })
     const keys = new Set(raw.map((e: { es_word: string }) => e.es_word.toLowerCase()))
     for (const [alias, target] of Object.entries(file.e as Record<string, string>)) {
       expect(keys.has(target), `${alias} -> ${target}`).toBe(true)
@@ -46,11 +46,17 @@ describe('the aliases file', () => {
 
   it('reaches the word, and not a word that has none', () => {
     expect(cerdo.aliases).toEqual(['chancho'])
-    expect(real.filter((w) => w.aliases.length > 0).map((w) => w.esWord)).toEqual(['cerdo'])
+    expect(real.filter((w) => w.aliases.length > 0).map((w) => w.esWord)).toEqual(['cerdo', 'borracho'])
   })
 })
 
 describe('found by the alias, never taught by it', () => {
+  // «borracha» had its own card until 13 December; it is a form of «borracho».
+  it('«borracha» is found as borracho: by the search and by the duplicate check', () => {
+    expect(searchWords(real, 'borracha')[0]).toMatchObject({ via: 'alias', word: { esWord: 'borracho' } })
+    expect(findDuplicate(real, 'Borracha')).toMatchObject({ via: 'alias', word: { esWord: 'borracho' } })
+  })
+
   it('the Words search finds cerdo for chancho (exact, prefix, without accents), after a word that is chancho itself and before a translation', () => {
     for (const q of ['chancho', 'chanch', 'CHANCHO ']) {
       const hit = searchWords(real, q, 8, { translations: true }).find((h) => h.word.esWord === 'cerdo')
