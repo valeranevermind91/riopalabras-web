@@ -538,7 +538,7 @@ export const en = {
       {
         id: 'ads',
         heading: "What's not here",
-        paragraphs: ["No advertising, no analytics, nothing sold. The answer history only runs the app's statistics and scheduling."],
+        paragraphs: ["No advertising, no third-party analytics, nothing sold. We only count how many new people reach each step of the intro and the first lesson: numbers alone, without your ID. The answer history only runs the app's statistics and scheduling."],
       },
       {
         id: 'delete',

@@ -7,6 +7,7 @@ import { headword } from '../data/headword'
 import { hasProgress } from '../data/hints'
 import { reportFor, type FeedbackReport, type SendResult } from '../data/feedback'
 import { learnedToday } from '../data/daily'
+import type { Funnel } from '../data/funnel'
 import { batchPracticeAvailable, buildBatchRounds, type MatchGroup } from '../data/practice'
 import { offerOutcome, reminderOfferAnsweredPatch, reminderOfferShownPatch, shouldOfferReminder } from '../data/reminderOffer'
 import { saveSetting } from '../data/settingsActions'
@@ -47,9 +48,11 @@ interface LearnScreenProps {
   registerBack?: (handler: (() => boolean) | null) => void
   /** The topics, where the topic_sets flag is on and the file has been read: half of each batch then comes from them by the person's mix (see data/topicMix.ts). */
   topics?: readonly Topic[] | null
+  /** Counts how far a new person gets (data/funnel.ts). */
+  funnel?: Funnel | null
 }
 
-export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendReport, onHome, onReview, onPlacement, onBack, registerBack, topics = null }: LearnScreenProps) {
+export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendReport, onHome, onReview, onPlacement, onBack, registerBack, topics = null, funnel }: LearnScreenProps) {
   useVerticalSwipesOff() // the card scrolls inside itself: keep Telegram's swipe-down-to-minimize out of the way
   const [batch, setBatch] = useState(() => selectLearnBatch(data.words, data.settings, new Date(), topics))
   // The first batch a person ever learns (no word has been through Learn when it starts): its hint under the cards is made more visible and its end screen says why the words return (see data/hints.ts). Decided when the batch starts, as the words it teaches count the moment they are reached.
@@ -175,6 +178,7 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
   useEffect(() => {
     if (!reading || !words[index]) return
     theKeeper().reach(batch, index)
+    funnel?.hit('learn_first_card')
     metrics?.noteLearnCardsSeen?.(index + 1)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the card in front (index in this batch) is what it runs for; the keeper and the metrics recorder are stable for the screen's life
   }, [reading, index, batch])
@@ -184,6 +188,7 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
     haptic('tap')
     setUndoOffer(null)
     setTicket(theKeeper().finish(batch))
+    funnel?.hit('learn_batch_done')
   }
 
   // "Already know it": hidden for good (Learn, Review, practice) through the write queue; the next candidate takes its place.
@@ -238,6 +243,7 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
             queue={queue}
             reminders={reminders}
             completed={ticket !== null}
+            funnel={funnel}
             firstBatch={firstBatch}
             onPractise={practicable ? practise : null}
             onNextBatch={startNextBatch}
@@ -370,6 +376,7 @@ function PostBatch({
   data,
   queue,
   reminders,
+  funnel,
   completed,
   firstBatch,
   onPractise,
@@ -380,6 +387,7 @@ function PostBatch({
   data: UserData
   queue: WriteQueue
   reminders: RemindersControl | undefined
+  funnel: Funnel | null | undefined
   /** A batch was finished on this screen (as opposed to an end screen reached because there was nothing to learn). */
   completed: boolean
   /** The batch just finished was the first one the person ever learned: the paragraph under the title says why the words come back in Review. */
@@ -403,7 +411,8 @@ function PostBatch({
     if (offer === 'closed' || recorded.current) return
     recorded.current = true
     saveSetting(reminderOfferShownPatch(shownBefore.current + 1), { applySettings: data.applySettings, queue })
-  }, [offer, data.applySettings, queue])
+    funnel?.hit('offer_shown')
+  }, [offer, data.applySettings, queue, funnel])
   // An answer, yes or no, ends the offer for good.
   const answered = () => saveSetting(reminderOfferAnsweredPatch(), { applySettings: data.applySettings, queue })
   const remindMe = async () => {
@@ -411,6 +420,7 @@ function PostBatch({
     haptic('tap')
     setOffer('asking')
     answered()
+    funnel?.hit('offer_yes')
     await reminders.set(true) // the Settings toggle's own path: Telegram's permission first, then the row with the time zone
     setOffer('yes') // granted, refused or failed alike: the line below says which, from the control's own state
   }
@@ -418,6 +428,7 @@ function PostBatch({
     if (offer !== 'open') return
     haptic('select')
     answered()
+    funnel?.hit('offer_no')
     setOffer('no')
   }
   // What the answer led to. A refusal or a failed save says what Settings says; otherwise the reminder is on. A "yes" that did nothing (another change was under way) says nothing.

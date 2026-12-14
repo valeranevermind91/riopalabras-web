@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { Funnel } from '../data/funnel'
+import { hasProgress } from '../data/hints'
 import { finishOnboardingPatch } from '../data/onboarding'
 import { savePlacement } from '../data/placement'
 import { saveSetting, stepDailyLimit } from '../data/settingsActions'
@@ -26,6 +28,8 @@ interface OnboardingProps {
   registerBack?: (handler: (() => boolean) | null) => void
   /** The topic_sets flag is on: the intro has a step about the topics. */
   topicsOn?: boolean
+  /** Counts how far a new person gets (data/funnel.ts). A replay counts nothing. */
+  funnel?: Funnel | null
 }
 
 /** Where a step puts its own back handler (set by the step, run by the intro's back button). */
@@ -40,13 +44,20 @@ function createBackSlot() {
 }
 
 /** Seven steps, forward and back, with a progress indicator. Settings written in a step apply at once, as in Settings. */
-export function Onboarding({ data, queue, mode, onExit, registerBack, topicsOn = false }: OnboardingProps) {
+export function Onboarding({ data, queue, mode, onExit, registerBack, topicsOn = false, funnel }: OnboardingProps) {
   const steps = useMemo(() => STEPS.filter((s) => s.id !== 'topics' || topicsOn), [topicsOn])
   const [step, setStep] = useState(0)
   const [showHow, setShowHow] = useState(false)
   const deps = { getSettings: data.getSettings, applySettings: data.applySettings, queue }
   const last = step === steps.length - 1
   const canGoBack = step > 0 || mode === 'replay'
+
+  const stepId = steps[step].id
+  useEffect(() => {
+    if (mode !== 'first' || !funnel) return
+    if (!hasProgress(data.words)) funnel.begin() // an old account that never finished the intro is not a new person
+    funnel.hit(`intro_${stepId}`)
+  }, [funnel, mode, stepId, data.words])
 
   // A step with sets of its own (the placement test) takes the back button before the intro steps back.
   const [stepBack] = useState(createBackSlot)
@@ -87,6 +98,7 @@ export function Onboarding({ data, queue, mode, onExit, registerBack, topicsOn =
     const patch = finishOnboardingPatch(data.getSettings())
     if (patch) saveSetting(patch, deps)
     haptic('success')
+    if (mode === 'first') funnel?.hit('intro_done')
     onExit?.()
   }
 

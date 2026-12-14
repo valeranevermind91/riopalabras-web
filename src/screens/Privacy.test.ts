@@ -58,7 +58,7 @@ describe('the privacy page, as drawn', () => {
     expect(html.match(/role="radio"/g)).toHaveLength(2)
     expect(text(html)).toContain('Riopalabras is a free app for learning the Spanish of Uruguay and Argentina, inside Telegram.')
     expect(headings(html)).toEqual(['stored:What it keeps', 'shared:Who else sees it', 'ads:What\'s not here', 'delete:Deleting your data'])
-    expect(text(html)).toContain('Last updated: 4 December 2026')
+    expect(text(html)).toContain('Last updated: 13 December 2026')
   })
 
   it('Russian: the same, in Russian, with the date written as Russian writes it', () => {
@@ -67,7 +67,7 @@ describe('the privacy page, as drawn', () => {
     expect(html).toContain('<h1>Конфиденциальность</h1>')
     expect(html).toContain('aria-label="Язык"')
     expect(headings(html)).toEqual(['stored:Что хранится', 'shared:Кто еще это видит', 'ads:Чего здесь нет', 'delete:Удаление данных'])
-    expect(text(html)).toContain('Последнее обновление: 4 декабря 2026 г.')
+    expect(text(html)).toContain('Последнее обновление: 13 декабря 2026 г.')
   })
 
   it('the language switch names each language in its own language, and marks the one shown', () => {
@@ -220,10 +220,10 @@ describe('what is stored: the columns the code writes are the ones the page desc
 })
 
 describe('what is stored on the device, and what is not used', () => {
-  it('the keys written to the device\'s storage are these five families (and the sign-in session supabase-js keeps itself)', () => {
+  it('the keys written to the device\'s storage are these six families (and the sign-in session supabase-js keeps itself)', () => {
     const keys = new Set<string>()
     for (const file of walkSources()) for (const m of read(file).matchAll(/['"`](riopalabras\.[A-Za-z0-9.]+)/g)) keys.add(m[1])
-    expect([...keys].sort()).toEqual(['riopalabras.dailyMetrics.v1.', 'riopalabras.language.v1', 'riopalabras.reviewLog.learnedAt.v1.', 'riopalabras.theme.v1', 'riopalabras.writeQueue.v1.'])
+    expect([...keys].sort()).toEqual(['riopalabras.dailyMetrics.v1.', 'riopalabras.funnel.v1.', 'riopalabras.language.v1', 'riopalabras.reviewLog.learnedAt.v1.', 'riopalabras.theme.v1', 'riopalabras.writeQueue.v1.'])
     expect(pageText(en)).toContain("unsent changes and your sign-in stay in Telegram's browser storage")
   })
 
@@ -236,14 +236,14 @@ describe('what is stored on the device, and what is not used', () => {
     expect(pageText(ru)).toContain('Куки приложение не использует')
   })
 
-  it('"no advertising and no analytics" is true of the code: no such library, no beacon, no tracker, and the only dependencies are the three', () => {
+  it('"no advertising and no third-party analytics" is true of the code: no such library, no beacon, no tracker, and the only dependencies are the three', () => {
     const pkg = JSON.parse(read('package.json')) as { dependencies: Record<string, string> }
     expect(Object.keys(pkg.dependencies).sort()).toEqual(['@supabase/supabase-js', 'react', 'react-dom'])
     for (const file of [...walkSources(), 'index.html', 'privacy.html']) {
       expect(read(file), file).not.toMatch(/sendBeacon|gtag\(|googletagmanager|google-analytics|analytics\.js|segment\.com|mixpanel|amplitude|posthog|sentry\.io|@sentry|plausible\.io|hotjar|fbq\(|adsbygoogle|doubleclick/i)
     }
-    expect(en.privacy.sections.find((s) => s.id === 'ads')!.paragraphs[0]).toContain('No advertising, no analytics, nothing sold.')
-    expect(ru.privacy.sections.find((s) => s.id === 'ads')!.paragraphs[0]).toContain('Ни рекламы, ни аналитики; данные не продаются.')
+    expect(en.privacy.sections.find((s) => s.id === 'ads')!.paragraphs[0]).toContain('No advertising, no third-party analytics, nothing sold. We only count how many new people reach each step of the intro and the first lesson: numbers alone, without your ID.')
+    expect(ru.privacy.sections.find((s) => s.id === 'ads')!.paragraphs[0]).toContain('Ни рекламы, ни сторонней аналитики; данные не продаются. Мы считаем только, сколько новых людей дошли до каждого шага знакомства и первого занятия: одни числа, без вашего ID.')
   })
 
   it('the only other site the app\'s own page loads from is Telegram\'s script, and the page says so; the fonts come from the app\'s own domain (2026-11-11: no more Google Fonts)', () => {
@@ -324,9 +324,10 @@ describe('the policy text and its date move together', () => {
   // 2026-12-03: the bot keeps a short record of each message sent to it as a word for 14 days (when, voice or text, how it ended; no text) for the owner's daily summary; a message from someone with no account is recorded without an ID. A change of substance, the date moved.
   // 2026-11-30: a word sent to the bot by voice or text goes to Gemini, and the bot keeps the Spanish answers for two days (quick word): the scope of what leaves the app and of what is kept grew, so the text changed in substance; it ships on 2026-12-02, so the date moved to that day.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
+  // 2026-12-13: the app counts how many new people reach each step of the first day, as numbers with no ID (sql/funnel_steps.sql), and the page says so; "no analytics" became "no third-party analytics". A change of substance, the date moved.
   // 2026-12-11: the Russian page names the exercise «Пропуски» instead of "Cloze" (the Russian interface has no English names of screens); nothing stored or sent changed, so the text changed and the policy did not:
   // the fingerprint moved and PRIVACY_UPDATED did not (the owner is told, in the commit and the report, and can move the date).
-  const FINGERPRINT = '9aa960b1079c0495'
+  const FINGERPRINT = 'dd73b6506128129a'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')
@@ -344,7 +345,7 @@ describe('the policy text and its date move together', () => {
   const raw = (privacy: { en: unknown; ru: unknown }) => JSON.stringify(privacy, (_k, v) => (typeof v === 'function' ? v('DATE') : v))
 
   it('is the text as it was when it was last dated', () => {
-    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-12-04', text: FINGERPRINT })
+    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-12-13', text: FINGERPRINT })
   })
 
   it('does not move for spelling or spacing: е and ё are the same letter, and a run of whitespace is one space', () => {

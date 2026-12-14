@@ -40,6 +40,7 @@ import { WhatsNewScreen } from './screens/WhatsNew'
 import { PlacementScreen } from './screens/PlacementScreen'
 import { Onboarding } from './screens/Onboarding'
 import { needsOnboarding } from './data/onboarding'
+import { createFunnel, funnelSender } from './data/funnel'
 import { WordDetail } from './screens/WordDetail'
 import { WordsScreen } from './screens/Words'
 import type { Topic } from './data/topics'
@@ -91,6 +92,8 @@ function App() {
   )
   // The review log (reviewLog.ts): every answer, appended through the queue above. It exists only for a signed-in user, as the queue does.
   const reviewLog = useMemo(() => (queue && userId ? createReviewLog({ enqueue: queue.enqueueLog, learnedAt: createLearnedAtStore(userId) }) : null), [queue, userId])
+  // Where new people stop on their first day (funnel.ts): a number per step on the server, nothing about who.
+  const funnel = useMemo(() => (client && userId ? createFunnel(userId, funnelSender(client)) : null), [client, userId])
   const enrich = useMemo(() => (client ? (input: { word: string; pos: string | null }) => enrichWord(input, enrichDepsFor(client, recoverSession)) : undefined), [client, recoverSession])
 
   // Restore the queue saved by an earlier run and send it, and only then let the user's state load.
@@ -453,6 +456,7 @@ function App() {
         metrics={metrics}
         reminders={reminders}
         reviewLog={reviewLog}
+        funnel={funnel}
         sendReport={sendReport}
         onHome={() => void go('home')}
         onReview={() => void go('review')}
@@ -568,7 +572,7 @@ function App() {
 
   // The first open of an account that has not finished the intro: it is shown instead of Home, and finishing it writes onboarding_done.
   if (screen === 'home' && readyData && queue && needsOnboarding(readyData.settings)) {
-    return <Onboarding data={readyData} queue={queue} mode="first" registerBack={registerBack} topicsOn={topicsOn} />
+    return <Onboarding data={readyData} queue={queue} mode="first" registerBack={registerBack} topicsOn={topicsOn} funnel={funnel} />
   }
 
   return (
