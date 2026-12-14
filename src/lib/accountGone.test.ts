@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createFakeServer, initDataFor } from '../testing/fakeServer'
-import { accountGone, createAccountWatch, forgetAccount } from './accountGone'
+import { accountGone, createAccountWatch, forgetAccount, rememberAccount } from './accountGone'
 
 const memory = () => {
   const store = new Map<string, string>()
@@ -42,6 +42,39 @@ describe('whether the account still exists', () => {
     offline.fake.deleteUser(offline.userId)
     offline.fake.break.networkDown = true
     expect(await accountGone(offline.client)).toBe(false)
+  })
+})
+
+describe('the account a Telegram ID signed in to last', () => {
+  const of = (device: ReturnType<typeof memory>, user: string) => [...device.store.keys()].filter((k) => k.includes(user))
+
+  it('is noted at the first start and removes nothing then, nor while it stays the same', () => {
+    const device = deviceWith('a', 'b')
+    const before = [...device.store.keys()]
+    rememberAccount(7, 'a', device)
+    rememberAccount(7, 'a', device)
+    expect([...device.store.keys()]).toEqual([...before, 'riopalabras.account.v1.7'])
+  })
+
+  it('when it changes, what was held for the replaced one goes, and only that: a second Telegram account\'s stays', () => {
+    const device = deviceWith('old', 'second')
+    rememberAccount(7, 'old', device)
+    rememberAccount(8, 'second', device)
+    rememberAccount(7, 'new', device)
+    expect(of(device, 'old')).toEqual([])
+    expect(of(device, 'second')).toHaveLength(5)
+    expect(device.getItem('riopalabras.account.v1.7')).toBe('new')
+    expect(device.getItem('riopalabras.account.v1.8')).toBe('second')
+    expect(device.getItem('riopalabras.theme.v1')).toBe('dark')
+  })
+
+  it('is left alone without a Telegram ID or without usable storage', () => {
+    const device = deviceWith('a')
+    const before = [...device.store.keys()]
+    rememberAccount(null, 'b', device)
+    expect([...device.store.keys()]).toEqual(before)
+    expect(() => rememberAccount(7, 'b', null)).not.toThrow()
+    expect(() => rememberAccount(7, 'b', { getItem: () => { throw new Error('blocked') }, setItem: () => {}, removeItem: () => {} })).not.toThrow()
   })
 })
 

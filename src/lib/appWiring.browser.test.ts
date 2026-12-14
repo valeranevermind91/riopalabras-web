@@ -173,6 +173,22 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
     await page.close()
   }, 90_000)
 
+  it('deleted, and its session expired before the next open: the app signs in anew and drops what it held for the replaced account, not for another', async () => {
+    const { page, fake } = await open()
+    await page.evaluate(() => {
+      localStorage.setItem('riopalabras.writeQueue.v1.user-1', '{}')
+      localStorage.setItem('riopalabras.writeQueue.v1.someone-else', '{}')
+      const session = JSON.parse(localStorage.getItem('sb-fake-supabase-auth-token')!) as { expires_at: number }
+      localStorage.setItem('sb-fake-supabase-auth-token', JSON.stringify({ ...session, expires_at: 1 }))
+    })
+    fake.deleteUser('user-1')
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await startedOver(page, fake)
+    expect(await deviceKeys(page, 'someone-else')).toEqual(['riopalabras.writeQueue.v1.someone-else'])
+    expect(await page.evaluate(() => localStorage.getItem('riopalabras.account.v1.7'))).toBe('user-2')
+    await page.close()
+  }, 90_000)
+
   it('deleted while the app is open: the first save that fails starts it over', async () => {
     const { page, fake } = await open()
     fake.deleteUser('user-1')

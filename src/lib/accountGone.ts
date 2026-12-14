@@ -35,6 +35,27 @@ export function forgetAccount(userId: string, storage: StorageLike | null = safe
   }
 }
 
+/** Which account a Telegram ID signed in to last, on this device (the Telegram ID follows, the value is the account's id). */
+const LAST_ACCOUNT_PREFIX = 'riopalabras.account.v1.'
+
+/**
+ * At start-up: notes the account this Telegram ID signs in to, and when it is not the one noted before, removes what the device holds for the one it replaced.
+ * An account deleted while its session had already expired is never seen as gone (the app just signs in anew), so this is what clears up after it. A second
+ * Telegram account sharing this storage has a note of its own, and nothing of its is touched.
+ */
+export function rememberAccount(telegramId: number | null, userId: string, storage: StorageLike | null = safeLocalStorage()): void {
+  if (telegramId === null || !storage) return
+  const key = `${LAST_ACCOUNT_PREFIX}${telegramId}`
+  try {
+    const last = storage.getItem(key)
+    if (last === userId) return
+    if (last) forgetAccount(last, storage)
+    storage.setItem(key, userId) // after the removal: cut short, the next start does it again
+  } catch {
+    // storage that cannot be read or written holds nothing that would be sent
+  }
+}
+
 interface LeaveDeps {
   client: Pick<SupabaseClient, 'auth'>
   userId: string

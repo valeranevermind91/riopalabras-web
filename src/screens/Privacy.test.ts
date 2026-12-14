@@ -220,10 +220,10 @@ describe('what is stored: the columns the code writes are the ones the page desc
 })
 
 describe('what is stored on the device, and what is not used', () => {
-  it('the keys written to the device\'s storage are these six families (and the sign-in session supabase-js keeps itself)', () => {
+  it('the keys written to the device\'s storage are these seven families (and the sign-in session supabase-js keeps itself)', () => {
     const keys = new Set<string>()
     for (const file of walkSources()) for (const m of read(file).matchAll(/['"`](riopalabras\.[A-Za-z0-9.]+)/g)) keys.add(m[1])
-    expect([...keys].sort()).toEqual(['riopalabras.dailyMetrics.v1.', 'riopalabras.funnel.v1.', 'riopalabras.language.v1', 'riopalabras.reviewLog.learnedAt.v1.', 'riopalabras.theme.v1', 'riopalabras.writeQueue.v1.'])
+    expect([...keys].sort()).toEqual(['riopalabras.account.v1.', 'riopalabras.dailyMetrics.v1.', 'riopalabras.funnel.v1.', 'riopalabras.language.v1', 'riopalabras.reviewLog.learnedAt.v1.', 'riopalabras.theme.v1', 'riopalabras.writeQueue.v1.'])
     expect(pageText(en)).toContain("unsent changes and your sign-in stay in Telegram's browser storage")
   })
 

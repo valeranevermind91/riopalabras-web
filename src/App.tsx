@@ -14,7 +14,7 @@ import { wordKey } from './data/words'
 import { createViewStore } from './data/wordList'
 import { useUserData } from './data/useUserData'
 import { createSupabaseWriteQueue } from './data/writeQueue'
-import { createAccountWatch } from './lib/accountGone'
+import { createAccountWatch, rememberAccount } from './lib/accountGone'
 import { ensureSession, watchSessionLost, type AuthState } from './lib/auth'
 import { effectiveLanguage, setLanguage, useLanguage } from './lib/language'
 import { getSupabase } from './lib/supabase'
@@ -345,7 +345,10 @@ function App() {
     if (!client) return
 
     ensureSession(client, telegram.initData, telegram.user?.id ?? null).then((result) => {
-      if (!cancelled) setAuth(result)
+      if (cancelled) return
+      // before anything reads the device's storage for this account
+      if (result.status === 'signed-in') rememberAccount(telegram.user?.id ?? null, result.userId)
+      setAuth(result)
     })
 
     return () => {
