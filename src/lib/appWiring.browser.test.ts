@@ -64,7 +64,7 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
   })
 
   /** Opens the app signed in as the Telegram user, with a settled account (the intro done, the reminder offer made) so Home is the first screen. */
-  async function open(options: { seed?: (fake: ReturnType<typeof createFakeServer>) => void } = {}) {
+  async function open(options: { seed?: (fake: ReturnType<typeof createFakeServer>) => void; first?: string } = {}) {
     const fake = createFakeServer()
     fake.users.set(TELEGRAM_ID, 'user-1')
     fake.tables.set('user_settings', [{ user_id: 'user-1', settings: { onboarding_done: true, ui_language: 'en', daily_new_word_limit: 10, reminder_offer_shown: true, hints_seen: ['tour', 'home-wotd', 'word-queue'] } }])
@@ -92,7 +92,7 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
     })
     await page.setViewport({ width: 390, height: 800, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
     await page.goto(`${base}/`, { waitUntil: 'networkidle0' })
-    await page.waitForSelector('.home .home-actions', { timeout: 30_000 })
+    await page.waitForSelector(options.first ?? '.home .home-actions', { timeout: 30_000 })
     return { page, fake, outside }
   }
 
@@ -108,6 +108,48 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
     expect(fake.log.some((l) => l.url === '/rest/v1/user_settings' && l.method === 'GET' && l.role === 'authenticated')).toBe(true)
     await page.close()
   }, 90_000)
+  it('a new account goes from the intro to the start screen and into its first lesson, can turn the reminder on there, and finds the tour on Home afterwards', async () => {
+    const { page, fake, outside } = await open({ seed: (f) => void f.tables.set('user_settings', []), first: '.onboarding' })
+    // through the intro: Continue / Done in its footer, and Skip in the placement test
+    for (let i = 0; i < 20 && (await page.$('.onboarding')); i++) {
+      await page.evaluate(() => {
+        const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.onboarding button')).filter((b) => !b.disabled)
+        const next = buttons.find((b) => /^(Continue|Done)$/.test(b.textContent!.trim())) ?? buttons.find((b) => /skip/i.test(b.textContent!))
+        next?.click()
+      })
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    await page.waitForSelector('.start-screen')
+    expect(await page.$eval('.start-body p', (e) => e.textContent)).toBe('Your first 5 words — a couple of minutes')
+    await press(page, '.start-body .btn-primary')
+
+    await page.waitForSelector('.learn-progress')
+    const total = await page.$eval('.learn-progress span', (e) => Number(e.textContent!.match(/\d+/g)![1]))
+    expect(total).toBe(5)
+    for (let i = 1; i < total; i++) {
+      await page.keyboard.press('ArrowRight')
+      await page.waitForFunction((n) => Number(document.querySelector('.learn-progress span')!.textContent!.match(/\d+/)![0]) === n, {}, i + 1)
+    }
+    await press(page, '.learn-finish .btn-primary')
+    await page.waitForSelector('.first-ask')
+    await page.evaluate(() => {
+      ;(window as never as { Telegram: { WebApp: { requestWriteAccess: (cb: (ok: boolean) => void) => void } } }).Telegram.WebApp.requestWriteAccess = (cb) => cb(true)
+    })
+    await press(page, '.first-yes')
+    await page.waitForSelector('.reminder-offer-answer')
+    expect(fake.rows('reminders')).toHaveLength(1)
+    expect(fake.rows('reminders')[0]).toMatchObject({ user_id: 'user-1', enabled: true })
+    expect((fake.rows('reminders')[0].times as string[])[0]).toMatch(/^\d\d:(00|30)$/)
+    // the steps were counted by name, with nothing else in the call
+    const counted = fake.log.filter((l) => l.url.startsWith('/rest/v1/rpc/funnel_hit'))
+    expect(counted.length).toBeGreaterThan(0)
+
+    await page.evaluate(() => Array.from(document.querySelectorAll<HTMLButtonElement>('.post-batch-actions button')).find((b) => b.textContent === 'Back to home')!.click())
+    await page.waitForSelector('.tour-card', { timeout: 10_000 })
+    expect(outside).toEqual([])
+    await page.close()
+  }, 120_000)
+
   /** Types into the open report form and sends it; waits for the form to go. */
   async function sendFromForm(page: Page, message: string, fake?: ReturnType<typeof createFakeServer>) {
     await page.waitForSelector('textarea.form-input')

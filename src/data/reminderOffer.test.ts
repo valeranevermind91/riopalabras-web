@@ -77,8 +77,8 @@ describe('the offer and the Settings toggle are one path', () => {
   const settings = readFileSync('src/screens/Settings.tsx', 'utf8')
   const app = readFileSync('src/App.tsx', 'utf8')
 
-  it('Learn calls the control\'s set(true) and nothing of the permission or the row itself', () => {
-    expect(learn).toContain('reminders.set(true)')
+  it('Learn calls the control\'s set(true, …) and nothing of the permission or the row itself', () => {
+    expect(learn).toContain('reminders.set(true, ')
     for (const forbidden of ['turnReminderOn', 'requestMessageAccess', 'requestWriteAccess', 'supabaseReminderStore', 'deviceTimezone', "from('reminders')"]) expect(learn, forbidden).not.toContain(forbidden)
   })
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { FirstBatchDone } from '../components/FirstBatchDone'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { UnsavedNotice } from '../components/UnsavedNotice'
 import { SwipeGhost } from '../components/SwipeGhost'
@@ -7,6 +8,7 @@ import { headword } from '../data/headword'
 import { hasProgress } from '../data/hints'
 import { reportFor, type FeedbackReport, type SendResult } from '../data/feedback'
 import { learnedToday } from '../data/daily'
+import { firstOfferTime, shownTime } from '../data/firstReminder'
 import type { Funnel } from '../data/funnel'
 import { batchPracticeAvailable, buildBatchRounds, type MatchGroup } from '../data/practice'
 import { offerOutcome, reminderOfferAnsweredPatch, reminderOfferShownPatch, shouldOfferReminder } from '../data/reminderOffer'
@@ -16,6 +18,7 @@ import { valuesOfPhrase, type Topic } from '../data/topics'
 import { UNDO_WINDOW_MS, createBatchKeeper, learnPhase, markKnown, selectLearnBatch, suggestsPlacement, undoKnown, type BatchKeeper } from '../data/learn'
 import type { MetricsRecorder } from '../data/metrics'
 import type { UserData } from '../data/useUserData'
+import type { Word } from '../data/types'
 import { wordKey } from '../data/words'
 import type { QueueTicket, WriteQueue } from '../data/writeQueue'
 import { haptic } from '../lib/telegram'
@@ -237,12 +240,14 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
       <>
         {practising && <MatchingScreen data={data} queue={queue} metrics={metrics} reviewLog={reviewLog} onHome={onHome} onBack={onBack && exitPractice} practice={{ rounds: practising, onFinish: exitPractice }} />}
         <main className="screen" hidden={practising !== null}>
-          <ScreenHeader title={strings.learn.title} onBack={onBack} />
+          {/* the first lesson's end screen has a title of its own; the bar stays only where it carries the way back */}
+          {(!(ticket !== null && firstBatch && words.length > 0) || onBack) && <ScreenHeader title={strings.learn.title} onBack={onBack} />}
           <PostBatch
             data={data}
             queue={queue}
             reminders={reminders}
             completed={ticket !== null}
+            learned={words}
             funnel={funnel}
             firstBatch={firstBatch}
             onPractise={practicable ? practise : null}
@@ -378,6 +383,7 @@ function PostBatch({
   reminders,
   funnel,
   completed,
+  learned,
   firstBatch,
   onPractise,
   onNextBatch,
@@ -390,6 +396,8 @@ function PostBatch({
   funnel: Funnel | null | undefined
   /** A batch was finished on this screen (as opposed to an end screen reached because there was nothing to learn). */
   completed: boolean
+  /** The words of the batch just finished. */
+  learned: readonly Word[]
   /** The batch just finished was the first one the person ever learned: the paragraph under the title says why the words come back in Review. */
   firstBatch: boolean
   /** The offer to practise the batch just learned; null when Matching cannot run on it (or no batch was learned here). */
@@ -413,15 +421,20 @@ function PostBatch({
     saveSetting(reminderOfferShownPatch(shownBefore.current + 1), { applySettings: data.applySettings, queue })
     funnel?.hit('offer_shown')
   }, [offer, data.applySettings, queue, funnel])
+  // The end of the first lesson is a screen of its own (components/FirstBatchDone.tsx): the question stands alone there, and its time is the time of this lesson.
+  const first = completed && firstBatch && learned.length > 0
+  const [offerTime] = useState(() => firstOfferTime(new Date()))
+  const [askedTime, setAskedTime] = useState(offerTime)
   // An answer, yes or no, ends the offer for good.
   const answered = () => saveSetting(reminderOfferAnsweredPatch(), { applySettings: data.applySettings, queue })
-  const remindMe = async () => {
+  const remindMe = async (time?: string, chosen = false) => {
     if (!reminders || offer !== 'open') return
     haptic('tap')
     setOffer('asking')
     answered()
-    funnel?.hit('offer_yes')
-    await reminders.set(true) // the Settings toggle's own path: Telegram's permission first, then the row with the time zone
+    funnel?.hit(chosen ? 'offer_time' : 'offer_yes')
+    if (time) setAskedTime(time)
+    await reminders.set(true, time ? [time] : undefined) // the Settings toggle's own path: Telegram's permission first, then the row with the time zone (and the time, where one was offered)
     setOffer('yes') // granted, refused or failed alike: the line below says which, from the control's own state
   }
   const noThanks = () => {
@@ -433,7 +446,7 @@ function PostBatch({
   }
   // What the answer led to. A refusal or a failed save says what Settings says; otherwise the reminder is on. A "yes" that did nothing (another change was under way) says nothing.
   const outcome = offer === 'yes' || offer === 'no' ? offerOutcome(offer, reminders) : null
-  const answerLine = outcome === null ? null : { none: strings.learn.reminderOfferNone, done: strings.learn.reminderOfferDone, declined: strings.settings.reminderDeclined, failed: strings.settings.reminderFailed }[outcome]
+  const answerLine = outcome === null ? null : { none: strings.learn.reminderOfferNone, done: first ? strings.learn.firstReminderDone(shownTime(askedTime)) : strings.learn.reminderOfferDone, declined: strings.settings.reminderDeclined, failed: strings.settings.reminderFailed }[outcome]
 
   let title: string
   let subtitle: string | null = null
@@ -455,16 +468,44 @@ function PostBatch({
   if (completed && firstBatch) why = strings.learn.firstBatchWhy // replaces the paragraph about the daily limit (which is for the second time round), in the same place and type
 
   const canReview = stats.reviewDue > 0
-  // Exactly one primary button: the first action offered.
+  // Exactly one primary button: the first action offered. After the first lesson that is Home, where the tour is; anywhere else it is the next thing to study.
   const secondary = (primary: boolean) => (primary ? 'btn btn-primary' : 'btn btn-secondary')
+  const home = (
+    <button type="button" className={secondary(first || (!canContinue && !canReview))} onClick={onHome}>
+      {strings.common.backToHome}
+    </button>
+  )
+
+  // on the first lesson's screen the other ways on wait for the answer (not for Telegram: while its question is up they are there)
+  const waiting = first && offer === 'open'
 
   return (
     <section className="post-batch">
       <UnsavedNotice queue={queue} />
-      <h2>{title}</h2>
-      {subtitle && <p className="subtitle">{subtitle}</p>}
-      {why && <p className="post-batch-why">{why}</p>}
-      {onPractise && (
+      {first ? (
+        <FirstBatchDone
+          words={learned}
+          settings={settings}
+          offer={offer === 'open' || offer === 'asking' ? offer : 'none'}
+          time={offerTime}
+          onYes={(time, chosen) => void remindMe(time, chosen)}
+          onNo={noThanks}
+          // where no question is asked (the reminder is on already, or cannot be offered), the screen still says why the words come back
+          why={offer === 'closed' ? why : null}
+        />
+      ) : (
+        <>
+          <h2>{title}</h2>
+          {subtitle && <p className="subtitle">{subtitle}</p>}
+          {why && <p className="post-batch-why">{why}</p>}
+        </>
+      )}
+      {first && answerLine && (
+        <p className="reminder-offer-answer" role="status">
+          {answerLine}
+        </p>
+      )}
+      {!waiting && onPractise && (
         <section className="practice-offer" aria-label={strings.learn.practiceButton}>
           <p>{strings.learn.practiceLine}</p>
           <button type="button" className="btn btn-secondary" onClick={onPractise}>
@@ -473,22 +514,23 @@ function PostBatch({
           <p className="practice-offer-note">{strings.learn.practiceNote}</p>
         </section>
       )}
+      {!waiting && (
       <div className="post-batch-actions">
+        {first && home}
         {canContinue && (
-          <button type="button" className={secondary(true)} onClick={onNextBatch}>
+          <button type="button" className={secondary(!first)} onClick={onNextBatch}>
             {strings.learn.learnNextBatch}
           </button>
         )}
         {canReview && (
-          <button type="button" className={secondary(!canContinue)} onClick={onReview}>
+          <button type="button" className={secondary(!first && !canContinue)} onClick={onReview}>
             {strings.learn.reviewDueWords(stats.reviewDue)}
           </button>
         )}
-        <button type="button" className={secondary(!canContinue && !canReview)} onClick={onHome}>
-          {strings.common.backToHome}
-        </button>
+        {!first && home}
       </div>
-      {(offer === 'open' || offer === 'asking') && (
+      )}
+      {!first && (offer === 'open' || offer === 'asking') && (
         <section className="reminder-offer" aria-labelledby="reminder-offer-text">
           <p id="reminder-offer-text">{strings.learn.reminderOffer}</p>
           <div className="reminder-offer-actions">
@@ -501,7 +543,7 @@ function PostBatch({
           </div>
         </section>
       )}
-      {answerLine && (
+      {!first && answerLine && (
         <p className="reminder-offer-answer" role="status">
           {answerLine}
         </p>

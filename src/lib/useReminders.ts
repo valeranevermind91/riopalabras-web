@@ -20,8 +20,9 @@ export interface RemindersControl {
    * Turns the reminder on or off: THE one path, used by the Settings toggle and by the offer at the end of the first Learn session. Turning
    * on asks Telegram first (requestWriteAccess) and writes the row, with the device time zone, only if it agrees. Resolves when that is
    * over (a refusal or a failure included: they come back as `notice`, never as a rejection). A call made while another is under way does nothing.
+   * `times`, when turning on, is written with the same row, so that the reminder never stands at another time in between.
    */
-  set: (on: boolean) => Promise<void>
+  set: (on: boolean, times?: string[]) => Promise<void>
   /** The times the reminders come at ('HH:MM', sorted): the saved ones, or while a change is being saved, the ones the user asked for. */
   times: string[]
   /**
@@ -91,7 +92,7 @@ export function useReminders(store: ReminderStore | null, options: Options = {})
   }, [store])
 
   const set = useCallback(
-    async (on: boolean) => {
+    async (on: boolean, newTimes?: string[]) => {
       if (!store || busy.current) return
       busy.current = true
       setOutcome(null)
@@ -100,9 +101,13 @@ export function useReminders(store: ReminderStore | null, options: Options = {})
       let saved = enabledRef.current
       if (on) {
         const ask = opts.current.askAccess ?? (() => requestMessageAccess(getWebApp().webApp))
-        const result = await turnReminderOn(store, ask, (opts.current.timezone ?? deviceTimezone)())
+        const result = await turnReminderOn(store, ask, (opts.current.timezone ?? deviceTimezone)(), newTimes)
         if (result === 'on') {
           saved = true
+          if (newTimes) {
+            savedTimes.current = newTimes
+            setTimesState(newTimes)
+          }
           setFlags({ paused: false, unreachable: false }) // a fresh turn-on clears them in the database (a trigger), so here too
         } else next = result
       } else if (await turnReminderOff(store)) {

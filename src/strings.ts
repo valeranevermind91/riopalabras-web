@@ -702,6 +702,11 @@ export const en = {
     ],
   },
 
+  start: {
+    title: 'Shall we start?',
+    text: (n: number) => (n === 1 ? 'Your first word — a couple of minutes' : `Your first ${n} words — a couple of minutes`),
+    button: 'Start',
+  },
   learn: {
     title: 'Learn',
     wordNofM: (n: number, m: number) => `Word ${n} of ${m}`,
@@ -728,6 +733,17 @@ export const en = {
     practiceNote: "Matching on the words from this batch. It doesn't affect the schedule.",
     // the offer to turn on the reminder, under the buttons of the end screen after a finished session (data/reminderOffer.ts: until it is answered, at most three times). The time is the
     // one in Settings' hint. Answering replaces the card with one line; a refusal or a failure says what Settings says (settings.reminderDeclined / reminderFailed). Both lines name where the switch is.
+    firstDoneTitle: (n: number) => (n === 1 ? 'You learned your first word' : `You learned your first ${n} words`),
+    firstReminderTitle: 'Remind you to review these words tomorrow?',
+    firstReminderNote: 'Only on days when something is due. Telegram may ask whether the bot may message you.',
+    firstReminderYes: (time: string) => `Yes, at ${time}`,
+    firstReminderPick: 'Choose a time',
+    firstPickTitle: 'What time tomorrow?',
+    firstPickHint: 'In your local time.',
+    firstPickOther: 'Other',
+    firstPickOtherLabel: 'Other time',
+    firstPickConfirm: (time: string) => `Remind me at ${time}`,
+    firstReminderDone: (time: string) => `Done: a reminder tomorrow around ${time}. You can change the time in Settings → Notifications.`,
     reminderOffer: "Tomorrow's reviews will be waiting. Want a reminder around 20:00? It only comes on days when something is due.",
     reminderOfferYes: 'Remind me',
     reminderOfferNo: 'No thanks',

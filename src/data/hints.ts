@@ -8,7 +8,9 @@ import type { SettingsPatch, UserSettings, Word } from './types'
 /** The settings-blob key: a list of the ids below (and any a later version adds; they are kept). */
 export const HINTS_SEEN_KEY = 'hints_seen'
 
-export type HintId = 'tour' | 'home-wotd' | 'word-queue' | 'review-rating' | 'review-spacing' | 'bot-card' | 'topics-card' | 'topics-row'
+export type HintId = 'tour' | 'home-wotd' | 'word-queue' | 'review-rating' | 'review-spacing' | 'bot-card' | 'topics-card' | 'topics-row' | 'intro-start'
+
+// ('intro-start' is not a hint: it marks a person who was taken from the intro straight into their first lesson, so that their first visit to Home still has the tour.)
 
 /** What the tour covers: seeing or skipping it also counts as seeing the bubble on the Word of the day, which it already explained. */
 export const TOUR_FLAGS: readonly HintId[] = ['tour', 'home-wotd']
@@ -45,14 +47,14 @@ export const hasProgress = (words: readonly Pick<Word, 'repetitions'>[]): boolea
 export type HomeHint = 'tour' | 'wotd' | 'topics'
 
 /**
- * What Home shows once, decided when it first has the data: the tour for a person with no progress (who has not had it), the bubble on the Word of the day for one who already
+ * What Home shows once, decided when it first has the data: the tour for a person with no progress, or who went from the intro into the first lesson (and has not had it), the bubble on the Word of the day for one who already
  * learns (who has had neither; the tour covers the bubble). `replay` is "Show hints again": the tour, whatever the progress. When neither of those is due, and the «Your topics» row is
  * on Home (`topicsRow`: the flag is on and the card that asks to set the topics up is not what is shown), the one-time bubble on that row, if it has not been shown: never together with
  * the tour or the other bubble, so the next visit is when a new person meets it.
  */
 export function homeHint({ words, settings, replay, topicsRow = false }: { words: readonly Pick<Word, 'repetitions'>[]; settings: Pick<UserSettings, 'hintsSeen'>; replay: boolean; topicsRow?: boolean }): HomeHint | null {
   if (replay) return 'tour'
-  const first: HomeHint | null = seen(settings, 'tour') ? null : !hasProgress(words) ? 'tour' : seen(settings, 'home-wotd') ? null : 'wotd'
+  const first: HomeHint | null = seen(settings, 'tour') ? null : !hasProgress(words) || seen(settings, 'intro-start') ? 'tour' : seen(settings, 'home-wotd') ? null : 'wotd'
   if (first) return first
   return topicsRow && !seen(settings, 'topics-row') ? 'topics' : null
 }

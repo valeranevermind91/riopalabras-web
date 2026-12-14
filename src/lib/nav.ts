@@ -1,4 +1,4 @@
-export type Screen = 'home' | 'learn' | 'review' | 'matching' | 'cloze' | 'words' | 'word' | 'settings' | 'about' | 'debug' | 'onboarding' | 'how' | 'whatsnew' | 'placement' | 'feedback' | 'topics' | 'topic'
+export type Screen = 'home' | 'learn' | 'review' | 'matching' | 'cloze' | 'words' | 'word' | 'settings' | 'about' | 'debug' | 'onboarding' | 'how' | 'whatsnew' | 'placement' | 'feedback' | 'topics' | 'topic' | 'start'
 
 /** Where a note to the developer was started from: Settings (its own row), or the About screen (the way to ask for data to be deleted). */
 export type FeedbackOrigin = 'settings' | 'about'

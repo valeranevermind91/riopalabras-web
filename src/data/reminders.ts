@@ -75,7 +75,7 @@ export type TurnOnResult = 'on' | 'declined' | 'failed'
  * Turning the reminder on: Telegram is asked first (the bot may only message someone who allows it), and the row is written only if the
  * answer is yes. A refusal writes nothing at all. A granted permission whose save then fails is 'failed': the toggle stays off.
  */
-export async function turnReminderOn(store: ReminderStore, askAccess: () => Promise<boolean>, timezone: string | null): Promise<TurnOnResult> {
+export async function turnReminderOn(store: ReminderStore, askAccess: () => Promise<boolean>, timezone: string | null, times?: string[]): Promise<TurnOnResult> {
   let granted = false
   try {
     granted = await askAccess()
@@ -84,7 +84,7 @@ export async function turnReminderOn(store: ReminderStore, askAccess: () => Prom
   }
   if (!granted) return 'declined'
   try {
-    await store.write({ enabled: true, ...(timezone ? { timezone } : {}) })
+    await store.write({ enabled: true, ...(timezone ? { timezone } : {}), ...(times ? { times } : {}) })
   } catch {
     return 'failed'
   }

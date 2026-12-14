@@ -90,7 +90,9 @@ describe.skipIf(!CHROME)('with the network gone', () => {
         const buttons = await page.$$eval('.post-batch-actions button', (els) => els.map((e) => ({ text: e.textContent, disabled: (e as HTMLButtonElement).disabled })))
         expect(buttons.length).toBeGreaterThan(0)
         expect(buttons.every((b) => !b.disabled)).toBe(true)
-        expect(buttons[0].text).toMatch(/next batch/i)
+        // this account's first lesson: Home leads (the tour is there), and the next batch stands right after it
+        expect(buttons[0].text).toMatch(/home/i)
+        expect(buttons[1].text).toMatch(/next batch/i)
 
         // what was learned since the network went is held by the queue, nothing was lost. Cards are counted as they are reached, so with the network gone from the start that is
         // the ten words of the batch plus the one that was put back when it was marked as known; when it dropped after the first two cards, the eight reached after that.
@@ -103,7 +105,7 @@ describe.skipIf(!CHROME)('with the network gone', () => {
         expect((await queueStatus(page)).unsaved).toBe(true)
 
         // and the next batch starts at once from what is in memory
-        expect(await act(page, '.post-batch-actions .btn-primary', '.swipe-layer .wc-headword')).toBeLessThan(INSTANT_MS)
+        expect(await act(page, '.post-batch-actions button:nth-child(2)', '.swipe-layer .wc-headword')).toBeLessThan(INSTANT_MS)
         await page.close()
       }, 60_000)
 

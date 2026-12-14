@@ -33,7 +33,8 @@ describe.skipIf(!CHROME)('the reminder offer after a Learn session', () => {
   async function open(query = '', width = 390) {
     const page = await (await browser.createBrowserContext()).newPage()
     await page.setViewport({ width, height: 800, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
-    await page.goto(`${base}/src/testing/offerHarness.html?${query}`, { waitUntil: 'networkidle0' })
+    // the small card belongs to sessions after the first one (the first has a screen of its own: firstLesson.browser.test.ts)
+    await page.goto(`${base}/src/testing/offerHarness.html?learned=1&${query}`, { waitUntil: 'networkidle0' })
     await page.waitForSelector('.screen-header')
     return page
   }

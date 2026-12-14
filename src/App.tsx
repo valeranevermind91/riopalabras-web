@@ -40,6 +40,10 @@ import { WhatsNewScreen } from './screens/WhatsNew'
 import { PlacementScreen } from './screens/PlacementScreen'
 import { Onboarding } from './screens/Onboarding'
 import { needsOnboarding } from './data/onboarding'
+import { hasProgress, hintSeenPatch } from './data/hints'
+import { selectLearnBatch } from './data/learn'
+import { saveSetting } from './data/settingsActions'
+import { StartScreen } from './screens/Start'
 import { createFunnel, funnelSender } from './data/funnel'
 import { WordDetail } from './screens/WordDetail'
 import { WordsScreen } from './screens/Words'
@@ -570,9 +574,24 @@ function App() {
     return <ClozeScreen data={readyData} queue={queue} metrics={metrics} reviewLog={reviewLog} onHome={() => void go('home')} onBack={inPageBack} scope={todayScope ?? undefined} />
   }
 
+  // Between the intro and the first lesson (see `startFirstLesson` below).
+  if (screen === 'start' && readyData) {
+    const count = selectLearnBatch(readyData.words, readyData.settings, new Date()).words.length
+    return <StartScreen count={count} onStart={() => setScreen('learn')} onBack={inPageBack} />
+  }
+
   // The first open of an account that has not finished the intro: it is shown instead of Home, and finishing it writes onboarding_done.
   if (screen === 'home' && readyData && queue && needsOnboarding(readyData.settings)) {
-    return <Onboarding data={readyData} queue={queue} mode="first" registerBack={registerBack} topicsOn={topicsOn} funnel={funnel} />
+    // Someone who has learned nothing goes from the intro to their first lesson and not to Home; where there is nothing to learn (a goal of none), Home as before.
+    const startFirstLesson = () => {
+      const settings = readyData.getSettings()
+      if (hasProgress(readyData.words) || selectLearnBatch(readyData.words, settings, new Date()).words.length === 0) return
+      const patch = hintSeenPatch(settings, 'intro-start')
+      if (patch) saveSetting(patch, { applySettings: readyData.applySettings, queue })
+      funnel?.hit('start_shown')
+      setScreen('start')
+    }
+    return <Onboarding data={readyData} queue={queue} mode="first" onExit={startFirstLesson} registerBack={registerBack} topicsOn={topicsOn} funnel={funnel} />
   }
 
   return (

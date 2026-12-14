@@ -152,3 +152,14 @@ describe('the one-time bubble on the «Your topics» row', () => {
     expect(hintsResetPatch()).toEqual({ hints_seen: null })
   })
 })
+
+describe('the tour for someone taken from the intro into the first lesson', () => {
+  const learned = [{ repetitions: 1 }]
+  it('is given on their first visit to Home, though they have learned words by then, and only until it is seen', () => {
+    expect(homeHint({ words: learned, settings: { hintsSeen: ['intro-start'] }, replay: false })).toBe('tour')
+    expect(homeHint({ words: learned, settings: { hintsSeen: ['intro-start', 'tour', 'home-wotd'] }, replay: false })).toBeNull()
+  })
+  it('is not given to someone who learned before and never had it: they get the bubble, as before', () => {
+    expect(homeHint({ words: learned, settings: { hintsSeen: [] }, replay: false })).toBe('wotd')
+  })
+})

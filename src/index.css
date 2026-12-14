@@ -1063,6 +1063,146 @@ mark {
   padding-inline: 8px;
 }
 
+/* The end of the first lesson (components/FirstBatchDone.tsx): what was learned, then one question, then the words. */
+.first-done h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  text-wrap: balance;
+}
+
+.first-done-bar {
+  height: 8px;
+  margin: 0 24px;
+}
+
+.first-done-count {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.first-ask {
+  margin-top: 18px;
+  padding: 16px 14px 6px;
+  border: 1px solid var(--teal-soft-border);
+  border-radius: var(--radius-card);
+  background: var(--teal-soft);
+}
+
+.first-ask h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.first-ask p {
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.first-ask .btn {
+  margin-top: 8px;
+}
+
+.first-skip {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14px;
+}
+
+.first-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.first-chip,
+.first-select {
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.first-chip.is-on {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--teal-ink);
+  font-weight: 700;
+}
+
+.first-select {
+  width: 100%;
+  margin-top: 8px;
+  padding: 0 12px;
+}
+
+.first-words {
+  margin: 18px 0 0;
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  list-style: none;
+  text-align: left;
+}
+
+.first-words li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+
+.first-words li:last-child {
+  border-bottom: 0;
+}
+
+.first-words span {
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Between the intro and the first lesson (screens/Start.tsx). */
+.start-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.start-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.start-body h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+}
+
+.start-body p {
+  margin: 0 0 28px;
+  color: var(--text-2);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
 /* What the answer led to, in the card's place: the same surface, one muted line, nothing to press. */
 .reminder-offer-answer {
   margin: 28px 0 0;
