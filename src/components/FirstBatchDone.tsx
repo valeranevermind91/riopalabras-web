@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { offerTimeChips, shownTime } from '../data/firstReminder'
 import { genderArticle } from '../data/gender'
 import { headword } from '../data/headword'
@@ -19,15 +19,20 @@ interface FirstBatchDoneProps {
   /** Turn the reminder on at `time`; `chosen` says the person picked it from the list and not with the first button. */
   onYes: (time: string, chosen: boolean) => void
   onNo: () => void
-  /** The line on why the words return, on a screen that asks nothing. */
+  /** What the answer led to; it takes the question's place. Null before an answer, and where nothing is asked. */
+  answer: string | null
+  /** The offer to practise these words, drawn at the foot of their card; null while the question is open and when there is nothing to practise with. */
+  practice: ReactNode
+  /** The line on why the words return, on a screen that asks nothing: it stands where the question would. */
   why: string | null
 }
 
 /**
- * The end of a person's first lesson: what they learned, and one question about tomorrow. The other ways on come after the answer (PostBatch draws them),
+ * The end of a person's first lesson: what they learned, one question about tomorrow, then the words in one card. The question and what its answer led to
+ * stand in the same place, above the words. The other ways on come after the answer (the practice offer in the card, and PostBatch's buttons under it),
  * so that the question is not one button among several.
  */
-export function FirstBatchDone({ words, settings, offer, time, onYes, onNo, why }: FirstBatchDoneProps) {
+export function FirstBatchDone({ words, settings, offer, time, onYes, onNo, answer, practice, why }: FirstBatchDoneProps) {
   const t = strings.learn
   const [picking, setPicking] = useState(false)
   const [chosen, setChosen] = useState(time)
@@ -51,8 +56,6 @@ export function FirstBatchDone({ words, settings, offer, time, onYes, onNo, why 
           <p className="first-done-count">{done >= goal ? strings.home.progressReached(done, goal) : strings.home.progress(done, goal)}</p>
         </>
       )}
-
-      {why && <p className="post-batch-why">{why}</p>}
 
       {offer !== 'none' && !picking && (
         <section className="first-ask" aria-labelledby="first-ask-title">
@@ -115,8 +118,21 @@ export function FirstBatchDone({ words, settings, offer, time, onYes, onNo, why 
         </section>
       )}
 
-      {/* while a time is being chosen the list is out of the way; before and without that it stands under the question */}
-      {(offer === 'none' || !picking) && <WordList words={words} settings={settings} />}
+      {why && <p className="post-batch-why">{why}</p>}
+
+      {offer === 'none' && answer && (
+        <p className="reminder-offer-answer" role="status">
+          {answer}
+        </p>
+      )}
+
+      {/* while a time is being chosen the card is out of the way; before and without that it stands under the question */}
+      {(offer === 'none' || !picking) && (
+        <div className="first-card">
+          <WordList words={words} settings={settings} />
+          {practice}
+        </div>
+      )}
     </div>
   )
 }

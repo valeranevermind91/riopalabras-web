@@ -478,6 +478,16 @@ function PostBatch({
 
   // on the first lesson's screen the other ways on wait for the answer (not for Telegram: while its question is up they are there)
   const waiting = first && offer === 'open'
+  // on the first lesson's screen it is the foot of the words' card; anywhere else it stands by itself, above the buttons
+  const practice = !waiting && onPractise && (
+    <section className="practice-offer" aria-label={strings.learn.practiceButton}>
+      <p>{strings.learn.practiceLine}</p>
+      <button type="button" className="btn btn-secondary" onClick={onPractise}>
+        {strings.learn.practiceButton}
+      </button>
+      <p className="practice-offer-note">{strings.learn.practiceNote}</p>
+    </section>
+  )
 
   return (
     <section className="post-batch">
@@ -490,6 +500,8 @@ function PostBatch({
           time={offerTime}
           onYes={(time, chosen) => void remindMe(time, chosen)}
           onNo={noThanks}
+          answer={answerLine}
+          practice={practice || null}
           // where no question is asked (the reminder is on already, or cannot be offered), the screen still says why the words come back
           why={offer === 'closed' ? why : null}
         />
@@ -500,20 +512,7 @@ function PostBatch({
           {why && <p className="post-batch-why">{why}</p>}
         </>
       )}
-      {first && answerLine && (
-        <p className="reminder-offer-answer" role="status">
-          {answerLine}
-        </p>
-      )}
-      {!waiting && onPractise && (
-        <section className="practice-offer" aria-label={strings.learn.practiceButton}>
-          <p>{strings.learn.practiceLine}</p>
-          <button type="button" className="btn btn-secondary" onClick={onPractise}>
-            {strings.learn.practiceButton}
-          </button>
-          <p className="practice-offer-note">{strings.learn.practiceNote}</p>
-        </section>
-      )}
+      {!first && practice}
       {!waiting && (
       <div className="post-batch-actions">
         {first && home}

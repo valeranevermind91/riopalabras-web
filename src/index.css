@@ -1063,7 +1063,7 @@ mark {
   padding-inline: 8px;
 }
 
-/* The end of the first lesson (components/FirstBatchDone.tsx): what was learned, then one question, then the words. */
+/* The end of the first lesson (components/FirstBatchDone.tsx): what was learned, then one question (later what its answer led to, in its place), then one card of words. */
 .first-done h2 {
   margin: 0 0 14px;
   font-size: 24px;
@@ -1149,14 +1149,33 @@ mark {
   padding: 0 12px;
 }
 
-.first-words {
-  margin: 18px 0 0;
+.first-done .reminder-offer-answer {
+  margin-top: 18px;
+}
+
+.first-card {
+  margin-top: 18px;
   padding: 4px 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
+}
+
+.first-words {
+  margin: 0;
+  padding: 0;
   list-style: none;
   text-align: left;
+}
+
+/* the practice offer is the card's foot, not a card of its own */
+.first-card .practice-offer {
+  margin: 0;
+  padding: 14px 0 10px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
 }
 
 .first-words li {

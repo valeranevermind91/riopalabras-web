@@ -126,10 +126,32 @@ describe.skipIf(!CHROME)('the end of the first lesson', () => {
     }
   }, 60_000)
 
-  it('with the reminder already on there is no question: what was learned, why it returns, and the ways on', async () => {
+  /** The screen's parts, top to bottom, by class (or tag). */
+  const parts = (page: Page) => page.$$eval('.first-done > *, .post-batch-actions', (els) => els.map((e) => e.className.split(' ')[0] || e.tagName.toLowerCase()))
+  const inCard = (page: Page) => page.$$eval('.first-card > *', (els) => els.map((e) => e.className || e.tagName.toLowerCase()))
+
+  it('the answer takes the question\'s place above the words, and one card holds the words and the practice, with Home under it', async () => {
+    const page = await finish()
+    const order = ['h2', 'bar', 'first-done-count']
+    expect(await parts(page)).toEqual([...order, 'first-ask', 'first-card'])
+    expect(await inCard(page)).toEqual(['first-words'])
+    const top = () => page.$eval('.first-done-count + *', (e) => Math.round(e.getBoundingClientRect().top))
+    const before = await top()
+    await page.click('.first-yes')
+    await page.waitForSelector('.reminder-offer-answer')
+    expect(await parts(page)).toEqual([...order, 'reminder-offer-answer', 'first-card', 'post-batch-actions'])
+    expect(await top()).toBe(before)
+    expect(await inCard(page)).toEqual(['first-words', 'practice-offer'])
+    expect(await page.$$eval('.practice-offer > *', (els) => els.map((e) => e.textContent))).toEqual(['These words come back for review tomorrow.', 'Practise these words now', "Matching on the words from this batch. It doesn't affect the schedule."])
+    expect(await page.$$eval('.practice-offer', (els) => els.length)).toBe(1)
+    await page.close()
+  }, 60_000)
+
+  it('with the reminder already on there is no question: why the words return stands in its place, then the card and the ways on', async () => {
     const page = await finish('reminder=on')
     expect(await page.$('.first-ask')).toBeNull()
-    expect(await page.$$eval('.first-done .post-batch-why', (els) => els.length)).toBe(1)
+    expect(await parts(page)).toEqual(['h2', 'bar', 'first-done-count', 'post-batch-why', 'first-card', 'post-batch-actions'])
+    expect(await inCard(page)).toEqual(['first-words', 'practice-offer'])
     expect(await actions(page)).not.toBeNull()
     await page.close()
   }, 60_000)
