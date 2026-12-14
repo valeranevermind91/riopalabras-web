@@ -134,9 +134,11 @@ export interface MetricsStore {
   clear: () => void
 }
 
+export const metricsKeyFor = (userId: string) => `riopalabras.dailyMetrics.v1.${userId}`
+
 /** localStorage-backed, one key per user holding the latest day's row; falls back to memory when storage is unavailable. */
 export function createLocalMetricsStore(userId: string, storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = safeLocalStorage()): MetricsStore {
-  const key = `riopalabras.dailyMetrics.v1.${userId}`
+  const key = metricsKeyFor(userId)
   let memory: DailyMetricsRow | null = null
   return {
     load() {

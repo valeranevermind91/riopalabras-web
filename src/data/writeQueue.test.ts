@@ -379,3 +379,27 @@ describe('createSupabaseWriteQueue', () => {
     })
   })
 })
+
+describe('a queue whose account is gone', () => {
+  it('drops what waits, saves nothing on the device again, sends nothing more and asks for no new session', async () => {
+    const saved: number[] = []
+    let calls = 0
+    const recoverAuth = vi.fn(async () => true)
+    let refuse: (err: Error) => void = () => {}
+    const queue = createWriteQueue(
+      { sendProgress: () => new Promise<void>((_, reject) => (calls++, (refuse = reject))), sendSettings: async () => void calls++, recoverAuth },
+      { store: { save: (snapshot) => void saved.push(snapshot.progress.length), load: () => null } },
+    )
+    queue.enqueueProgress({ esWord: 'casa', easeFactor: 2.5, interval: 1, repetitions: 1, nextReview: new Date() })
+    const before = saved.length
+    queue.abandon()
+    refuse(new Error('refused'))
+    queue.enqueueSettings({ streak_count: 1 })
+    queue.persistNow()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(saved).toHaveLength(before)
+    expect(calls).toBe(1) // the one that was already on its way
+    expect(recoverAuth).not.toHaveBeenCalled()
+    expect(queue.getStatus().pendingRatings).toBe(0)
+  })
+})

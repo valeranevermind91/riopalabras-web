@@ -150,6 +150,59 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
     await page.close()
   }, 120_000)
 
+  const signedInAs = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('sb-fake-supabase-auth-token') ?? 'null') as { user?: { id?: string } } | null)?.user?.id ?? null)
+  const deviceKeys = (page: Page, userId: string) => page.evaluate((id) => Object.keys(localStorage).filter((k) => k.includes(id)), userId)
+
+  /** The account was deleted and the app has started over: a new account through Telegram, the intro, and nothing of the old one left on the device. */
+  async function startedOver(page: Page, fake: ReturnType<typeof createFakeServer>) {
+    await page.waitForFunction(() => (localStorage.getItem('sb-fake-supabase-auth-token') ?? '').includes('"id":"user-2"'), { timeout: 15_000 })
+    await page.waitForSelector('.onboarding', { timeout: 15_000 })
+    expect(await signedInAs(page)).toBe('user-2')
+    expect(fake.users.get(TELEGRAM_ID)).toBe('user-2')
+    expect(await deviceKeys(page, 'user-1')).toEqual([])
+    expect(fake.rows('user_progress').filter((r) => r.user_id === 'user-1')).toEqual([])
+  }
+
+  it('an account deleted on the server while the app is closed: the next open starts over instead of using the old session', async () => {
+    const { page, fake, outside } = await open()
+    await page.evaluate(() => localStorage.setItem('riopalabras.writeQueue.v1.user-1', JSON.stringify({ v: 1, userId: 'user-1', savedAt: Date.now(), settings: { patch: { streak_count: 3 }, at: { streak_count: Date.now() } } })))
+    fake.deleteUser('user-1')
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await startedOver(page, fake)
+    expect(outside).toEqual([])
+    await page.close()
+  }, 90_000)
+
+  it('deleted while the app is open: the first save that fails starts it over', async () => {
+    const { page, fake } = await open()
+    fake.deleteUser('user-1')
+    await press(page, '[data-tile="learn"]') // the first card's word is saved as it is reached: refused by the key to auth.users (23503)
+    await startedOver(page, fake)
+    expect(fake.log.some((l) => l.url === '/rest/v1/user_progress' && l.status === 409)).toBe(true)
+    await page.close()
+  }, 90_000)
+
+  it('deleted while the app is open, with saves refused as 42501: signing in again finds another account, and that starts it over too', async () => {
+    const { page, fake } = await open()
+    fake.deleteUser('user-1')
+    fake.break.forbidWrites = true
+    await press(page, '[data-tile="learn"]')
+    await startedOver(page, fake)
+    await page.close()
+  }, 90_000)
+
+  it('a save that fails for an account that exists starts nothing over', async () => {
+    const { page, fake } = await open()
+    fake.break.forbidWrites = true
+    await press(page, '[data-tile="learn"]')
+    await page.waitForSelector('.learn-progress')
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    expect(await signedInAs(page)).toBe('user-1')
+    expect(await page.$('.learn-progress')).not.toBeNull()
+    expect(await deviceKeys(page, 'user-1')).not.toEqual([]) // what could not be sent is still on the device
+    await page.close()
+  }, 90_000)
+
   /** Types into the open report form and sends it; waits for the form to go. */
   async function sendFromForm(page: Page, message: string, fake?: ReturnType<typeof createFakeServer>) {
     await page.waitForSelector('textarea.form-input')

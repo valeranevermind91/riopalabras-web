@@ -14,6 +14,7 @@ import { wordKey } from './data/words'
 import { createViewStore } from './data/wordList'
 import { useUserData } from './data/useUserData'
 import { createSupabaseWriteQueue } from './data/writeQueue'
+import { createAccountWatch } from './lib/accountGone'
 import { ensureSession, watchSessionLost, type AuthState } from './lib/auth'
 import { effectiveLanguage, setLanguage, useLanguage } from './lib/language'
 import { getSupabase } from './lib/supabase'
@@ -69,20 +70,34 @@ function App() {
   const [telegram] = useState(readTelegramInfo)
   const [asyncAuth, setAuth] = useState<AuthState>({ status: 'loading' })
   const { client, error: clientError } = getSupabase()
-  const auth: AuthState = client
-    ? asyncAuth
-    : { status: 'error', message: clientError ?? 'Supabase client unavailable' }
+  // True once the account held is being given up (lib/accountGone.ts): the app shows its loading screen and nothing of the old account runs.
+  const [restarting, setRestarting] = useState(false)
+  const auth: AuthState = !client
+    ? { status: 'error', message: clientError ?? 'Supabase client unavailable' }
+    : restarting
+      ? { status: 'loading' }
+      : asyncAuth
 
   // One write queue for the whole session, so ratings still being sent survive leaving Review. It exists as soon as the
   // user is known (not when their state has loaded): what a killed webview left behind is sent before that state is read.
   const userId = auth.status === 'signed-in' ? auth.userId : null
+  // An account deleted on the server (lib/accountGone.ts): what this device holds for it is dropped and the app loaded afresh, which signs in through Telegram and opens the intro.
+  const [account] = useState(() => createAccountWatch(() => window.location.reload(), setRestarting))
   // A lost or refused session is replaced by signing in again through the proxy (never by a different user's session).
   const recoverSession = useCallback(async () => {
-    if (!client || !userId) return false
+    if (!client || !userId || account.leaving()) return false
     const result = await ensureSession(client, telegram.initData, telegram.user?.id ?? null, { force: true })
     if (result.status === 'error' && result.network) return 'unreachable' // no network is not a refusal
-    return result.status === 'signed-in' && result.userId === userId
-  }, [client, userId, telegram])
+    if (result.status !== 'signed-in') return false
+    if (result.userId === userId) return true
+    // The same Telegram sign-in now leads to another account, so this one is gone. The session held is already the new one: it stays.
+    void account.startOver(client, userId, false)
+    return false
+  }, [client, userId, telegram, account])
+  // Asks the auth server whether this account still exists. Called where a deleted one would show: at an open that reuses a stored session, and when a save fails.
+  const checkAccount = useCallback(() => {
+    if (client && userId) void account.check(client, userId)
+  }, [client, userId, account])
   // The loaded settings, once there are any; until then writes that need them read the server's own copy.
   const [settingsSource] = useState(createSettingsSource)
   const readSettings = settingsSource.read
@@ -99,6 +114,26 @@ function App() {
   // Where new people stop on their first day (funnel.ts): a number per step on the server, nothing about who.
   const funnel = useMemo(() => (client && userId ? createFunnel(userId, funnelSender(client)) : null), [client, userId])
   const enrich = useMemo(() => (client ? (input: { word: string; pos: string | null }) => enrichWord(input, enrichDepsFor(client, recoverSession)) : undefined), [client, recoverSession])
+
+  // A stored session outlives its account for up to the life of its token, and some writes would even be accepted for it: ask at every open that reuses one.
+  const reused = auth.status === 'signed-in' && auth.source === 'existing'
+  useEffect(() => {
+    if (reused) checkAccount()
+  }, [reused, checkAccount])
+  // And whenever a save fails, whatever the error says: the error alone never decides it (checkAccount).
+  useEffect(() => {
+    account.use(queue)
+    if (!queue) return
+    let seen: string | null = null
+    const look = () => {
+      const at = queue.getStatus().lastSaveFailure?.at ?? null
+      if (at === null || at === seen) return
+      seen = at
+      checkAccount()
+    }
+    look()
+    return queue.subscribe(look)
+  }, [queue, account, checkAccount])
 
   // Restore the queue saved by an earlier run and send it, and only then let the user's state load.
   const [restoredFor, setRestoredFor] = useState<string | null>(null)
@@ -118,6 +153,10 @@ function App() {
   // The daily reminder lives here, not in Settings: the time zone on its row is kept current at every open.
   const reminderStore = useMemo(() => (client && userId ? supabaseReminderStore(client, userId) : null), [client, userId])
   const reminders = useReminders(reminderStore)
+  // The reminder's row is written outside the queue.
+  useEffect(() => {
+    if (reminders.notice === 'failed') checkAccount()
+  }, [reminders.notice, checkAccount])
   // The feature flags that are on for this person: asked once when they are known (src/lib/featureFlags.ts), all off until the answer is in or when it fails.
   useEffect(() => {
     if (client && userId) void flagStore.load(userId, () => fetchFlags(client))
@@ -287,7 +326,10 @@ function App() {
   const retryDegraded = readyData?.retryDegraded
   const retryNow = useRef<() => void>(() => {})
   useEffect(() => {
-    retryNow.current = () => retryEverything({ queue, retryDegraded })
+    retryNow.current = () => {
+      checkAccount() // the app may have been in the background while the account was deleted
+      retryEverything({ queue, retryDegraded })
+    }
   })
   useEffect(() => bindReconnectTriggers(() => retryNow.current()), [])
 

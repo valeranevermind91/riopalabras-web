@@ -116,7 +116,7 @@ const clampRating = (rating: number): number => Math.min(4, Math.max(1, Math.rou
 
 // ---- the exact introduction time, kept only until the word's first review --------------------------------------------------------------
 
-const LEARNED_AT_PREFIX = 'riopalabras.reviewLog.learnedAt.v1.'
+export const LEARNED_AT_PREFIX = 'riopalabras.reviewLog.learnedAt.v1.'
 /** A word learned and never reviewed for this long is forgotten (a word is due the day after it is learned; this is only abandoned ones). */
 const LEARNED_AT_MAX_AGE_MS = 60 * DAY_MS
 

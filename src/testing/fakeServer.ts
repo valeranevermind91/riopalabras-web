@@ -40,6 +40,7 @@ export function createFakeServer(options: FakeServerOptions = {}) {
   const users = new Map<number, string>() // telegram id -> auth user id
   const log: { url: string; method: string; role: string; status: number }[] = []
   let nextUser = 1
+  const deleted = new Set<string>() // accounts removed on the server while a device may still hold their token
   // Things a test can break on purpose.
   // Lets a test look at the server's state at the moment a request arrives (before it is applied).
   const spy: { beforeRest: ((request: { method: string; table: string }) => void) | null } = { beforeRest: null }
@@ -69,7 +70,10 @@ export function createFakeServer(options: FakeServerOptions = {}) {
     if (broken.proxyDown) return json({ error: 'Failed to authenticate.' }, 500)
     const { initData } = (await request.json()) as { initData: string }
     const telegramId = Number(new URLSearchParams(initData).get('id'))
-    if (!users.has(telegramId)) users.set(telegramId, `user-${nextUser++}`)
+    if (!users.has(telegramId)) {
+      while (deleted.has(`user-${nextUser}`)) nextUser++
+      users.set(telegramId, `user-${nextUser++}`)
+    }
     return json(issueSession(users.get(telegramId)!, telegramId))
   }
 
@@ -79,13 +83,16 @@ export function createFakeServer(options: FakeServerOptions = {}) {
       if (broken.forgetSessions) return json({ code: 403, error_code: 'session_not_found', msg: 'Session from session_id claim in JWT does not exist' }, 403)
       const claims = claimsOf(request.headers.get('authorization'))
       if (!claims || claims.expired || claims.role !== 'authenticated') return json({ code: 401, msg: 'invalid JWT' }, 401)
+      // the user is looked up before the session (supabase/auth, internal/api/auth.go)
+      if (deleted.has(String(claims.sub))) return json({ code: 403, error_code: 'user_not_found', msg: 'User from sub claim in JWT does not exist' }, 403)
       return json({ id: claims.sub, aud: 'authenticated', role: 'authenticated', user_metadata: claims.user_metadata ?? {}, app_metadata: {}, created_at: new Date(now()).toISOString() })
     }
+    if (url.pathname === '/auth/v1/logout') return new Response(null, { status: 204 })
     if (url.pathname === '/auth/v1/token') {
       const body = (await request.json()) as { refresh_token?: string }
       if (broken.forgetSessions) return json({ code: 400, error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token: Refresh Token Not Found' }, 400)
       const m = /^refresh-(user-\d+)-/.exec(body.refresh_token ?? '')
-      if (!m) return json({ code: 400, error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' }, 400)
+      if (!m || deleted.has(m[1])) return json({ code: 400, error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' }, 400)
       const telegramId = [...users].find(([, id]) => id === m[1])![0]
       const session = issueSession(m[1], telegramId)
       return json({ ...session, token_type: 'bearer', user: { id: m[1], aud: 'authenticated', role: 'authenticated', user_metadata: { telegram_id: telegramId }, app_metadata: {} } })
@@ -162,6 +169,8 @@ export function createFakeServer(options: FakeServerOptions = {}) {
       tables.set(table, keep)
       return new Response(null, { status: 204 })
     }
+    // the foreign key to auth.users: the token still passes the policy, and there is no such user any more
+    if (deleted.has(String(claims.sub))) return json({ code: '23503', message: `insert or update on table "${table}" violates foreign key constraint "${table}_user_id_fkey"` }, 409)
     const incoming = ((await request.json()) as Row | Row[]) ?? []
     const batch = Array.isArray(incoming) ? incoming : [incoming]
     if (role !== 'authenticated') {
@@ -207,7 +216,15 @@ export function createFakeServer(options: FakeServerOptions = {}) {
     return { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
   }
 
+  /** Removes the account as an SQL delete would: the user, their rows, their sessions. */
+  function deleteUser(userId: string) {
+    deleted.add(userId)
+    for (const [telegramId, id] of users) if (id === userId) users.delete(telegramId)
+    for (const [table, rows] of tables) tables.set(table, rows.filter((r) => r.user_id !== userId))
+  }
+
   return {
+    deleteUser,
     fetch,
     tables,
     log,

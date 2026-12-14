@@ -208,6 +208,8 @@ export interface WriteQueue {
   persistNow: () => void
   /** A copy of everything still waiting to be sent. */
   pending: () => PendingWrites
+  /** The account these writes belong to is gone: what waits is dropped, and nothing more is sent or saved on the device. For good. */
+  abandon: () => void
 }
 
 export interface WriteQueueOptions {
@@ -307,6 +309,7 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
   let settingsVersion = 0 // bumped by every enqueued patch
   let settingsSavedVersion = 0 // highest version a successful settings request covered
 
+  let abandoned = false
   let draining: Promise<void> | null = null
   let sending = false
   let failed = false
@@ -388,7 +391,7 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
     }
   }
   const persist = () => {
-    if (!store) return
+    if (!store || abandoned) return
     savedVersion = version
     store.save(snapshot())
   }
@@ -519,6 +522,7 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
   }
 
   const recover = async () => {
+    if (abandoned) return false
     try {
       return (await sender.recoverAuth?.()) ?? false
     } catch {
@@ -544,7 +548,7 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
   }
 
   async function drain() {
-    while (hasPending()) {
+    while (hasPending() && !abandoned) {
       sending = true
       notify()
       try {
@@ -638,7 +642,7 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
   }
 
   function kickMetrics() {
-    if (metricsRun || !sender.sendMetrics || metrics.size === 0 || hasPending()) return
+    if (abandoned || metricsRun || !sender.sendMetrics || metrics.size === 0 || hasPending()) return
     metricsRun = runMetrics()
       .catch(() => {}) // runMetrics handles its own failures; this is only a safety net
       .finally(() => {
@@ -728,7 +732,7 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
   }
 
   function kickLog() {
-    if (logRun || !sender.sendLog || logRows.size === 0 || hasPending()) return
+    if (abandoned || logRun || !sender.sendLog || logRows.size === 0 || hasPending()) return
     logRun = runLog()
       .catch(() => {}) // runLog handles its own failures; this is only a safety net
       .finally(() => {
@@ -741,7 +745,7 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
   }
 
   function kick() {
-    if (draining || failed || !hasPending()) return
+    if (abandoned || draining || failed || !hasPending()) return
     draining = drain().finally(() => {
       draining = null
       hurried = false
@@ -1005,6 +1009,16 @@ export function createWriteQueue(sender: QueueSender, options: WriteQueueOptions
     },
 
     persistNow: persist,
+    abandon() {
+      abandoned = true
+      for (const lane of [progress, hiddenOps, favoriteOps, wordOps, metrics, logRows]) lane.clear()
+      tickets.clear()
+      settings = null
+      failed = false
+      stuck = false
+      wakeBackoff?.()
+      notify()
+    },
 
     pending: () => ({
       progress: [...progress.values()],
