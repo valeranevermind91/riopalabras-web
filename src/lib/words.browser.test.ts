@@ -997,8 +997,8 @@ describe.skipIf(!CHROME)('the Words screen in a browser', () => {
         if (language === 'English') expect(m.shiftLines).toBe(1)
       }, 60_000)
 
-      it(`${language}: "gurí" (a local headword) keeps its pill and its UY tag, and says no shift`, async () => {
-        const m = await marks(query, 'gurí')
+      it(`${language}: "ómnibus" (a local headword) keeps its pill and its UY tag, and says no shift`, async () => {
+        const m = await marks(query, 'ómnibus')
         expect(m).toMatchObject({ pill, tag: 'UY', shift: null, inside: true, pageWide: true })
       }, 60_000)
 

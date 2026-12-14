@@ -1513,17 +1513,17 @@
   },
   {
     "es_word": "chico",
-    "pos": "n",
+    "pos": "adj, n",
     "frequency": 596787,
     "rank": 109,
-    "en_translation": "boy, kid",
-    "ru_translation": "мальчик, ребенок",
-    "es_rioplatense": "pibe",
-    "is_rioplatense_variant": true,
-    "example_sentence": "Ese **pibe** juega re bien a la pelota.",
-    "example_translation_en": "That kid plays soccer really well.",
-    "example_translation_ru": "Этот мальчик очень хорошо играет в футбол.",
-    "word_form_in_example": "pibe"
+    "en_translation": "small; boy, guy",
+    "ru_translation": "маленький; мальчик, парень",
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Mirá, este apartamento es muy chico para cuatro personas.",
+    "example_translation_en": "Look, this apartment is too small for four people.",
+    "example_translation_ru": "Смотри, эта квартира слишком маленькая для четырех человек.",
+    "word_form_in_example": "chico"
   },
   {
     "es_word": "poner",
@@ -2652,12 +2652,12 @@
     "rank": 192,
     "en_translation": "small",
     "ru_translation": "маленький",
-    "es_rioplatense": "chico",
-    "is_rioplatense_variant": true,
-    "example_sentence": "Mi hermano es re **chico**, todavía va al jardín.",
-    "example_translation_en": "My brother is very small, he still goes to kindergarten.",
-    "example_translation_ru": "Мой брат очень маленький, он еще ходит в детский сад.",
-    "word_form_in_example": "chico"
+    "es_rioplatense": null,
+    "is_rioplatense_variant": false,
+    "example_sentence": "Este cuarto es muy pequeño para los dos.",
+    "example_translation_en": "This room is too small for the two of us.",
+    "example_translation_ru": "Эта комната слишком маленькая для нас двоих.",
+    "word_form_in_example": "pequeño"
   },
   {
     "es_word": "importar",

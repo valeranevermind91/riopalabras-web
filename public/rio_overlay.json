@@ -37,46 +37,6 @@
     }
   },
   {
-    "es_word": "chico",
-    "rio_type": "replacement",
-    "rio_form": "gurí",
-    "alt_form": null,
-    "alt_region": null,
-    "region": "uy",
-    "register": "informal",
-    "notes": null,
-    "std_meaning": null,
-    "translation": null,
-    "std_usage": "equally_used",
-    "confidence": "medium",
-    "example": {
-      "es": "El gurí estaba jugando a la pelota en la rambla.",
-      "en": "The kid was playing ball on the promenade.",
-      "ru": "Мальчишка играл в мяч на набережной.",
-      "word_form": "gurí"
-    }
-  },
-  {
-    "es_word": "pequeño",
-    "rio_type": "replacement",
-    "rio_form": "chico",
-    "alt_form": null,
-    "alt_region": null,
-    "region": null,
-    "register": "neutral",
-    "notes": null,
-    "std_meaning": null,
-    "translation": null,
-    "std_usage": "less_common",
-    "confidence": "medium",
-    "example": {
-      "es": "Mirá, este apartamento es muy chico para cuatro personas.",
-      "en": "Look, this apartment is too small for four people.",
-      "ru": "Смотри, эта квартира слишком маленькая для четырех человек.",
-      "word_form": "chico"
-    }
-  },
-  {
     "es_word": "contigo",
     "rio_type": "replacement",
     "rio_form": "con vos",

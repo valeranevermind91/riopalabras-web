@@ -6,7 +6,7 @@ import type { Word } from './types'
 // are not in our data (see BACKLOG.md), and a label that cannot be vouched for is worse than none for the person who reads it to learn.
 //
 // It is said only when it is true. The form in an example is not always an inflection of the dictionary word: for some words the example shows the
-// Rioplatense replacement instead (auto for coche, pibe for chico), and "auto — from coche" would be a false claim. So it is left out for
+// Rioplatense replacement instead (auto for coche, gurí for crío), and "auto — from coche" would be a false claim. So it is left out for
 //   - a word the user added (nothing is known about how its example relates to it),
 //   - a form that is the word itself, up to case and accents (Dónde / donde),
 //   - a form that is the Rioplatense replacement the dictionary records for the word, unless it is just the word's plural (vacación / vacaciones),

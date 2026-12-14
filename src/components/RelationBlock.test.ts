@@ -69,7 +69,6 @@ describe('RelationBlock', () => {
       ['ordenador', 'standard: <span>ordenador</span><span class="wc-hint"> · rarely used here</span>'], // not_used
       ['autobús', 'standard: <span>autobús</span>'], // downgraded to less_common by hand: no hint
       ['carretera', 'standard: <span>carretera</span>'], // another everyday sense in the region
-      ['chico', 'standard: <span>chico</span><span class="wc-hint"> · also common</span>'], // equally_used
       ['contigo', 'standard: <span>contigo</span><span class="wc-hint"> · also common</span>'], // equally_used, by hand
       ['pastel', 'standard: <span>pastel</span>'], // overridden to less_common by hand: no hint
       ['coger', 'standard: <span>coger</span>'], // likewise

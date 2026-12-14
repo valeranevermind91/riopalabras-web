@@ -8,6 +8,7 @@ import { clozeTarget } from './practice'
 import { headwordRegion, headwordRegister, relationFor, translationsFor } from './relation'
 import { parseFallbackExamples, parseRioOverlay } from './rio'
 import { searchWords } from './search'
+import { buildWordList, NO_FILTERS } from './wordList'
 
 // Overlay entries decided by hand after a teacher's review (an Argentine-Spanish teacher; her comments were leads, the evidence is named in each block).
 // The cards are built with the app's own functions on the shipped data files, so these pins fail if an entry, its example or the fallback source drifts.
@@ -58,78 +59,48 @@ describe('conducir → manejar: the everyday verb for driving leads, conducir is
   })
 })
 
-describe('pequeño → chico (adjective): the everyday word for "small" leads, pequeño is the standard word', () => {
-  // Wiktionary and the DLE (a search summary: the page refuses automated reads) give the adjective chico, "small", with no regional label, so it is general Spanish and
-  // the card carries no country. ASALE's DAMER has no sense for it (it lists americanisms only: chico there is a Mexican fruit, a Chilean vulgarity and a Uruguayan drum),
-  // so DAMER neither supports nor contradicts it. The two stage-1 runs both list chico for Argentina and for Uruguay, but they are one family (Gemini), and only run A
-  // typed it as a replacement. pequeño is understood and common, hence less_common. That is thinner evidence than for most entries; the owner approved it.
-  it('is a replacement with no country, neutral, less common, and carries its own example about size', () => {
-    const entry = overlayEntry('pequeño') as Record<string, unknown>
-    expect(entry).toMatchObject({ rio_type: 'replacement', rio_form: 'chico', region: null, alt_form: null, register: 'neutral', std_usage: 'less_common' })
-    expect(entry.example).toEqual({ es: 'Mirá, este apartamento es muy chico para cuatro personas.', en: 'Look, this apartment is too small for four people.', ru: 'Смотри, эта квартира слишком маленькая для четырех человек.', word_form: 'chico' })
+describe('chico and pequeño: chico is standard Spanish, so neither card is a Rioplatense one', () => {
+  // A user's word report (2026-12-14): the card presented chico as the Rioplatense variant of pequeño. It is not: chico is standard Spanish everywhere, both «small» and
+  // «boy, guy». The overlay build rejects both former entries (chico → gurí, pequeño → chico), and chico is one card with both parts of speech.
+  const chico = word('chico')
+  const pequeno = word('pequeño')
+
+  it('neither word has an overlay entry, a variant or a country', () => {
+    for (const w of [chico, pequeno]) {
+      expect(overlayEntry(w.esWord)).toBeUndefined()
+      expect(w.rio).toBeNull()
+      expect(w.esRioplatense).toBeNull()
+      expect(headword(w)).toEqual({ text: w.esWord, form: 'standard', secondary: null })
+      expect(relationFor(w)).toBeNull()
+      expect(headwordRegion(w)).toBeNull()
+      expect(lemmaOfForm(w, w.esWord)).toBeNull()
+    }
   })
 
-  it('the card leads with chico, the standard word is pequeño, and the example is about physical size, in the voseo', () => {
-    const pequeno = word('pequeño')
-    expect(headword(pequeno)).toEqual({ text: 'chico', form: 'rioplatense', secondary: 'pequeño' })
-    expect(headwordDecision(pequeno)).toMatchObject({ switched: true, reason: 'overlay-example-has-form' })
-    expect(relationFor(pequeno)).toMatchObject({ type: 'replacement', standardWord: 'pequeño', standardUsage: 'less_common' })
-    expect(headwordRegion(pequeno)).toBeNull()
+  it('chico is an adjective and a noun, and its example shows the first gloss, size', () => {
+    expect(chico.pos).toBe('adj, n')
+    expect(translationsFor(chico)).toEqual({ en: 'small; boy, guy', ru: 'маленький; мальчик, парень' })
+    expect(effectiveExample(chico)).toMatchObject({ source: 'dictionary', sentence: 'Mirá, este apartamento es muy chico para cuatro personas.', wordForm: 'chico' })
+    expect(clozeTarget(chico)?.target).toBe('chico')
+  })
+
+  it('the noun filter and the adjective filter of the Words list both find chico', () => {
+    for (const pos of ['noun', 'adj'] as const) {
+      const { rows } = buildWordList(words, { segment: 'all', query: 'chico', filters: { ...NO_FILTERS, pos } }, new Date())
+      expect(rows.map((r) => r.word.esWord), pos).toContain('chico')
+    }
+  })
+
+  it('pequeño leads its own card, with a sentence that has the word', () => {
     expect(translationsFor(pequeno)).toEqual({ en: 'small', ru: 'маленький' })
-    const example = effectiveExample(pequeno)
-    expect(example).toMatchObject({ source: 'overlay', sentence: 'Mirá, este apartamento es muy chico para cuatro personas.', wordForm: 'chico' })
-    expect(example.sentence).not.toMatch(/\bpequeñ/i)
-    expect(example.en).toMatch(/\bsmall\b/) // the first gloss, a size, not an age
-    expect(example.ru).toMatch(/маленьк/)
     const { sentence, range } = highlightTarget(pequeno)
-    expect(sentence.slice(range!.start, range!.end)).toBe('chico')
-    expect(clozeTarget(pequeno)?.target).toBe('chico')
+    expect(sentence.slice(range!.start, range!.end)).toBe('pequeño')
+    expect(clozeTarget(pequeno)?.target).toBe('pequeño')
   })
 
-  // The fallback sentence («…muy pequeño para cuatro personas») is published only for words outside the overlay (build-examples-fallback.mjs drops it once the word enters), and
-  // the overlay's own example wins over any fallback. The dictionary's «Mi hermano es re chico, todavía va al jardín.» is about age, not size, and stays for the Flutter app.
-  it('has no fallback example any more in the shipped file, and the overlay example is what the card shows', () => {
-    expect(word('pequeño').fallbackExample).toBeNull()
-    const shipped: { es_word: string }[] = json('examples_fallback.json')
-    expect(shipped.map((e) => e.es_word)).not.toContain('pequeño')
-  })
-
-  describe('against the noun chico (rank 109), whose card is headed «gurí»', () => {
-    const chico = word('chico')
-
-    it('the noun keeps its card; the two cards read differently', () => {
-      expect(headword(chico)).toEqual({ text: 'gurí', form: 'rioplatense', secondary: 'chico' })
-      expect(headwordRegion(chico)).toBe('uy')
-      expect(effectiveExample(chico).sentence).toBe('El gurí estaba jugando a la pelota en la rambla.')
-      expect([chico.pos, word('pequeño').pos]).toEqual(['n', 'adj'])
-      expect(translationsFor(chico).en).toBe('boy, kid')
-    })
-
-    it('search: typing chico finds the noun first (by its own word), then the adjective (by its Rioplatense form); gurí finds the noun, pequeño the adjective', () => {
-      const hits = searchWords(words, 'chico', 8).map((h) => [h.word.esWord, h.via])
-      expect(hits.slice(0, 2)).toEqual([
-        ['chico', 'es_word'],
-        ['pequeño', 'rio_form'],
-      ])
-      expect(searchWords(words, 'gurí', 1)[0]).toMatchObject({ via: 'rio_form' })
-      expect(searchWords(words, 'gurí', 1)[0].word.esWord).toBe('chico')
-      expect(searchWords(words, 'pequeño', 1)[0]).toMatchObject({ via: 'es_word' })
-      expect(searchWords(words, 'pequeño', 1)[0].word.esWord).toBe('pequeño')
-    })
-
-    it('adding a word: typing chico is the noun (its own word wins), typing pequeño is the adjective', () => {
-      expect(findDuplicate(words, 'chico')).toMatchObject({ via: 'es_word' })
-      expect(findDuplicate(words, 'chico')!.word.esWord).toBe('chico')
-      expect(findDuplicate(words, 'pequeño')).toMatchObject({ via: 'es_word' })
-      expect(findDuplicate(words, 'pequeño')!.word.esWord).toBe('pequeño')
-    })
-
-    it('Cloze: neither answer is called a form of the other word, and each card blanks its own headword', () => {
-      expect(lemmaOfForm(word('pequeño'), 'chico')).toBeNull()
-      expect(lemmaOfForm(chico, 'gurí')).toBeNull()
-      expect(clozeTarget(chico)?.target).toBe('gurí')
-      expect(clozeTarget(word('pequeño'))?.target).toBe('chico')
-    })
+  it('search and adding a word find each by its own name, and chico no longer finds pequeño as its form', () => {
+    expect(searchWords(words, 'chico', 8).filter((h) => h.word.esWord === 'pequeño')).toEqual([])
+    for (const w of ['chico', 'pequeño']) expect(findDuplicate(words, w)).toMatchObject({ via: 'es_word', word: { esWord: w } })
   })
 })
 
@@ -150,7 +121,7 @@ describe('adding a word that is a Rioplatense form: the entry that is that word 
   })
 
   it('a form that is nobody\'s own word still finds the card that leads with it', () => {
-    expect(findDuplicate(words, 'gurí')).toMatchObject({ via: 'overlay', word: { esWord: 'chico' } })
+    expect(findDuplicate(words, 'gurí')).toMatchObject({ via: 'overlay', word: { esWord: 'crío' } })
     expect(findDuplicate(words, 'subte')).toMatchObject({ via: 'overlay', word: { esWord: 'metro' } })
   })
 })

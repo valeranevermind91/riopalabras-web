@@ -97,8 +97,8 @@ describe('the Learn card shows what makes a word Rioplatense, as the other surfa
 describe('every overlay entry carries the pill, and an ordinary dictionary word carries nothing', () => {
   const overlay = words.filter((w) => w.rio)
 
-  it('all 85 overlay entries do: the local headwords (69), the three that keep the standard word, the meaning shifts (11) and the two regional-only words', () => {
-    expect(overlay).toHaveLength(85)
+  it('all 83 overlay entries do: the local headwords (67), the three that keep the standard word, the meaning shifts (11) and the two regional-only words', () => {
+    expect(overlay).toHaveLength(83)
     for (const word of overlay) expect(isRioplatenseWord(word), word.esWord).toBe(true)
     for (const word of overlay) expect(cardElsewhere(word), word.esWord).toContain('<span class="wc-rio">Rioplatense</span>')
   })
@@ -114,10 +114,10 @@ describe('every overlay entry carries the pill, and an ordinary dictionary word 
     expect(card).not.toContain('wc-relation')
   })
 
-  it('the country tag: six overlay entries show one (metro, apartamento and piscina on the line under the word, not by it), the meaning shifts and the regional-only words none', () => {
+  it('the country tag: five overlay entries show one (metro, apartamento and piscina on the line under the word, not by it), the meaning shifts and the regional-only words none', () => {
     const tagged = overlay.filter((w) => cardElsewhere(w).includes('wc-tag'))
-    expect(tagged).toHaveLength(6)
-    expect(tagged.map((w) => headwordRegion(w)).sort()).toEqual([null, null, null, 'uy', 'uy', 'uy'].sort())
+    expect(tagged).toHaveLength(5)
+    expect(tagged.map((w) => headwordRegion(w)).sort()).toEqual([null, null, null, 'uy', 'uy'].sort())
     for (const word of [...shifts, ...regionalOnly]) expect(cardElsewhere(word), word.esWord).not.toContain('wc-tag')
   })
 

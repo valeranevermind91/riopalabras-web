@@ -75,9 +75,9 @@ export interface BuiltList {
 
 const POS_CODES: Record<PosFilter, readonly string[]> = {
   verb: ['v', 'verb'],
-  noun: ['n', 'noun'],
-  // "adj, adv": one card that is both, so either filter finds it
-  adj: ['adj', 'adjective', 'adj, adv'],
+  noun: ['n', 'noun', 'adj, n'],
+  // "adj, adv", "adj, n": one card that is both, so either filter finds it
+  adj: ['adj', 'adjective', 'adj, adv', 'adj, n'],
   adv: ['adv', 'adverb', 'adj, adv'],
 }
 

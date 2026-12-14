@@ -33,10 +33,10 @@ const highlighted = (w: Word) => {
 const pickLocalized = (value: Parameters<typeof pickLocalizedAll>[0], flags: TranslationFlags) => pickLocalizedAll(value, flags)[0] ?? null
 
 describe('the overlay file', () => {
-  it('has 85 accepted entries, all in the dictionary, none of type none', () => {
-    expect(rawOverlay).toHaveLength(85)
-    expect(overlay.size).toBe(85)
-    expect(words.filter((w) => w.rio)).toHaveLength(85)
+  it('has 83 accepted entries, all in the dictionary, none of type none', () => {
+    expect(rawOverlay).toHaveLength(83)
+    expect(overlay.size).toBe(83)
+    expect(words.filter((w) => w.rio)).toHaveLength(83)
     for (const e of rawOverlay) expect(['replacement', 'meaning_shift', 'regional_only', 'form']).toContain(e.rio_type)
   })
 
@@ -287,9 +287,9 @@ describe('headword with the overlay', () => {
     expect(headwordRegion(w)).toBeNull()
   })
 
-  it('country tags are only on the entries two independent sources support: gurí and ómnibus (UY); none on metro, apartamento and piscina, whose AR word is a line under them; the questionnaire alone sets none', () => {
+  it('country tags are only on the entries two independent sources support: ómnibus (UY); none on metro, apartamento and piscina, whose AR word is a line under them; the questionnaire alone sets none', () => {
     const tag = (esWord: string) => headwordRegion(entry(esWord))
-    expect([tag('chico'), tag('autobús'), tag('metro'), tag('apartamento'), tag('piscina')]).toEqual(['uy', 'uy', null, null, null])
+    expect([tag('autobús'), tag('metro'), tag('apartamento'), tag('piscina')]).toEqual(['uy', null, null, null])
     expect(['metro', 'apartamento', 'piscina'].map((w) => entry(w).rio?.region)).toEqual(['ar', 'ar', 'ar'])
     // asked of Uruguayans only, so no tag: Uruguayans saying they use a word does not say Argentines do not
     for (const esWord of ['recoger', 'boleto', 'cigarro', 'chance', 'marcador', 'foco', 'guay', 'portero', 'asilo']) expect(tag(esWord), esWord).toBeNull()
@@ -461,11 +461,11 @@ describe('highlight with the overlay', () => {
 describe('overlay examples (pass 2)', () => {
   const withExample = words.filter((w) => w.rio?.example)
 
-  it('28 words carry an example in the client file: the 10 pass-2 replacements, tú and contigo, galleta, conducir and pequeño (hand-written), and the 13 confirmed meaning_shift / regional_only entries', () => {
+  it('26 words carry an example in the client file: the 9 pass-2 replacements, tú and contigo, galleta and conducir (hand-written), and the 13 confirmed meaning_shift / regional_only entries', () => {
     expect(withExample.map((w) => w.esWord).sort()).toEqual(
-      ['armario', 'asilo', 'autobús', 'ayuntamiento', 'boleto', 'chance', 'chico', 'cigarrillo', 'colgado', 'conducir', 'contigo', 'crío', 'feria', 'foco', 'gafas', 'galleta', 'guapo', 'guay', 'marcador', 'mina', 'pequeño', 'portero', 'propaganda', 'saco', 'suprema', 'torta', 'tú', 'vos'].sort(),
+      ['armario', 'asilo', 'autobús', 'ayuntamiento', 'boleto', 'chance', 'cigarrillo', 'colgado', 'conducir', 'contigo', 'crío', 'feria', 'foco', 'gafas', 'galleta', 'guapo', 'guay', 'marcador', 'mina', 'portero', 'propaganda', 'saco', 'suprema', 'torta', 'tú', 'vos'].sort(),
     )
-    expect(withExample.filter((w) => w.rio!.type === 'replacement')).toHaveLength(15)
+    expect(withExample.filter((w) => w.rio!.type === 'replacement')).toHaveLength(13)
     expect(withExample.filter((w) => w.rio!.type !== 'replacement')).toHaveLength(13)
     expect(words.filter((w) => w.rio?.type === ('form' as string))).toEqual([]) // tú and contigo are replacements now
   })
@@ -649,14 +649,14 @@ describe('std_usage (is the standard word used in everyday speech?)', () => {
   const replacements = words.filter((w) => w.rio?.type === 'replacement')
 
   it('every replacement carries it, and no other type does', () => {
-    expect(replacements).toHaveLength(72)
+    expect(replacements).toHaveLength(70)
     expect(replacements.filter((w) => w.rio!.stdUsage === null).map((w) => w.esWord)).toEqual([])
     expect(words.filter((w) => w.rio && w.rio.type !== 'replacement' && w.rio.stdUsage !== null)).toEqual([])
   })
 
-  it('splits after the manual decisions: 12 not_used (unambiguously Peninsular-only words), 56 less_common, 4 equally_used', () => {
+  it('splits after the manual decisions: 12 not_used (unambiguously Peninsular-only words), 55 less_common, 3 equally_used', () => {
     const count = (u: string) => replacements.filter((w) => w.rio!.stdUsage === u).length
-    expect([count('not_used'), count('less_common'), count('equally_used')]).toEqual([12, 56, 4])
+    expect([count('not_used'), count('less_common'), count('equally_used')]).toEqual([12, 55, 3])
     expect(replacements.filter((w) => w.rio!.stdUsage === 'not_used').map((w) => w.esWord).sort()).toEqual(['aparcar', 'ayuntamiento', 'baloncesto', 'chaval', 'crío', 'enhorabuena', 'gilipollas', 'guay', 'ordenador', 'patata', 'vosotros', 'vuestro'])
     // words that also exist in the region in another sense, or are used there, are never "rarely used here"
     for (const w of ['pastel', 'carro', 'escoger', 'apartamento', 'coger', 'follar', 'coño', 'cojón', 'pluma', 'falda', 'cubo', 'portero', 'balón', 'condón', 'metro', 'mando', 'carretera', 'mantequilla', 'autobús', 'piscina', 'gasolina', 'vaquero', 'píldora', 'gafas', 'sanidad']) {
@@ -668,7 +668,7 @@ describe('std_usage (is the standard word used in everyday speech?)', () => {
     expect(relationFor(entry('ordenador'))).toMatchObject({ standardWord: 'ordenador', standardUsage: 'not_used' })
     expect(relationFor(entry('autobús'))).toMatchObject({ standardWord: 'autobús', standardUsage: 'less_common' })
     expect(relationFor(entry('pastel'))).toMatchObject({ standardUsage: 'less_common' }) // overridden by hand
-    expect(relationFor(entry('chico'))).toMatchObject({ standardWord: 'chico', standardUsage: 'equally_used' })
+    expect(relationFor(entry('contigo'))).toMatchObject({ standardWord: 'contigo', standardUsage: 'equally_used' })
     expect(relationFor(entry('periódico'))).toMatchObject({ standardUsage: 'less_common' })
   })
 
@@ -791,17 +791,17 @@ describe('firstGloss over the bundled data: only the glosses with " / " change',
 })
 
 describe('what the overlay does to the dictionary', () => {
-  it('69 words lead with a Rioplatense headword (every replacement but metro, apartamento and piscina), 16 show a note only (those three, meaning_shift, regional_only), 4663 are untouched', () => {
+  it('67 words lead with a Rioplatense headword (every replacement but metro, apartamento and piscina), 16 show a note only (those three, meaning_shift, regional_only), the rest are untouched', () => {
     const withOverlay = words.filter((w) => w.rio)
     const led = withOverlay.filter((w) => headword(w).form === 'rioplatense')
     const noteOnly = withOverlay.filter((w) => headword(w).form === 'standard' && relationFor(w))
-    expect(led).toHaveLength(69)
+    expect(led).toHaveLength(67)
     expect(led.every((w) => w.rio!.type === 'replacement')).toBe(true)
-    expect(withOverlay.filter((w) => w.rio!.type === 'replacement')).toHaveLength(72)
+    expect(withOverlay.filter((w) => w.rio!.type === 'replacement')).toHaveLength(70)
     expect(noteOnly).toHaveLength(16)
     expect(noteOnly.filter((w) => w.rio!.type === 'replacement').map((w) => w.esWord)).toEqual(['metro', 'apartamento', 'piscina'])
     expect(withOverlay.filter((w) => headword(w).form === 'standard' && !relationFor(w))).toHaveLength(0)
-    expect(words.filter((w) => !w.rio)).toHaveLength(words.length - 85)
+    expect(words.filter((w) => !w.rio)).toHaveLength(words.length - 83)
     for (const w of words.filter((x) => !x.rio)) {
       expect(headword(w)).toEqual({ text: w.esWord, form: 'standard', secondary: null })
       expect(relationFor(w)).toBeNull()
@@ -878,12 +878,12 @@ describe('the ten words added after the audit', () => {
     expect(firstGloss(entry('demasiado').enTranslation)).toBe('too much')
   })
 
-  it('four of them share a headword with another card, as torta, pelo and auto already do: lentes, pedazo, pastilla, gurí', () => {
+  it('three of them share a headword with another card, as torta, pelo and auto already do: lentes, pedazo, pastilla', () => {
     const shared = (head: string) => words.filter((w) => headword(w).text === head).map((w) => w.esWord).sort()
     expect(shared('lentes')).toEqual(['gafas', 'lentes'])
     expect(shared('pedazo')).toEqual(['pedazo', 'trozo'])
     expect(shared('pastilla')).toEqual(['pastilla', 'píldora'])
-    expect(shared('gurí')).toEqual(['chico', 'crío'])
+    expect(shared('gurí')).toEqual(['crío'])
   })
 
   it('salud pública is two words, but the dictionary stores "salud" as its form in the example: the card highlights salud, and Cloze blanks it ("_____ pública") and takes salud or the headword', () => {

@@ -19,10 +19,10 @@ const client = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'rio_overlay
 const scope = selectStdUsageScope(overlay, dictionary)
 
 describe('selectStdUsageScope', () => {
-  it('takes the 72 accepted entries whose form differs from es_word, and no meaning_shift / regional_only / rejected / pending ones', () => {
-    expect(scope).toHaveLength(72)
+  it('takes the 70 accepted entries whose form differs from es_word, and no meaning_shift / regional_only / rejected / pending ones', () => {
+    expect(scope).toHaveLength(70)
     const words = scope.map((s) => s.es_word)
-    expect(words).toEqual(expect.arrayContaining(['autobús', 'metro', 'apartamento', 'chico', 'aquí', 'periódico', 'pastel', 'cabello', 'carro', 'escoger', 'quizá', 'tú', 'contigo']))
+    expect(words).toEqual(expect.arrayContaining(['autobús', 'metro', 'apartamento', 'aquí', 'periódico', 'pastel', 'cabello', 'carro', 'escoger', 'quizá', 'tú', 'contigo']))
     expect(words).not.toContain('fila') // rejected by hand: "hacer cola" is ordinary in Spain too
     expect(words).not.toContain('cerdo') // rejected by the owner: the everyday word in Uruguay is cerdo, not chancho
     for (const out of ['foco', 'guapo', 'vos', 'mona', 'niño', 'hermoso']) expect(words).not.toContain(out)
@@ -77,12 +77,12 @@ describe('validateStdUsage', () => {
 })
 
 describe('the stored answers and the client file', () => {
-  it('std-usage.v1.json answers every one of the 72 entries in scope, all valid, none failed; its three extra answers are fila and cerdo, rejected by hand after the run, and maya, no longer a dictionary word', () => {
+  it('std-usage.v1.json answers every one of the 70 entries in scope, all valid, none failed; its five extra answers are fila, cerdo, chico and pequeño, rejected by hand after the run, and maya, no longer a dictionary word', () => {
     // the first run (63 entries) is the file's own meta; the ten words added after the audit were run later and merged in, recorded under meta.additions
     expect(usageFile.meta).toMatchObject({ pass: 'stdusage', selected: 63, generated: 63, failed: 0 })
     expect(usageFile.meta.additions).toHaveLength(3) // the batch of ten words, then conducir and pequeño (written by hand: conducir was never in stage 1, pequeño was pending)
     expect(usageFile.meta.additions[0].words.sort()).toEqual(['ayuntamiento', 'armario', 'trozo', 'gafas', 'vaquero', 'enhorabuena', 'píldora', 'baloncesto', 'crío', 'sanidad'].sort())
-    expect(Object.keys(usageFile.usage).sort()).toEqual([...scope.map((s) => s.es_word), 'cerdo', 'fila', 'maya'].sort()) // the stored run keeps its answers; the build skips them (fila and cerdo are rejected, maya is now keyed malla)
+    expect(Object.keys(usageFile.usage).sort()).toEqual([...scope.map((s) => s.es_word), 'cerdo', 'chico', 'fila', 'maya', 'pequeño'].sort()) // the stored run keeps its answers; the build skips them (fila, cerdo, chico and pequeño are rejected, maya is now keyed malla)
     for (const item of scope) {
       const u = usageFile.usage[item.es_word]
       expect(validateStdUsage({ es_word: item.es_word, reason: u.reason, std_usage: u.std_usage }, item).errors, item.es_word).toEqual([])
@@ -101,8 +101,8 @@ describe('the stored answers and the client file', () => {
       else expect(['less_common', 'equally_used'], e.es_word).toContain(e.std_usage)
     }
     expect(client.filter((e) => e.std_usage === 'not_used').map((e) => e.es_word).sort()).toEqual(KEPT)
-    expect(client.filter((e) => e.std_usage === 'less_common')).toHaveLength(56)
-    expect(client.filter((e) => e.std_usage === 'equally_used')).toHaveLength(4)
+    expect(client.filter((e) => e.std_usage === 'less_common')).toHaveLength(55)
+    expect(client.filter((e) => e.std_usage === 'equally_used')).toHaveLength(3)
   })
 
   it('every change from the model\'s answer is a downgrade, recorded as manual with its reason in the full overlay file', () => {
@@ -172,10 +172,10 @@ async function cli(args, { url, env = {} }) {
 const runArgs = (name) => ['--run', name, '--out', path.join(tmp, `${name}.out.json`), '--delay-ms', '0', '--retry-base-ms', '5', '--batch-size', '30']
 
 describe('generate-examples.mjs --pass stdusage', () => {
-  it('dry run lists the 72 entries and the cost, and calls nothing', async () => {
+  it('dry run lists the 70 entries and the cost, and calls nothing', async () => {
     const out = await cli([], { url: 'http://127.0.0.1:9', env: { GEMINI_API_KEY: undefined } })
     expect(out.code).toBe(0)
-    expect(out.out).toContain('72 entries to classify')
+    expect(out.out).toContain('70 entries to classify')
     expect(out.out).toMatch(/metro\s+subte\s+n\s+ar/)
     expect(out.out).toContain('No API call was made')
   })
@@ -196,7 +196,7 @@ describe('generate-examples.mjs --pass stdusage', () => {
     expect(g.requests[0].text).not.toMatch(/example|legacy|evidence/i)
 
     const result = JSON.parse(fs.readFileSync(args[args.indexOf('--out') + 1], 'utf8'))
-    expect(result.meta).toMatchObject({ pass: 'stdusage', selected: 72, generated: 71, failed: 1 })
+    expect(result.meta).toMatchObject({ pass: 'stdusage', selected: 70, generated: 69, failed: 1 })
     expect(result.usage.aquí).toMatchObject({ std_usage: 'less_common', rio_form: 'acá' })
     expect(result.usage.carro).toBeUndefined()
     expect(result.failed[0]).toMatchObject({ es_word: 'carro', errors: [expect.stringContaining('bad_std_usage')] })

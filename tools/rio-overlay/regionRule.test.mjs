@@ -144,9 +144,9 @@ describe('the overlay that was built', () => {
     expect(rule).toBeLessThan(build.indexOf('const r = validateEntry('))
   })
 
-  it('the labels in the export are exactly these: gurí, ómnibus and lentes (uy), subte, departamento and pileta (ar), and apto, colectivo and anteojos as their pairs', () => {
+  it('the labels in the export are exactly these: ómnibus and lentes (uy), subte, departamento and pileta (ar), and apto, colectivo and anteojos as their pairs', () => {
     const labels = shipped.filter((e) => e.region || e.alt_region).map((e) => `${e.es_word}: ${e.rio_form} ${e.region ?? '-'}${e.alt_form ? ` + ${e.alt_form} ${e.alt_region}` : ''}`)
-    expect(labels).toEqual(['chico: gurí uy', 'metro: subte ar', 'apartamento: departamento ar + apto uy', 'autobús: ómnibus uy + colectivo ar', 'piscina: pileta ar', 'gafas: lentes uy + anteojos ar'])
+    expect(labels).toEqual(['metro: subte ar', 'apartamento: departamento ar + apto uy', 'autobús: ómnibus uy + colectivo ar', 'piscina: pileta ar', 'gafas: lentes uy + anteojos ar'])
   })
 
   it('every label that is shipped says in its evidence why: two independent families, or the named extralinguistic exception', () => {
