@@ -1036,6 +1036,17 @@ mark {
   font-size: 13px;
 }
 
+/* It starts an exercise, so it wears the Practice tile's lavender; soft, not the main button's solid fill. */
+.practice-offer .btn {
+  background: var(--lav-soft);
+  border-color: var(--lav-soft-border);
+  color: var(--lav-on-soft);
+}
+
+.practice-offer .btn:focus-visible {
+  outline-color: var(--lav);
+}
+
 /* The one-time offer of the daily reminder, under the buttons (they stay where they are). The same surface as the home cards, and quiet: a line and two plain buttons. */
 .reminder-offer {
   margin-top: 28px;
