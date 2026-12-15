@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'two-buttons-after-again',
+    at: '2026-12-15T01:10',
+    en: {
+      title: 'One button after “Again”',
+      text: 'In Review: if you press “Again”, the word comes back once, at the end of the session. Press “Got it” and it comes tomorrow. And if a word just won’t stick, the app offers to remove it.',
+    },
+    ru: {
+      title: 'Одна кнопка после «Снова»',
+      text: 'В «Повторить»: если нажать «Снова», слово один раз вернется в конце занятия. Нажмите «Понятно»\u00a0— и оно придет завтра. А если слово никак не запоминается, приложение предложит его убрать.',
+    },
+  },
+  {
     id: 'guess-first',
     at: '2026-12-14T22:27',
     en: {
@@ -47,18 +59,6 @@ export const WHATS_NEW: readonly NewsEntry[] = [
     ru: {
       title: 'Сначала догадка, потом перевод',
       text: 'Карточка в «Учить» теперь сначала показывает только испанское слово и пример. Нажмите на нее, чтобы увидеть перевод: с этого момента слово засчитывается. Это можно отключить в Настройках.',
-    },
-  },
-  {
-    id: 'two-buttons-after-again',
-    at: '2026-12-12T13:54',
-    en: {
-      title: 'Two buttons after “Again”',
-      text: 'A word that comes back after “Again” now has two buttons: “Once more” and “I remember”. One mistake counts only once.',
-    },
-    ru: {
-      title: 'Две кнопки после «Снова»',
-      text: 'Когда слово возвращается после «Снова», кнопок теперь две: «Еще раз» и «Помню». Одна ошибка учитывается только один раз.',
     },
   },
   {

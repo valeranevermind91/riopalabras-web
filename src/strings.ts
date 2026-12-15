@@ -679,7 +679,7 @@ export const en = {
       {
         id: 'review',
         heading: 'Review',
-        text: 'Review shows the words that are due. Turn a card over, then say how well you knew it: Again, Hard, Good or Easy. That answer decides when the word comes back. If a word comes back in the same session, there are two buttons: “Once more” and “I remember”. A session takes the most overdue words, about twenty at a time. While more are due, Continue starts another.',
+        text: 'Review shows the words that are due. Turn a card over, then say how well you knew it: Again, Hard, Good or Easy. That answer decides when the word comes back. A word you marked Again comes back once, at the end of the session, as a reminder: press “Got it” and it returns tomorrow, or hide it. From the fourth Again on, Review asks whether to keep the word or remove it. A session takes the most overdue words, about twenty at a time. While more are due, Continue starts another.',
       },
       {
         id: 'matching',
@@ -779,13 +779,14 @@ export const en = {
     hard: 'Hard',
     good: 'Good',
     easy: 'Easy',
-    // a word that is back in the same session after Again: two answers instead of four, and why
-    recheck: {
-      note: 'You already marked this word as one you didn’t know. Now just check yourself: do you remember it?',
-      again: 'Once more',
-      remember: 'I remember',
-      atEnd: 'end of session',
-      inMinutes: (n: number) => `in ${n} min`,
+    // a word that is back in the same session after Again: it is looked at, not rated; `leech` takes the line's place on a word forgotten that many times
+    returned: {
+      note: 'You already marked this word as one you didn’t know. It comes back tomorrow.',
+      ok: 'Got it',
+      hide: 'Hide this word',
+      leech: (n: number) => `This word keeps slipping: ${n} times now. Keep it or remove it?`,
+      keep: 'Keep',
+      remove: 'Remove',
     },
     emptyTitle: 'No cards to review',
     emptyMessage: 'Complete a Learn batch first!',

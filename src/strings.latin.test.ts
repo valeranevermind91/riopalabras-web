@@ -88,10 +88,10 @@ describe('Russian strings: no Latin words in tiles and titles (except proper nam
       .map((l, i) => [i + 1, l.replace(/(^\s*(\/\/|\*|\/\*).*)|(\s\/\/ .*$)/, '')] as const)
     expect(lines.filter(([, l]) => borrowed.test(l)).map(([n, l]) => `${n}: ${l.trim().slice(0, 120)}`)).toEqual([])
     expect(WHATS_NEW.flatMap((e) => [e.ru.title, e.ru.text]).filter((t) => borrowed.test(t))).toEqual([])
-    // the screens that say a sitting is over, and the help that names the two buttons of a word that is back
+    // the screens that say a sitting is over, and the help that names the button of a word that is back
     expect([ru.review.sessionDone, ru.practice.groupComplete, ru.practice.sessionComplete]).toEqual(Array(3).fill('Занятие завершено'))
     expect([ru.practice.nextGroup, ru.practice.newSession]).toEqual(Array(2).fill('Новое занятие'))
-    expect(JSON.stringify(ru)).toContain(`Если слово вернулось в том же занятии, кнопок две: «${ru.review.recheck.again}» и «${ru.review.recheck.remember}».`)
+    expect(JSON.stringify(ru)).toContain(`нажмите «${ru.review.returned.ok}», и оно вернется завтра`)
   })
 
   it('the mixer\'s saved toast names the tile as the Russian tile is named', () => {

@@ -6,6 +6,7 @@ import { bindClosingConfirmation, bindPersistOnHide, bindReconnectTriggers, bind
 import { createTombstoneClearer } from './data/customWords'
 import { supabaseReminderStore } from './data/reminders'
 import { createLearnedAtStore, createReviewLog } from './data/reviewLog'
+import { createLapseReader } from './data/lapses'
 import { enrichDepsFor, enrichWord } from './data/enrich'
 import { createSettingsSource, mirrorPending, restoreAndFlush } from './data/startup'
 import { learnedTodayKeys, todayMatchingRounds } from './data/dayEnd'
@@ -111,6 +112,7 @@ function App() {
   )
   // The review log (reviewLog.ts): every answer, appended through the queue above. It exists only for a signed-in user, as the queue does.
   const reviewLog = useMemo(() => (queue && userId ? createReviewLog({ enqueue: queue.enqueueLog, learnedAt: createLearnedAtStore(userId) }) : null), [queue, userId])
+  const readLapses = useMemo(() => (client && userId ? createLapseReader(client, userId) : null), [client, userId])
   // Where new people stop on their first day (funnel.ts): a number per step on the server, nothing about who.
   const funnel = useMemo(() => (client && userId ? createFunnel(userId, funnelSender(client)) : null), [client, userId])
   const enrich = useMemo(() => (client ? (input: { word: string; pos: string | null }) => enrichWord(input, enrichDepsFor(client, recoverSession)) : undefined), [client, recoverSession])
@@ -528,6 +530,7 @@ function App() {
         queue={queue}
         metrics={metrics}
         reviewLog={reviewLog}
+        readLapses={readLapses}
         onHome={() => void go('home')}
         onLearn={() => void go('learn')}
         onBack={inPageBack}

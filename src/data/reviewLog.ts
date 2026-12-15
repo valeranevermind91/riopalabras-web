@@ -12,6 +12,7 @@ import { wordKey } from './words'
 // Only Review ratings are real scheduling events: they are the only answers that change a word's SM-2 state. The other modes are logged too
 // (a scheduler may want to know a word was seen, or got wrong, in a game) but they are marked with their mode, they change nothing, and
 // their `rating` is a stand-in (see the mode notes below), not a judgement the user made about how well they remembered.
+// One change of state has no row: «Понятно» on a word that is back after an Again (due tomorrow). Nothing was asked there, so there is no answer to record.
 
 export const REVIEW_LOG_TABLE = 'review_log'
 

@@ -82,16 +82,11 @@ export function applyReview(card: Sm2Card, quality: Quality, now: Date): Sm2Stat
 }
 
 /**
- * «Помню» on a word that came back in the same sitting after an Again. The lapse is already in the word (lowered ease, interval 0), so this only schedules its first step:
- * tomorrow, the ease left as it is. It is not one of the four ratings: Hard would say tomorrow too but take the ease down a second time, Good would say two days.
+ * «Понятно» (or «Оставить») on a word that came back in the same sitting after an Again. The lapse is already in the word (lowered ease, interval 0), so this only schedules
+ * its first step: tomorrow, the ease left as it is. It is not one of the four ratings: Hard would say tomorrow too but take the ease down a second time, Good would say two days.
  */
 export function recalledAfterAgain(card: Sm2Card, now: Date): Sm2State {
   return { easeFactor: card.easeFactor, interval: 1, repetitions: card.repetitions + 1, nextReview: new Date(now.getTime() + DAY_MS) }
-}
-
-/** «Еще раз» when the word will not come back in this sitting: nothing about the word changes but its date, which is RELEARN_MINUTES from now, as the button says. */
-export function stillForgotten(card: Sm2Card, now: Date): Sm2State {
-  return { easeFactor: card.easeFactor, interval: card.interval, repetitions: card.repetitions, nextReview: new Date(now.getTime() + RELEARN_MS) }
 }
 
 /** The interval (days) a rating would produce — what the rating buttons preview. */

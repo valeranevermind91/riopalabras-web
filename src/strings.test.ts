@@ -308,3 +308,11 @@ describe('the line that says why Learn stops for the day', () => {
     expect(ru.learn.capReachedWhy.length).toBeGreaterThan(20)
   })
 })
+
+describe('the Russian question about a word that keeps slipping', () => {
+  it('declines «раз»: 4 раза, 5 раз, 11 раз, 21 раз, 22 раза', () => {
+    setLanguage('ru')
+    const forms = new Map([[4, 'раза'], [5, 'раз'], [11, 'раз'], [12, 'раз'], [21, 'раз'], [22, 'раза'], [25, 'раз']])
+    for (const [n, form] of forms) expect(ru.review.returned.leech(n)).toBe(`Это слово не запоминается уже ${n} ${form}. Оставить его или убрать?`)
+  })
+})

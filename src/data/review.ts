@@ -1,4 +1,4 @@
-import { applyReview, recalledAfterAgain, stillForgotten, RELEARN_MS, type Quality } from '../sm2/sm2'
+import { applyReview, recalledAfterAgain, type Quality } from '../sm2/sm2'
 import { recordCards } from './dayCards'
 import type { ReviewLog } from './reviewLog'
 import type { MetricsRecorder } from './metrics'
@@ -18,8 +18,8 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 
 /** A session takes at most this many words from the due list. (If 20 turns out wrong, change the number: there is no setting for it.) */
 export const REVIEW_SESSION_SIZE = 20
-/** A word is shown at most this many times in one session: once as itself (four ratings), then as a check after an Again (two answers: see requeueAgain). */
-export const REVIEW_MAX_SHOWINGS = 3
+/** A word is shown at most this many times in one session: once as itself (four ratings), then once more after an Again, to be looked at (see requeueAgain). */
+export const REVIEW_MAX_SHOWINGS = 2
 /**
  * A session never holds more cards than this, re-queues included. It is a BACKSTOP: what keeps an Again from looping is that a word is shown at most
  * REVIEW_MAX_SHOWINGS times, which already caps a session of REVIEW_SESSION_SIZE words at this number. The ceiling is the second, independent limit,
@@ -64,9 +64,7 @@ export function withUpdate(word: Word, update: ProgressUpdate): Word {
  * The session after an Again: the word, as the rating left it, goes to the very end, so it comes back in the same sitting (however few cards
  * are left, it is last). Every card that was in the session stays as it was, so the cursor keeps its place.
  *
- * A word is in the session REVIEW_MAX_SHOWINGS times at most: once where the session put it, then as its returns (after the Again, and after «Еще раз»
- * on the first return). On the last one it does not come back again: it is scheduled ten minutes out and returns on its own, in a later session,
- * and repeating it now would only trap the user. Every word adds a bounded number of cards, so a session always ends.
+ * It comes back once: a word is in the session REVIEW_MAX_SHOWINGS times at most, and the card that is back has no answer that queues it again.
  *
  * Returns do not count against the session's REVIEW_SESSION_SIZE (they are a repeat, not a new word), but the session never holds more than
  * `ceiling` cards, the backstop on the whole session: past it the session is returned as it is, the word keeps its ten minutes, and it comes
@@ -79,7 +77,7 @@ export function requeueAgain(session: readonly Word[], updated: Word, ceiling: n
   return next.length > ceiling ? session : Object.freeze(next)
 }
 
-/** Whether the card at `index` is a word that already had its turn in this session: it is back after an Again, and is checked with two answers, not rated with four. */
+/** Whether the card at `index` is a word that already had its turn in this session: it is back after an Again, to be looked at, not rated. */
 export function isReshown(session: readonly Word[], index: number): boolean {
   const key = wordKey(session[index].esWord)
   return session.slice(0, index).some((w) => wordKey(w.esWord) === key)
@@ -146,26 +144,41 @@ export function createRater(deps: RaterDeps) {
 }
 
 /**
- * Handles the two answers on a word that is back after an Again. The Again has already taken what a lapse takes, so neither answer takes anything more:
- *  - remembered: the word is due tomorrow, its ease as the Again left it (recalledAfterAgain);
- *  - not yet, and it comes back at the end of this session (`comesBack`): nothing is written, the word is as it was;
- *  - not yet, and it has had its turns: only its date moves, ten minutes on (stillForgotten).
- * Each answer is a row in the review log (3 remembered, 1 not yet: what happened, for a scheduler to fit later), and the card was counted toward the day when the word
- * was first rated, so it is not counted again. Today's metrics row takes a remembered word as a review and leaves a «not yet» out: it is not a second lapse.
+ * «Понятно» (and «Оставить») on a word that is back after an Again. The Again has already taken what a lapse takes, so this takes nothing more: the word is due tomorrow,
+ * its ease as the Again left it (recalledAfterAgain). It says nothing about what the person remembers, so it is no row in the review log and no review in today's metrics;
+ * the card was counted toward the day when the word was first rated, so it is not counted again.
  */
-export function createRechecker(deps: RaterDeps) {
-  return function recheck(word: Word, remembered: boolean, comesBack: boolean, now: Date = new Date(), context?: RatingContext): ProgressUpdate {
-    const unchanged = { easeFactor: word.easeFactor, interval: word.interval, repetitions: word.repetitions, nextReview: word.nextReview ?? new Date(now.getTime() + RELEARN_MS) }
-    const next = remembered ? recalledAfterAgain(word, now) : comesBack ? unchanged : stillForgotten(word, now)
+export function createKeeper(deps: RaterDeps) {
+  return function keep(word: Word, now: Date = new Date()): ProgressUpdate {
+    const next = recalledAfterAgain(word, now)
     const update: ProgressUpdate = { esWord: word.esWord, easeFactor: next.easeFactor, interval: next.interval, repetitions: next.repetitions, nextReview: next.nextReview }
-    const writes = remembered || !comesBack
-    if (writes) {
-      deps.applyProgress([update])
-      deps.queue.enqueueProgress(update)
-    }
-    deps.log?.review({ word, rating: remembered ? 3 : 1, update, sessionId: context?.sessionId ?? null, durationMs: context?.durationMs ?? null, now })
+    deps.applyProgress([update])
+    deps.queue.enqueueProgress(update)
     recordCards(deps, 0, now) // the streak still asks whether a review is left (a light day)
-    if (remembered) deps.metrics?.recordReviewRating(3, now)
     return update
   }
+}
+
+export interface ReviewHideDeps extends Pick<RaterDeps, 'applySettings' | 'getSettings' | 'getWords'> {
+  applyHidden: (esWords: readonly string[], hidden: boolean) => void
+  applyFavorite: (esWords: readonly string[], favorite: boolean) => void
+  queue: {
+    enqueueSettings: (patch: SettingsPatch) => void
+    enqueueHidden: (esWord: string, hidden: boolean) => void
+    enqueueFavorite: (esWord: string, favorite: boolean) => void
+  }
+}
+
+/**
+ * «Скрыть это слово» (and «Убрать») on a word that is back: hidden as everywhere else (out of Learn, Review and the exercises), a star cleared with it, since a star means
+ * "waiting". `hidden` false is the Undo, which gives both back.
+ */
+export function setHiddenInReview(word: Word, hidden: boolean, deps: ReviewHideDeps, now: Date = new Date()): void {
+  deps.applyHidden([word.esWord], hidden)
+  deps.queue.enqueueHidden(word.esWord, hidden)
+  if (word.isFavorite) {
+    deps.applyFavorite([word.esWord], !hidden)
+    deps.queue.enqueueFavorite(word.esWord, !hidden)
+  }
+  recordCards(deps, 0, now) // hiding the last due word leaves nothing to review
 }

@@ -1703,9 +1703,19 @@ mark {
   gap: 8px;
 }
 
-/* a word that is back after an Again: two answers, and a line above them that says why */
-.rate-row.is-two {
-  grid-template-columns: repeat(2, 1fr);
+/* a word that is back after an Again: a line that says why, then one button and the link that hides the word; on a word forgotten too often, two buttons side by side */
+.return-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.return-actions .known-btn {
+  justify-self: center;
+}
+
+.return-actions.is-leech {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .rating-recheck {

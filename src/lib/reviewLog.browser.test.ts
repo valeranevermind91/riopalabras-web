@@ -84,7 +84,7 @@ describe.skipIf(!CHROME)('the review log in the four modes', () => {
   }
 
   describe('Review', () => {
-    it('one row per rating, with the rating, the word, mode review and its state before; a lapsed word comes back as relearning, and its second rating is a row too', async () => {
+    it('one row per rating, with the rating, the word, mode review and its state before; a lapsed word comes back to be looked at, and «Got it» is no row', async () => {
       const page = await open('screen=review&learned=8')
       await page.waitForSelector('.flip')
       const shown: string[] = []
@@ -104,21 +104,22 @@ describe.skipIf(!CHROME)('the review log in the four modes', () => {
       expect(rows[1]).toMatchObject({ scheduledDays: 0, intervalAfter: 0, repetitionsAfter: 1 }) // the Again: its ten-minute step
       expect(rows[0].scheduledDays).toBe(rows[0].intervalAfter) // the others: the interval they were given
 
-      // the lapsed word comes back at the end of the session: its rating is another row, from the state the Again left
+      // the lapsed word comes back at the end of the session, with one button: nothing was asked, so the log gets no row for it
       while (await page.$('.review-count')) {
-        const word = await headword(page)
-        if (word === shown[1] && (await log(page)).length < 12) {
-          await rate(page, 'good')
+        if (await page.$('.return-actions')) {
+          expect(await headword(page)).toBe(shown[1])
+          await page.click('.flip')
+          await page.waitForSelector('.rating:not(.is-hidden)')
+          await page.click('.return-actions .btn-primary')
           break
         }
         await rate(page, 'good')
       }
-      await page.waitForFunction((w) => (window as never as { __log: Row[] }).__log.some((r) => r.esWord === w && r.stateBefore === 'relearning'), {}, shown[1])
+      await page.waitForSelector('.post-batch')
+      await waitForRows(page, 8)
       rows = await log(page)
-      const back = rows.find((r) => r.esWord === shown[1] && r.stateBefore === 'relearning')!
-      expect(back).toMatchObject({ mode: 'review', rating: 3 })
-      expect(back.elapsedDays).toBeLessThan(0.5) // minutes since the Again, not days
-      expect(rows.filter((r) => r.esWord === shown[1])).toHaveLength(2) // one row per rating: the Again and this
+      expect(rows).toHaveLength(8) // one per rated word
+      expect(rows.filter((r) => r.esWord === shown[1])).toHaveLength(1)
       await page.close()
     }, 120_000)
 

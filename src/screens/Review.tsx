@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { HintBubble } from '../components/HintBubble'
-import { RatingButtons, RecheckButtons } from '../components/RatingButtons'
+import { RatingButtons, ReturnButtons } from '../components/RatingButtons'
 import { ReviewCard } from '../components/ReviewCard'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { UnsavedNotice } from '../components/UnsavedNotice'
-import { buildReviewSession, createRater, createRechecker, dueWords, isReshown, requeueAgain, withUpdate } from '../data/review'
+import { buildReviewSession, createKeeper, createRater, dueWords, isReshown, requeueAgain, setHiddenInReview, withUpdate } from '../data/review'
+import { headword } from '../data/headword'
+import { leechCount, type LapseReader } from '../data/lapses'
+import { UNDO_WINDOW_MS } from '../data/learn'
 import { hintSeenPatch, reviewHint } from '../data/hints'
 import type { MetricsRecorder } from '../data/metrics'
 import { saveSetting } from '../data/settingsActions'
@@ -14,6 +17,8 @@ import type { UserData } from '../data/useUserData'
 import type { WriteQueue } from '../data/writeQueue'
 import { useCardTimer } from '../lib/cardTimer'
 import { useDueClock } from '../lib/useDueClock'
+import { useEarlierLapses } from '../lib/useEarlierLapses'
+import { useExpiringOffer } from '../lib/useExpiringOffer'
 import { haptic } from '../lib/telegram'
 import { useVerticalSwipesOff } from '../lib/useVerticalSwipesOff'
 import { isAgain } from '../sm2/sm2'
@@ -25,13 +30,15 @@ interface ReviewScreenProps {
   metrics: Pick<MetricsRecorder, 'recordReviewRating'> | null
   /** The review log (App makes it once the user is signed in). Without it nothing is logged. */
   reviewLog?: ReviewLog | null
+  /** Reads the words' Again rows from the review log (App makes it once the user is signed in). Without it, or if it fails, no word is asked about as forgotten too often. */
+  readLapses?: LapseReader | null
   onHome: () => void
   onLearn: () => void
   /** Only passed where Telegram's native BackButton isn't available. */
   onBack?: () => void
 }
 
-export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn, onBack }: ReviewScreenProps) {
+export function ReviewScreen({ data, queue, metrics, reviewLog, readLapses, onHome, onLearn, onBack }: ReviewScreenProps) {
   useVerticalSwipesOff() // the card scrolls inside itself: keep Telegram's swipe-down-to-minimize out of the way
   const [session, setSession] = useState(() => buildReviewSession(data.words, new Date()))
   const [index, setIndex] = useState(0)
@@ -41,7 +48,7 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
   // The one-time bubbles on the rating buttons: one per card (the first unseen one, from the person's settings), shown when the answer is up and counted as seen when it is closed, which
   // any tap does, the rating included. `hintClosedAt` is the card it was closed on, so the second bubble waits for the next card and does not follow the first at once.
   const [hintClosedAt, setHintClosedAt] = useState(-1)
-  // a word that is back after an Again is checked with two answers, not rated: the bubbles are about the four buttons, so none on such a card
+  // a word that is back after an Again is looked at, not rated: the bubbles are about the four buttons, so none on such a card
   const reshown = !completed && index < session.length && isReshown(session, index)
   const hint = revealed && !completed && !reshown && hintClosedAt !== index ? reviewHint(data.settings) : null
   const closeHint = () => {
@@ -57,7 +64,7 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
   useEffect(() => {
     timer.start() // the first card is in front of the user from the moment the screen is
   }, [timer])
-  const [{ rate, recheck }] = useState(() => {
+  const [{ rate, keep }] = useState(() => {
     const deps = {
       applyProgress: data.applyProgress,
       applySettings: data.applySettings,
@@ -67,8 +74,17 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
       ...(metrics ? { metrics } : {}),
       ...(reviewLog ? { log: reviewLog } : {}),
     }
-    return { rate: createRater(deps), recheck: createRechecker(deps) }
+    return { rate: createRater(deps), keep: createKeeper(deps) }
   })
+
+  // How often each word of this sitting had been forgotten before it. `lapses` is the count the card in front asks about, fixed as the card arrives (the buttons never
+  // change under a finger).
+  const lapsesOf = useEarlierLapses(readLapses, session, sessionId)
+  const [lapses, setLapses] = useState<number | null>(null)
+
+  // The word just hidden from its card, with its Undo, for UNDO_WINDOW_MS; it stays on the screen that follows, the end screen included.
+  const hides = { applyHidden: data.applyHidden, applyFavorite: data.applyFavorite, applySettings: data.applySettings, getSettings: data.getSettings, getWords: data.getWords, queue }
+  const [undoOffer, setUndoOffer] = useExpiringOffer<Word>(UNDO_WINDOW_MS)
 
   const reveal = () => {
     if (revealed || completed) return
@@ -94,17 +110,31 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
     next(cards)
   }
 
-  // The answer on a word that is back after an Again. «Еще раз» brings it back once more while it has turns left (see requeueAgain).
-  const onRecheck = (remembered: boolean) => {
-    if (!revealed || ratedIndex.current === index) return
+  // The answers on a word that is back after an Again: keep it (due tomorrow), or hide it. Neither brings it back again.
+  const answerReturned = () => {
+    if (!revealed || ratedIndex.current === index) return false
     ratedIndex.current = index
     haptic('select')
-
-    const cards = remembered ? session : requeueAgain(session, session[index])
-    const comesBack = cards !== session
-    recheck(session[index], remembered, comesBack, new Date(), { sessionId, durationMs: timer.stop() })
-    if (comesBack) setSession(cards)
-    next(cards)
+    return true
+  }
+  const onKeep = () => {
+    if (!answerReturned()) return
+    keep(session[index], new Date())
+    next(session)
+  }
+  const onHide = () => {
+    if (!answerReturned()) return
+    setHiddenInReview(session[index], true, hides)
+    setUndoOffer(session[index])
+    next(session)
+  }
+  // Undo of a hide: the word is shown again and kept, as «Понятно» would have left it.
+  const undoHide = () => {
+    if (!undoOffer) return
+    haptic('tap')
+    setUndoOffer(null)
+    setHiddenInReview(undoOffer, false, hides)
+    keep(undoOffer, new Date())
   }
 
   // On to the card after this one, or the end of the session.
@@ -117,6 +147,7 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
       void queue.flush().catch(() => {})
     } else {
       setIndex(index + 1)
+      setLapses(isReshown(cards, index + 1) ? leechCount(lapsesOf(cards[index + 1].esWord)) : null)
       setRevealed(false)
       timer.start() // the next card is in front of the user from now
     }
@@ -139,15 +170,26 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
     setCompleted(false)
     ratedIndex.current = -1
     setHintClosedAt(-1)
+    setLapses(null)
+    setUndoOffer(null)
   }
 
   const header = <ScreenHeader title={strings.review.title} onBack={onBack} />
+  const undoBar = undoOffer && (
+    <div className="learn-undo" role="status">
+      <span>{strings.learn.wordHidden(headword(undoOffer).text)}</span>
+      <button type="button" className="link-btn" onClick={undoHide}>
+        {strings.learn.undo}
+      </button>
+    </div>
+  )
 
   if (completed && left > 0) {
     return (
       <main className="screen">
         {header}
         <UnsavedNotice queue={queue} />
+        {undoBar}
         <section className="post-batch">
           <h2>{strings.review.sessionDone}</h2>
           <p className="subtitle">{strings.review.sessionLeft(left)}</p>
@@ -169,6 +211,7 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
       <main className="screen">
         {header}
         <UnsavedNotice queue={queue} />
+        {undoBar}
         <section className="post-batch">
           <h2>{strings.review.allCaughtUp}</h2>
           <p className="subtitle">{strings.review.allCaughtUpSubtitle}</p>
@@ -228,8 +271,10 @@ export function ReviewScreen({ data, queue, metrics, reviewLog, onHome, onLearn,
         <ReviewCard key={index} word={word} settings={data.settings} revealed={revealed} onReveal={reveal} />
       </div>
 
+      {undoBar}
+
       {reshown ? (
-        <RecheckButtons comesBack={requeueAgain(session, word) !== session} onAnswer={onRecheck} hidden={!revealed} />
+        <ReturnButtons lapses={lapses} onKeep={onKeep} onHide={onHide} hidden={!revealed} />
       ) : (
         <RatingButtons word={word} onRate={onRate} hidden={!revealed} />
       )}

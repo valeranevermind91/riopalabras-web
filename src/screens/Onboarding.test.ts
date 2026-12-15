@@ -196,9 +196,7 @@ describe('the tone: these screens inform, they do not instruct', () => {
   const copy = JSON.stringify([en.onboarding, en.howItWorks, ru.onboarding, ru.howItWorks])
   it('has no exclamation marks, no "remember", no "don\'t worry", in either language', () => {
     expect(copy).not.toContain('!')
-    // «I remember» is a button's own name (a word that is back after Again), quoted where the help names it: not an instruction to remember
-    const instructions = copy.replaceAll(`“${en.review.recheck.remember}”`, '')
-    expect(instructions.toLowerCase()).not.toMatch(/\bremember\b|don't worry|do not worry|don’t worry|make sure|you should|you must|try to|не забывайте|не волнуйтесь|не переживайте|убедитесь|обязательно/)
+    expect(copy.toLowerCase()).not.toMatch(/\bremember\b|don't worry|do not worry|don’t worry|make sure|you should|you must|try to|не забывайте|не волнуйтесь|не переживайте|убедитесь|обязательно/)
   })
 })
 

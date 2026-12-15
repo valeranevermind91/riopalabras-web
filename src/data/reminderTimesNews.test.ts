@@ -6,7 +6,7 @@ describe("What's new: choosing the reminder times", () => {
 
   it('is dated the day it ships (4 December 2026), and newer than every entry after it (the two buttons after Again, Russian button names and rating buttons entries are the ones newer)', () => {
     expect(entry).toBeDefined()
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 5)).toEqual(['guess-first', 'two-buttons-after-again', 'russian-button-names', 'rating-when', 'reminder-times'])
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 5)).toEqual(['two-buttons-after-again', 'guess-first', 'russian-button-names', 'rating-when', 'reminder-times'])
     expect(entry!.at.slice(0, 10)).toBe('2026-12-04')
     for (const e of WHATS_NEW.slice(4)) expect(entry!.at >= e.at, e.id).toBe(true)
   })
