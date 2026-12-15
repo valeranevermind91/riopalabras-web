@@ -126,10 +126,13 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
     await page.waitForSelector('.learn-progress')
     const total = await page.$eval('.learn-progress span', (e) => Number(e.textContent!.match(/\d+/g)![1]))
     expect(total).toBe(5)
+    // a new account guesses first: each card is opened with a tap before it can be left
     for (let i = 1; i < total; i++) {
+      await press(page, '.swipe-layer .wc-guess')
       await page.keyboard.press('ArrowRight')
       await page.waitForFunction((n) => Number(document.querySelector('.learn-progress span')!.textContent!.match(/\d+/)![0]) === n, {}, i + 1)
     }
+    await press(page, '.swipe-layer .wc-guess')
     await press(page, '.learn-finish .btn-primary')
     await page.waitForSelector('.first-ask')
     await page.evaluate(() => {
@@ -192,7 +195,8 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
   it('deleted while the app is open: the first save that fails starts it over', async () => {
     const { page, fake } = await open()
     fake.deleteUser('user-1')
-    await press(page, '[data-tile="learn"]') // the first card's word is saved as it is reached: refused by the key to auth.users (23503)
+    await press(page, '[data-tile="learn"]')
+    await press(page, '.swipe-layer .wc-guess') // the first card's word is saved as it is opened: refused by the key to auth.users (23503)
     await startedOver(page, fake)
     expect(fake.log.some((l) => l.url === '/rest/v1/user_progress' && l.status === 409)).toBe(true)
     await page.close()
@@ -202,7 +206,7 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
     const { page, fake } = await open()
     fake.deleteUser('user-1')
     fake.break.forbidWrites = true
-    await press(page, '[data-tile="learn"]')
+    await press(page, '[data-tile="learn"]') // other writes are refused as soon as the tile is pressed; the card need not be opened
     await startedOver(page, fake)
     await page.close()
   }, 90_000)
@@ -211,6 +215,7 @@ describe.skipIf(!CHROME)(`the real app (${mode}): what App hands its screens`, (
     const { page, fake } = await open()
     fake.break.forbidWrites = true
     await press(page, '[data-tile="learn"]')
+    await press(page, '.swipe-layer .wc-guess')
     await page.waitForSelector('.learn-progress')
     await new Promise((resolve) => setTimeout(resolve, 1500))
     expect(await signedInAs(page)).toBe('user-1')

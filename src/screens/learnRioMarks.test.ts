@@ -21,7 +21,8 @@ import { LearnScreen } from './Learn'
  * component every surface uses (WordCard: the pill, the UY / AR tag, the register), not a second set of marks. These pin that on real words.
  */
 const words = parseDictionary(JSON.parse(readFileSync('public/words_enriched.json', 'utf8')), parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8'))))
-const settings = parseSettings({ daily_new_word_limit: 10 })
+// the cards whole, as Learn draws them once opened (the closed card: src/screens/learnGuess.test.ts)
+const settings = parseSettings({ daily_new_word_limit: 10, guess_first: false })
 const queue = createWriteQueue({ sendProgress: async () => {}, sendSettings: async () => {} })
 const learnable = words.filter((w) => w.rio && isInLearnPool(w))
 
@@ -89,7 +90,7 @@ describe('the Learn card shows what makes a word Rioplatense, as the other surfa
 
   it('Learn draws the shared card and has no marks of its own: no second visual language for the same fact', () => {
     const source = readFileSync('src/screens/Learn.tsx', 'utf8')
-    expect(source).toContain('<WordCard word={words[index]} settings={data.settings} />')
+    expect(source).toContain('<WordCard word={words[index]} settings={data.settings} concealed=')
     expect(source).not.toMatch(/wc-rio|wc-tag|RegionTag|strings\.rio|isRioplatense|headwordRegion/)
   })
 })

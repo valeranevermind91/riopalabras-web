@@ -29,7 +29,7 @@ const authStorage = memoryStorage({
 })
 const client = createClient('https://fake.supabase.test', 'anon-key', { auth: { storageKey: STORAGE_KEY, storage: authStorage, persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } })
 
-const settings = parseSettings({ daily_new_word_limit: 10 })
+const settings = parseSettings({ daily_new_word_limit: 10, guess_first: false })
 const queue = createSupabaseWriteQueue(client, 'user-1', () => settings, { store: createQueueStore('user-1', memoryStorage()) })
 
 const now = new Date()

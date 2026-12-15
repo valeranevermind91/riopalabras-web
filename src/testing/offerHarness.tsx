@@ -40,7 +40,7 @@ const WORDS: readonly Word[] = [
 export function Harness() {
   useLanguage()
   const [words, setWords] = useState<readonly Word[]>(WORDS)
-  const [settings, setSettings] = useState(() => parseSettings({ daily_new_word_limit: Number(params.get('limit') ?? 20), onboarding_done: true, ...(params.has('rank') ? { start_rank: Number(params.get('rank')) } : {}), ...(params.get('offered') === '1' ? { reminder_offer_shown: true } : {}), ...(params.has('shows') ? { reminder_offer_shown: Number(params.get('shows')) } : {}), ...(params.get('lang') ? { ui_language: params.get('lang') } : {}) }))
+  const [settings, setSettings] = useState(() => parseSettings({ guess_first: params.get('guess') === '1', daily_new_word_limit: Number(params.get('limit') ?? 20), onboarding_done: true, ...(params.has('rank') ? { start_rank: Number(params.get('rank')) } : {}), ...(params.get('offered') === '1' ? { reminder_offer_shown: true } : {}), ...(params.has('shows') ? { reminder_offer_shown: Number(params.get('shows')) } : {}), ...(params.get('lang') ? { ui_language: params.get('lang') } : {}) }))
   const latest = useRef(settings)
   const latestWords = useRef(words)
   const applySettings = useCallback((patch: SettingsPatch) => {

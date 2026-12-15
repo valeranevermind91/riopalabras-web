@@ -6,6 +6,8 @@ interface SwipeOptions {
   onNext: (plan: ExitPlan) => void
   /** A committed swipe right: the previous card. */
   onPrevious: (plan: ExitPlan) => void
+  /** A press and release that never travelled: a tap on the area (the captured pointer keeps a click from reaching what is inside it). */
+  onTap?: () => void
   canNext: boolean
   canPrevious: boolean
   enabled: boolean
@@ -20,9 +22,11 @@ const prefersReducedMotion = () => typeof window !== 'undefined' && (window.matc
  * its own layer at once (snapping, not springing): the caller keeps the released card on screen as a leaving copy and animates it away
  * while the next card arrives. Below the threshold the layer springs back.
  */
-export function useSwipe({ onNext, onPrevious, canNext, canPrevious, enabled }: SwipeOptions) {
+export function useSwipe({ onNext, onPrevious, onTap, canNext, canPrevious, enabled }: SwipeOptions) {
   const origin = useRef<{ x: number; y: number; width: number } | null>(null)
   const samples = useRef<Sample[]>([])
+  // the finger has gone far enough to be a drag or a scroll: coming back to where it started does not make it a tap again
+  const travelled = useRef(false)
   const [offset, setOffset] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [spring, setSpring] = useState(true)
@@ -40,6 +44,7 @@ export function useSwipe({ onNext, onPrevious, canNext, canPrevious, enabled }: 
     if (!enabled || !e.isPrimary) return
     origin.current = { x: e.clientX, y: e.clientY, width: e.currentTarget.clientWidth }
     samples.current = [{ t: e.timeStamp, x: e.clientX }]
+    travelled.current = e.button > 0 // a right or middle click is not a tap
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
@@ -54,6 +59,7 @@ export function useSwipe({ onNext, onPrevious, canNext, canPrevious, enabled }: 
     if (samples.current.length > 12) samples.current.shift()
     const dx = e.clientX - start.x
     const dy = e.clientY - start.y
+    if (Math.hypot(dx, dy) >= LOCK_DISTANCE) travelled.current = true
     if (Math.abs(dx) < LOCK_DISTANCE || Math.abs(dx) < Math.abs(dy)) return
     setDragging(true)
     setOffset(dragOffset(dx, canNext, canPrevious))
@@ -68,7 +74,10 @@ export function useSwipe({ onNext, onPrevious, canNext, canPrevious, enabled }: 
     const velocity = velocityOf(samples.current)
     const decision = decideRelease({ dx, dy, velocity, canNext, canPrevious })
     reset(decision === 'cancel')
-    if (decision === 'cancel') return
+    if (decision === 'cancel') {
+      if (!travelled.current && Math.hypot(dx, dy) < LOCK_DISTANCE) onTap?.()
+      return
+    }
     // The leaving copy starts exactly where the finger let go of the card.
     const plan = planExit({ dx: dragOffset(dx, canNext, canPrevious), velocity, width: start.width, reducedMotion: prefersReducedMotion() })
     if (decision === 'next') onNext(plan)

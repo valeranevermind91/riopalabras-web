@@ -4,7 +4,7 @@ import { GoalStepper } from '../components/GoalStepper'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { hintsResetPatch } from '../data/hints'
 import { WHATS_NEW, currentNews, hasUnreadNews, type NewsEntry } from '../data/whatsNew'
-import { SESSIONS_NOTE_FROM, debugUnlockedPatch, isLastLanguage, saveSetting, setLanguage, showTranscriptionPatch, stepDailyLimit } from '../data/settingsActions'
+import { SESSIONS_NOTE_FROM, debugUnlockedPatch, guessFirstPatch, isLastLanguage, saveSetting, setLanguage, showTranscriptionPatch, stepDailyLimit } from '../data/settingsActions'
 import type { UserData } from '../data/useUserData'
 import type { WriteQueue } from '../data/writeQueue'
 import { botHandle, botLink } from '../lib/botLink'
@@ -163,6 +163,10 @@ export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO
     haptic('select')
     saveSetting(showTranscriptionPatch(on), deps)
   }
+  const toggleGuessFirst = (on: boolean) => {
+    haptic('select')
+    saveSetting(guessFirstPatch(on), deps)
+  }
   // The interface language (not the translations a word shows): saved like any setting; the app switches when the setting changes.
   const uiLanguage = effectiveLanguage(settings.uiLanguage)
   const chooseUiLanguage = (language: UiLanguage) => {
@@ -246,6 +250,18 @@ export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO
                 onChange={(e) => toggleLanguage('en', e.target.checked)}
               />
             </div>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-text">
+              <label htmlFor="guess-first" className="setting-label">
+                {t.guessFirst}
+              </label>
+              <span id="guess-first-hint" className="setting-hint">
+                {t.guessFirstHint}
+              </span>
+            </div>
+            <input id="guess-first" type="checkbox" role="switch" className="switch" aria-describedby="guess-first-hint" checked={settings.guessFirst} onChange={(e) => toggleGuessFirst(e.target.checked)} />
           </div>
 
           {language === 'ru' && (

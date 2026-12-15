@@ -23,7 +23,7 @@ const words = Array.from({ length: 30 }, (_, i) =>
     exampleTranslationRu: long ? filler : 'Это слово дня.',
   }),
 )
-const settings = parseSettings({ daily_new_word_limit: 10 })
+const settings = parseSettings({ daily_new_word_limit: 10, guess_first: q.get('guess') === '1' })
 const queue = createWriteQueue({ sendProgress: async () => {}, sendSettings: async () => {}, sendHidden: async () => {} })
 const data = { words, settings, getSettings: () => settings, applySettings: () => {}, applyProgress: () => {}, applyHidden: () => {} } as never
 

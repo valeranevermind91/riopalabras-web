@@ -64,7 +64,7 @@ export function Harness({ start }: { start: readonly Word[] }) {
   useEffect(() => {
     ;(window as never as { __pressBack: () => string }).__pressBack = () => (backInterceptor.current?.() ? 'closed-sheet' : 'left')
   }, [])
-  const [settings, setSettings] = useState(() => parseSettings({ daily_new_word_limit: Number(params.get('goal') ?? 10), ...(params.get('lang') ? { ui_language: params.get('lang') } : {}), ...(params.get('mix') ? { topic_mix: JSON.parse(params.get('mix')!) } : {}) }))
+  const [settings, setSettings] = useState(() => parseSettings({ guess_first: params.get('guess') === '1', daily_new_word_limit: Number(params.get('goal') ?? 10), ...(params.get('lang') ? { ui_language: params.get('lang') } : {}), ...(params.get('mix') ? { topic_mix: JSON.parse(params.get('mix')!) } : {}) }))
   useEffect(() => {
     setLanguage(effectiveLanguage(settings.uiLanguage))
   }, [settings.uiLanguage])

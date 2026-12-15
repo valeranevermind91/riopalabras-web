@@ -441,6 +441,8 @@ export const en = {
     transcription: 'Cyrillic transcription',
     transcriptionHint: 'The pronunciation is approximate, a guide for beginners. In Rioplatense, ll and y sound like “sh”.',
     transcriptionMore: 'More on pronunciation',
+    guessFirst: 'Guess the translation first',
+    guessFirstHint: 'In Learn, the translation stays hidden until you open the card.',
     russian: 'Russian',
     english: 'English',
     language: 'Language',
@@ -667,7 +669,7 @@ export const en = {
       {
         id: 'learn',
         heading: 'Learn',
-        text: 'Learn brings new words, a few at a time, up to your daily goal. To learn a word sooner, add it to the learning queue in Words, with the star on its row in the list or the Add to learning queue button on the word\'s own page. Learn takes queued words before the others: they make up most of the new words each day, for as long as there are enough of them.\n\nEach card has the word, an example sentence and the translation, and it marks a word that is Rioplatense, or that means something different here. When a batch is finished, the words go on to review. They come back for the first time tomorrow. Any word can be hidden, whether you already know it or would rather not see it: it then stays out of Learn, Review and the practice exercises.\n\nIn the Russian interface a word is followed, in square brackets, by an approximate transcription in Cyrillic, with the stressed vowel marked. You can turn it off in Settings.',
+        text: 'Learn brings new words, a few at a time, up to your daily goal. To learn a word sooner, add it to the learning queue in Words, with the star on its row in the list or the Add to learning queue button on the word\'s own page. Learn takes queued words before the others: they make up most of the new words each day, for as long as there are enough of them.\n\nA card first shows the word and an example sentence. Guess the meaning, then tap the card to see the translation; the word counts from that moment. You can turn this off in Settings, and the translation then shows at once. The card also marks a word that is Rioplatense, or that means something different here. When a batch is finished, the words go on to review. They come back for the first time tomorrow. Any word can be hidden, whether you already know it or would rather not see it: it then stays out of Learn, Review and the practice exercises.\n\nIn the Russian interface a word is followed, in square brackets, by an approximate transcription in Cyrillic, with the stressed vowel marked. You can turn it off in Settings.',
       },
       {
         id: 'pronunciation',
@@ -711,6 +713,11 @@ export const en = {
     title: 'Learn',
     wordNofM: (n: number, m: number) => `Word ${n} of ${m}`,
     swipeHint: 'Just swipe: a word counts when you reach it',
+    guessHint: 'A word counts once you open its translation',
+    guessWord: 'What do you think the word means?',
+    guessPhrase: 'What do you think the phrase means?',
+    guessTap: 'Tap to check',
+    stageOne: 'Stage 1: getting to know the words. Later they come back in reviews and exercises.',
     // shown under the card once a person has hidden three of a batch's first five words, or five of it: the words are too easy for them (it opens the placement test).
     // The second is for a person who has taken the test already (a start point is stored): it offers it again.
     placementNudge: "You've hidden a lot of words. Take the placement test to start with new ones",

@@ -115,7 +115,7 @@ const WORDS: readonly Word[] = [
 
 export function Harness() {
   const [words, setWords] = useState<readonly Word[]>(WORDS)
-  const [settings, setSettings] = useState(() => parseSettings({ daily_new_word_limit: 20, onboarding_done: true }))
+  const [settings, setSettings] = useState(() => parseSettings({ guess_first: params.get('guess') === '1', daily_new_word_limit: 20, onboarding_done: true }))
   const latest = useRef(settings)
   const latestWords = useRef(words)
   const applySettings = useCallback((patch: SettingsPatch) => {

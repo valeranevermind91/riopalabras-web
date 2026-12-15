@@ -38,6 +38,18 @@ export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
   {
+    id: 'guess-first',
+    at: '2026-12-14T22:27',
+    en: {
+      title: 'Guess first, then check',
+      text: 'A Learn card now opens with the Spanish word and sentence only. Tap it to see the translation: the word counts from that moment. You can turn this off in Settings.',
+    },
+    ru: {
+      title: 'Сначала догадка, потом перевод',
+      text: 'Карточка в «Учить» теперь сначала показывает только испанское слово и пример. Нажмите на нее, чтобы увидеть перевод: с этого момента слово засчитывается. Это можно отключить в Настройках.',
+    },
+  },
+  {
     id: 'two-buttons-after-again',
     at: '2026-12-12T13:54',
     en: {

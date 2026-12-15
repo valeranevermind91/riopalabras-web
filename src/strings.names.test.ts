@@ -398,8 +398,8 @@ describe('what the text says about the scheduler is what the scheduler does', ()
   })
 
   it('"How it works", Learn: a card also marks a word that is Rioplatense and a word that means something different here, in both languages, on every card that says it', () => {
-    expect(section(en, 'learn')).toContain('Each card has the word, an example sentence and the translation, and it marks a word that is Rioplatense, or that means something different here.')
-    expect(section(ru, 'learn')).toContain('На карточке слово, пример предложения и перевод; если слово местное или здесь значит другое, карточка это показывает.')
+    expect(section(en, 'learn')).toContain('The card also marks a word that is Rioplatense, or that means something different here.')
+    expect(section(ru, 'learn')).toContain('Если слово местное или здесь значит другое, карточка это показывает.')
     expect(en.rio.pill).toBe('Rioplatense')
     expect(ru.rio.pill).toBe('риоплатское')
     expect([en.rio.meaningShift, ru.rio.meaningShift]).toEqual(['A different meaning in this region', 'В этом регионе другое значение'])

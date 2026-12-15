@@ -536,11 +536,20 @@ button.wotd:focus-visible {
   flex: 1 1 auto;
 }
 
+/* The highlight takes no room in the line: its side padding is given back as margin, so a sentence is spaced as it is written («¿cuánto sale», «a casa.»). It is painted
+   behind the sentence's text (the sentence is its own stacking context), so what it reaches over, the «¿» or «¡» before it, stays whole. */
 mark {
-  padding: 1px 4px;
+  margin: 0 -2px;
+  padding: 1px 2px;
   border-radius: 4px;
   background: var(--hl-bg);
   color: var(--hl-text);
+}
+
+.wc-sentence mark,
+.cz-sentence mark {
+  position: relative;
+  z-index: -1;
 }
 
 .wc-divider {
@@ -1472,6 +1481,7 @@ mark {
 }
 
 .wc-sentence {
+  isolation: isolate; /* for the highlight painted behind its text */
   margin: 0;
   color: var(--text-2);
   font-size: 17px;
@@ -1483,6 +1493,98 @@ mark {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+/* Learn, the first card of a batch: what this pass through the words is, in a slim line above the progress. */
+.learn-stage {
+  margin: 0 0 var(--block-gap);
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--teal-soft);
+  color: var(--teal-on-soft-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* "Guess the translation first": the question stands where the answer will, a few lines high; the whole card takes the tap, the room under it too. */
+.wc-guess {
+  position: sticky; /* on a card too short for its content the question stays in sight at the bottom */
+  bottom: 0;
+  display: grid;
+  flex: none;
+  min-height: 76px;
+  place-content: center;
+  gap: 6px;
+  padding: 16px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+}
+
+.wc-guess strong {
+  color: var(--teal);
+  font-size: 15px;
+}
+
+.wc-guess:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.word-card.is-concealed {
+  cursor: pointer;
+}
+
+.word-card.is-opening :is(.wc-relation, .wc-translation, .wc-translations, .wc-note) {
+  animation: wc-open 220ms ease-out both;
+}
+
+/* A short screen (a small phone, or Telegram's own bar taking its share): Learn's card is set tighter, so that the word, the sentence and the question fit on it together. */
+@media (max-height: 790px) {
+  .swipe-area .word-card {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .swipe-area .wc-headword {
+    font-size: 32px;
+  }
+
+  .swipe-area .wc-sentence {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .swipe-area .wc-guess {
+    min-height: 52px;
+    gap: 2px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .swipe-area .wc-guess strong {
+    font-size: 14px;
+  }
+}
+
+@keyframes wc-open {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-card.is-opening :is(.wc-relation, .wc-translation, .wc-translations, .wc-note) {
+    animation: none;
+  }
 }
 
 /* ---- Review ---- */
@@ -1872,6 +1974,7 @@ mark {
 }
 
 .cz-sentence {
+  isolation: isolate; /* for the highlight painted behind its text */
   margin: 0;
   font-size: 19px;
   line-height: 1.7;

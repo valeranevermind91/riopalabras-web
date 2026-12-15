@@ -60,6 +60,11 @@ export const SHOW_TRANSCRIPTION_KEY = 'show_transcription'
 /** The switch in Settings: both ways write the key (an explicit true is as good as the default, and a Flutter app reading the blob sees a plain boolean). */
 export const showTranscriptionPatch = (on: boolean): SettingsPatch => ({ [SHOW_TRANSCRIPTION_KEY]: on })
 
+/** The key in the settings blob for Learn's hidden translation. Absent means on. */
+export const GUESS_FIRST_KEY = 'guess_first'
+
+export const guessFirstPatch = (on: boolean): SettingsPatch => ({ [GUESS_FIRST_KEY]: on })
+
 /** One step on the daily goal; false when it is already at the end of the range. */
 export function stepDailyLimit(delta: 1 | -1, deps: SettingsDeps): boolean {
   const patch = dailyLimitPatch(deps.getSettings().dailyNewWordLimit, delta)

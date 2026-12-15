@@ -133,7 +133,7 @@ describe.skipIf(!CHROME)('Settings in a browser', () => {
     expect(heights.length).toBeGreaterThanOrEqual(8)
     for (const h of heights) expect(h).toBeGreaterThanOrEqual(48)
     // the switches: exactly one <label> each, with its text
-    expect(await page.$$eval('input.switch', (els) => els.map((e) => (e as HTMLInputElement).labels?.length === 1 ? (e as HTMLInputElement).labels![0].textContent : null))).toEqual(['Russian', 'English', 'Reminders'])
+    expect(await page.$$eval('input.switch', (els) => els.map((e) => (e as HTMLInputElement).labels?.length === 1 ? (e as HTMLInputElement).labels![0].textContent : null))).toEqual(['Russian', 'English', 'Guess the translation first', 'Reminders'])
     // the stepper: named buttons and a value tied to the "Daily goal" label
     expect(await page.$$eval('.stepper-btn', (els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(['Decrease the daily goal', 'Increase the daily goal'])
     expect(await page.$eval('output.stepper-value', (e) => document.getElementById(e.getAttribute('aria-labelledby')!)?.textContent)).toBe('Daily goal')

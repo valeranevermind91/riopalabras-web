@@ -169,8 +169,11 @@ export interface FinishDeps {
 }
 
 export interface BatchKeeper {
-  /** The person has reached the card at `index` of the batch as it is now: that word is counted as learned, if it was not already. */
-  reach: (batch: LearnBatch, index: number) => void
+  /**
+   * The person has reached the card at `index` of the batch as it is now: that word is counted as learned, if it was not already. With `counts` false (its translation
+   * is still hidden) the card is in front but its word is not counted yet; the rest is settled all the same (a hidden word is taken back, the word left behind is logged).
+   */
+  reach: (batch: LearnBatch, index: number, counts?: boolean) => void
   /** "Finish batch": every word of the batch is counted (those reached already are), and the ticket of the batch's last write is returned. A second call returns the same one. */
   finish: (batch: LearnBatch) => QueueTicket
   /** The words counted so far, by key. */
@@ -253,10 +256,10 @@ export function createBatchKeeper(deps: FinishDeps): BatchKeeper {
   }
 
   return {
-    reach(batch, index) {
+    reach(batch, index, counts = true) {
       const word = batch.words[index]
       if (!word || finished) return
-      seen.add(wordKey(word.esWord))
+      if (counts) seen.add(wordKey(word.esWord))
       settle(batch, wordKey(word.esWord))
     },
     finish(batch) {

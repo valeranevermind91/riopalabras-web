@@ -80,6 +80,6 @@ describe('What\'s new', () => {
   })
 
   it('is still there, after the newer entries (the two buttons after Again, the Russian button names, the rating buttons, a word by voice, the order of the Words list, phrases)', () => {
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 8)).toEqual(['two-buttons-after-again', 'russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies', 'quick-word', 'words-recent', 'phrases'])
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 9)).toEqual(['guess-first', 'two-buttons-after-again', 'russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies', 'quick-word', 'words-recent', 'phrases'])
   })
 })

@@ -55,6 +55,7 @@ export function parseSettings(blob: Record<string, unknown> | null): UserSetting
     hintsSeen: parseHintsSeen(raw[HINTS_SEEN_KEY]),
     topicMix: parseTopicMix(raw[TOPIC_MIX_KEY]),
     showTranscription: bool(raw.show_transcription, true),
+    guessFirst: bool(raw.guess_first, true),
     debugUnlocked: raw.debug_unlocked === true,
     raw,
   }

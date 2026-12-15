@@ -91,6 +91,35 @@ describe.skipIf(!CHROME)('phrases on the cards, in Matching and in the Words lis
     }
   })
 
+  describe('the highlighted span', () => {
+    it('takes no room in the line, so an opening «¿» stays against its phrase, and it is painted behind the text, so the mark before it stays whole', async () => {
+      const page = await open('genderHarness.html?phrases=1', 360)
+      await page.waitForSelector('.case-learn .wc-sentence mark')
+      await page.evaluate(() => document.fonts.ready)
+      const seen = await page.$$eval('.case-learn .wc-sentence mark', (marks) =>
+        marks.flatMap((mark) => {
+          const before = mark.previousSibling as Text | null
+          if (!before || !/[¿¡]$/.test(before.data)) return []
+          const at = (node: Text, i: number) => {
+            const range = document.createRange()
+            range.setStart(node, i)
+            range.setEnd(node, i + 1)
+            return range.getBoundingClientRect()
+          }
+          const sign = at(before, before.length - 1)
+          const first = at(mark.firstChild as Text, 0)
+          return [{ gap: first.left - sign.right, sameLine: Math.abs(first.top - sign.top) < 3, behind: getComputedStyle(mark).zIndex === '-1' && getComputedStyle(mark.parentElement!).isolation === 'isolate' }]
+        }),
+      )
+      expect(seen.length).toBeGreaterThan(0)
+      for (const s of seen) {
+        expect(Math.abs(s.gap)).toBeLessThan(0.5)
+        expect(s).toMatchObject({ sameLine: true, behind: true })
+      }
+      await page.close()
+    }, 60_000)
+  })
+
   describe('Matching', () => {
     for (const width of [320, 360]) {
       for (const [name, at] of [

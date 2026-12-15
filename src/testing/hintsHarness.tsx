@@ -73,6 +73,7 @@ export function Harness({ start }: { start: readonly Word[] }) {
     parseSettings({
       ui_language: params.get('lang') ?? 'ru',
       daily_new_word_limit: Number(params.get('goal') ?? 5),
+      guess_first: params.get('guess') === '1',
       ...(seen.length > 0 ? { hints_seen: seen } : {}),
       ...(userKind === 'returning' ? { streak_count: 6, streak_last_activity_date: localYesterdayKey(new Date()) } : {}),
     }),

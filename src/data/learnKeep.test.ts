@@ -348,3 +348,17 @@ describe('coming back after leaving part-way', () => {
     }
   })
 })
+
+describe('a card in front whose translation is still hidden', () => {
+  it('is not counted; it counts once opened, and the word behind a closed card stays counted', () => {
+    const s = sitting()
+    s.keeper.reach(s.batch(), 0, false)
+    expect(learnedToday(s.settings(), NOW)).toBe(0)
+    expect(s.batches).toHaveLength(0)
+    s.keeper.reach(s.batch(), 0, true)
+    expect(learnedToday(s.settings(), NOW)).toBe(1)
+    s.keeper.reach(s.batch(), 1, false)
+    expect(learnedToday(s.settings(), NOW)).toBe(1)
+    expect([...s.keeper.kept()]).toHaveLength(1)
+  })
+})

@@ -99,6 +99,31 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
   const phase = words.length === 0 ? 'done' : learnPhase(ticket)
   const reading = phase === 'reading'
 
+  // "Guess the translation first": the cards opened in this batch (by word, so going back finds them open), and the one just opened, which fades its answer in.
+  // A card that is still closed cannot be left forwards, and its word is not counted: the person has not seen what it means.
+  const guessing = data.settings.guessFirst
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
+  const [opening, setOpening] = useState<string | null>(null)
+  const isOpen = (word: Word) => !guessing || opened.has(wordKey(word.esWord))
+  const open = Boolean(words[index]) && isOpen(words[index])
+  const cardArea = useRef<HTMLDivElement>(null)
+  const reveal = () => {
+    if (!reading || reporting || !words[index] || open) return
+    haptic('select')
+    const key = wordKey(words[index].esWord)
+    setOpened((keys) => new Set(keys).add(key))
+    setOpening(key)
+  }
+  // On a long card the word's translation lands below the fold: the card moves up just enough to show it.
+  useEffect(() => {
+    if (!opening) return
+    const card = cardArea.current?.querySelector<HTMLElement>('.word-card.is-opening')
+    const answer = card?.querySelector<HTMLElement>('.wc-translations')
+    if (!card || !answer) return
+    const hidden = answer.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom
+    if (hidden > 0) card.scrollBy({ top: hidden + 16, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [opening])
+
   const lastPhase = useRef(phase)
   useEffect(() => {
     if (lastPhase.current === phase) return
@@ -122,10 +147,11 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
 
   const go = (delta: 1 | -1, plan?: ExitPlan) => {
     const next = index + delta
-    if (!reading || reporting || next < 0 || next > lastIndex) return // with the form open the arrow keys belong to its text box, not to the cards behind it
+    if (!reading || reporting || next < 0 || next > lastIndex || (delta > 0 && !open)) return // with the form open the arrow keys belong to its text box, not to the cards behind it
     setDirection(delta > 0 ? 'next' : 'prev')
     setArrival(plan ? arrivalOf(plan) : null)
     setIndex(next)
+    setOpening(null)
     haptic('select')
   }
 
@@ -148,7 +174,7 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
   const clearLeaving = useCallback(() => setLeaving(null), [])
   const commit = (delta: 1 | -1, plan: ExitPlan) => {
     const next = index + delta
-    if (!reading || next < 0 || next > lastIndex) return
+    if (!reading || next < 0 || next > lastIndex || (delta > 0 && !open)) return
     setLeaving({ id: ++leaveCount.current, index, plan })
     go(delta, plan)
   }
@@ -156,7 +182,8 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
   const swipe = useSwipe({
     onNext: (plan) => commit(1, plan),
     onPrevious: (plan) => commit(-1, plan),
-    canNext: index < lastIndex,
+    onTap: reveal,
+    canNext: index < lastIndex && open,
     canPrevious: index > 0,
     enabled: reading && reporting === null,
   })
@@ -180,14 +207,15 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
   // from the place it stood. The furthest card of the day goes to the day's row: it is what tells someone who left at card 8 from someone who never opened Learn.
   useEffect(() => {
     if (!reading || !words[index]) return
-    theKeeper().reach(batch, index)
+    theKeeper().reach(batch, index, open)
     funnel?.hit('learn_first_card')
     metrics?.noteLearnCardsSeen?.(index + 1)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the card in front (index in this batch) is what it runs for; the keeper and the metrics recorder are stable for the screen's life
-  }, [reading, index, batch])
+  }, [reading, index, batch, open])
 
   // "Finish batch": what is left to count is counted (nothing, when every card was reached) and the screen is done; nothing here awaits the network.
   const finish = () => {
+    if (!open) return
     haptic('tap')
     setUndoOffer(null)
     setTicket(theKeeper().finish(batch))
@@ -221,6 +249,8 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
     keeper.current = null
     setSessionId(reviewLog?.startSession() ?? null)
     setTicket(null)
+    setOpened(new Set())
+    setOpening(null)
     setIndex(0)
     setDirection('next')
     setArrival(null)
@@ -293,6 +323,9 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
       <main className="screen fill" hidden={reporting !== null}>
         <ScreenHeader title={strings.learn.title} onBack={onBack} />
 
+        {/* the first card of a batch; it gives way to the undo bar and the placement suggestion, which with it would squeeze the card on a narrow phone */}
+        {index === 0 && undoOffer === null && !(onPlacement && suggestsPlacement(batch)) && <p className="learn-stage">{strings.learn.stageOne}</p>}
+
         <div className="learn-progress">
           <span>{strings.learn.wordNofM(index + 1, words.length)}</span>
           <div className="bar" role="progressbar" aria-valuemin={1} aria-valuemax={words.length} aria-valuenow={index + 1}>
@@ -300,7 +333,7 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
           </div>
         </div>
 
-        <div className="swipe-area" {...swipe.handlers}>
+        <div className="swipe-area" ref={cardArea} {...swipe.handlers}>
           <div className="swipe-stage">
             <div className="swipe-layer" style={swipe.layerStyle}>
               <div
@@ -308,12 +341,12 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
                 className={arrival ? 'card-enter card-arrive' : `card-enter card-enter-${direction}`}
                 style={arrival ? ({ '--arrive-from': `${arrival.from}px`, '--arrive-ms': `${arrival.duration}ms` } as CSSProperties) : undefined}
               >
-                <WordCard word={words[index]} settings={data.settings} />
+                <WordCard word={words[index]} settings={data.settings} concealed={open ? undefined : { onReveal: reveal }} opening={opening === wordKey(words[index].esWord)} />
               </div>
             </div>
             {leaving && (
               <SwipeGhost key={leaving.id} plan={leaving.plan} onDone={clearLeaving}>
-                <WordCard word={words[leaving.index]} settings={data.settings} />
+                <WordCard word={words[leaving.index]} settings={data.settings} concealed={isOpen(words[leaving.index]) ? undefined : { onReveal: () => {} }} />
               </SwipeGhost>
             )}
           </div>
@@ -359,15 +392,16 @@ export function LearnScreen({ data, queue, metrics, reminders, reviewLog, sendRe
           <button type="button" className="btn btn-icon" aria-label={strings.learn.previous} disabled={!reading || index === 0} onClick={() => go(-1)}>
             ‹
           </button>
-          <span className={firstBatch ? 'hint hint-first' : 'hint'}>{strings.learn.swipeHint}</span>
-          <button type="button" className="btn btn-icon" aria-label={strings.learn.next} disabled={!reading || onLastCard} onClick={() => go(1)}>
+          {/* guessing: when a word counts is said on the first card of a batch only; the line keeps its place so that the arrows stay where they are */}
+          <span className={firstBatch ? 'hint hint-first' : 'hint'}>{!guessing ? strings.learn.swipeHint : index === 0 ? strings.learn.guessHint : ''}</span>
+          <button type="button" className="btn btn-icon" aria-label={strings.learn.next} disabled={!reading || onLastCard || !open} onClick={() => go(1)}>
             ›
           </button>
         </div>
 
         {onLastCard && (
           <div className="learn-finish">
-            <button type="button" className="btn btn-primary" onClick={finish}>
+            <button type="button" className="btn btn-primary" disabled={!open} onClick={finish}>
               {strings.learn.finishBatch}
             </button>
           </div>
