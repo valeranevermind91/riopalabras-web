@@ -90,7 +90,9 @@ const SHAPES: Record<string, { sentence: (word: string) => string; ru?: string; 
     en: 'long-time acquaintance, an old friend you have not seen for a long time',
   },
 }
-const shape = SHAPES[SHAPE] ?? SHAPES.one
+// sentence=...{w}... ru=... en=...: a card of exactly this text ({w} is where the blanked word goes), for the real longest examples (src/lib/clozeLong.browser.test.ts).
+const OWN = params.get('sentence')
+const shape = OWN ? { sentence: (w: string) => OWN.replace('{w}', w), ru: params.get('ru') ?? undefined, en: params.get('en') ?? undefined } : (SHAPES[SHAPE] ?? SHAPES.one)
 const WORDS: readonly Word[] = [
   // learned and due, with an example the Cloze can blank and a translation each: Review, Matching and Cloze all use these
   ...Array.from({ length: LEARNED }, (_, i) =>

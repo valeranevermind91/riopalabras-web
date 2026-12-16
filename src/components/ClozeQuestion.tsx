@@ -35,13 +35,16 @@ type Answer = { kind: ClozeKind | 'gaveUp'; outcome: ClozeOutcome }
 export function ClozeQuestion({ item, settings, keyboardInset = 0, onAnswered, onChecked }: ClozeQuestionProps) {
   const t = strings.practice
   const dock = useRef<HTMLFormElement>(null)
+  const top = useRef<HTMLElement>(null)
+  const field = useRef<HTMLInputElement>(null)
   const [typed, setTyped] = useState('')
   const [hintShown, setHintShown] = useState(false)
   const [answer, setAnswer] = useState<Answer | null>(null)
   // While the answer field is in use, the field, Hint, Reveal and Check/Continue must all be in the part of the page that can be seen, whether the keyboard
-  // is drawn over the page (the screen then pads for it) or the page itself shrinks for it: the dock is scrolled up to just above the keyboard. It runs for
-  // each new question too, since the keyboard stays up between them, and again when the visible part changes.
-  useKeepInView(dock, keyboardInset, answer)
+  // is drawn over the page (the screen then pads for it) or the page itself shrinks for it: the dock is scrolled up to just above the keyboard, but never so far
+  // that the top of the card (the sentence) is lost off the top while the answer field still fits (see scrollDeltaToFit). It runs for each new question too, since the keyboard stays
+  // up between them, and again when the visible part changes; and puts the page back where it was when the keyboard goes.
+  useKeepInView(dock, keyboardInset, answer, { top, field })
   const sent = useRef(false)
   const { sentence, spans, target } = item.target
   const cue = clozeCueLines(item.word, settings)
@@ -69,7 +72,7 @@ export function ClozeQuestion({ item, settings, keyboardInset = 0, onAnswered, o
   const lemma = answer && (answer.kind === 'gaveUp' || answer.kind === 'wrong') ? lemmaOfForm(item.word, target) : null
 
   return (
-    <section className="cz-card">
+    <section ref={top} className="cz-card">
       <div className="cz-top">
         {/* The blank is a fixed-width rule: it never reflects the length of the answer. aria-label carries the plain-text blank for screen readers. */}
         <p className="cz-sentence" aria-label={answer ? undefined : blankSentence(sentence, spans, CLOZE_BLANK)}>
@@ -107,6 +110,7 @@ export function ClozeQuestion({ item, settings, keyboardInset = 0, onAnswered, o
         }}
       >
         <input
+          ref={field}
           className="cz-input"
           type="text"
           value={typed}

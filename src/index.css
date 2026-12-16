@@ -2150,6 +2150,70 @@ mark {
   min-height: 54px;
 }
 
+/*
+ * A short visible part (the on-screen keyboard up, a phone on its side): useKeyboardInset sets data-short-view on <html> while what can be seen is shorter than
+ * SHORT_VIEW_PX, however the phone made room for the keyboard. The card is set tighter so that the sentence, its translation, the field and the buttons all fit
+ * above the keyboard on a 640 px phone, with the longest sentences and glosses. Nothing here has a height of its own: the card still grows with its text, and the
+ * page scrolls when even this is not enough.
+ */
+:root[data-short-view] .cz-screen {
+  padding-top: 8px;
+  padding-bottom: calc(16px + var(--keyboard-inset, 0px));
+}
+
+:root[data-short-view] .cz-card {
+  gap: 4px;
+  padding: 10px 14px;
+}
+
+:root[data-short-view] .cz-sentence {
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+:root[data-short-view] .cz-cue {
+  gap: 0 6px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+:root[data-short-view] .cz-cue-pill {
+  line-height: 1.3;
+}
+
+:root[data-short-view] .cz-hint {
+  height: 20px;
+  line-height: 20px;
+}
+
+:root[data-short-view] .cz-lemma {
+  min-height: 20px;
+  line-height: 20px;
+}
+
+:root[data-short-view] .cz-dock,
+:root[data-short-view] .cz-secondary {
+  gap: 6px;
+}
+
+:root[data-short-view] .cz-input {
+  padding: 7px 12px;
+  font-size: 18px;
+}
+
+:root[data-short-view] .cz-secondary .btn {
+  min-height: 40px;
+}
+
+:root[data-short-view] .cz-feedback {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+:root[data-short-view] .cz-dock > .btn-primary {
+  min-height: 44px;
+}
+
 .cz-results {
   margin: 20px 0 0;
   padding: 0;

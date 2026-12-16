@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { onTelegramViewportStable, type TelegramWebApp } from './telegram'
+import { onTelegramViewportChange, onTelegramViewportStable, type TelegramWebApp } from './telegram'
 
 // viewportChanged is Telegram's "the visible part of the Mini App changed": it comes many times while a gesture or an animation is going (isStateStable false) and once more
 // when it has settled (true). Only the settled one is of use to the code that puts the client's colours back.
@@ -40,5 +40,27 @@ describe('onTelegramViewportStable', () => {
     expect(onTelegramViewportStable(() => {}, throwing)()).toBeUndefined()
     const throwingOff = { onEvent: () => {}, offEvent: () => { throw new Error('boom') } } as unknown as TelegramWebApp
     expect(() => onTelegramViewportStable(() => {}, throwingOff)()).not.toThrow()
+  })
+})
+
+describe('onTelegramViewportChange', () => {
+  it('calls back on every viewportChanged, the ones during an animation too (a screen laying itself out for the keyboard wants each)', () => {
+    const w = webApp()
+    const cb = vi.fn()
+    onTelegramViewportChange(cb, w.app)
+    w.handlers[0]({ isStateStable: false })
+    w.handlers[0]({ isStateStable: true })
+    w.handlers[0]()
+    expect(cb).toHaveBeenCalledTimes(3)
+  })
+
+  it('unsubscribes the handler it subscribed, and is a no-op where there are no events or subscribing throws', () => {
+    const w = webApp()
+    const off = onTelegramViewportChange(vi.fn(), w.app)
+    off()
+    expect(w.raw.offEvent).toHaveBeenCalledWith('viewportChanged', w.handlers[0] ?? expect.any(Function))
+    expect(() => onTelegramViewportChange(vi.fn(), {} as TelegramWebApp)()).not.toThrow()
+    const throwing = { onEvent: () => { throw new Error('old client') } } as unknown as TelegramWebApp
+    expect(() => onTelegramViewportChange(vi.fn(), throwing)()).not.toThrow()
   })
 })

@@ -201,6 +201,28 @@ export function onTelegramActivated(callback: () => void, webApp: TelegramWebApp
 }
 
 /**
+ * Calls `callback` on every viewportChanged from Telegram, the ones in the middle of an animation too (isStateStable false) and the settled one: for a screen that
+ * lays itself out by the visible height (the keyboard going up or down) and would rather be a frame early than a second late. Returns the unsubscribe; a no-op
+ * where there are no events (the dev mock).
+ */
+export function onTelegramViewportChange(callback: () => void, webApp: TelegramWebApp = getWebApp().webApp): () => void {
+  if (!webApp.onEvent) return () => {}
+  const handler = () => callback()
+  try {
+    webApp.onEvent('viewportChanged', handler)
+  } catch {
+    return () => {}
+  }
+  return () => {
+    try {
+      webApp.offEvent?.('viewportChanged', handler)
+    } catch {
+      // already gone
+    }
+  }
+}
+
+/**
  * Calls `callback` each time Telegram has finished resizing the Mini App (viewportChanged with isStateStable true: not while a drag or an animation is still going).
  * Returns the unsubscribe; a no-op where there are no events (the dev mock).
  */
