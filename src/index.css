@@ -4945,3 +4945,45 @@ mark {
   font-size: 12.5px;
   line-height: 1.35;
 }
+
+/* TEMPORARY (src/components/LayoutProbe.tsx): the Debug box on the Cloze screen and the outlines that show where the card, sentence, translation and buttons are. Outlines change no layout. */
+.layout-probe {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  padding: 2px 4px;
+  background: var(--text);
+  color: var(--page);
+  opacity: 0.9;
+  font: 9px/1.25 ui-monospace, monospace;
+  pointer-events: none;
+}
+
+.layout-probe pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.layout-probe-move {
+  float: right;
+  pointer-events: auto;
+  font: inherit;
+}
+
+:root[data-layout-probe] .cz-card {
+  outline: 2px solid var(--bad);
+}
+
+:root[data-layout-probe] .cz-sentence {
+  outline: 1px solid var(--teal);
+}
+
+:root[data-layout-probe] .cz-cue {
+  outline: 2px solid var(--ok-text);
+}
+
+:root[data-layout-probe] .cz-dock {
+  outline: 1px solid var(--lav);
+}

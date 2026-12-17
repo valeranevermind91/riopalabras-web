@@ -21,6 +21,7 @@ import {
 import type { UserData } from '../data/useUserData'
 import type { WriteQueue } from '../data/writeQueue'
 import { useCardTimer } from '../lib/cardTimer'
+import { LayoutProbe } from '../components/LayoutProbe'
 import { useKeyboardInset } from '../lib/useKeyboardInset'
 import { wordKey } from '../data/words'
 import { haptic } from '../lib/telegram'
@@ -37,9 +38,11 @@ interface ClozeScreenProps {
   onBack?: () => void
   /** Only these words (their wordKeys), for the questions and for "New session": Home's practice on the words learned today. Without it, every word that can be used. */
   scope?: ReadonlySet<string>
+  /** TEMPORARY: shows the layout probe (a Debug box of heights). App passes it for an account that has unlocked Debug. */
+  probe?: boolean
 }
 
-export function ClozeScreen({ data, queue, metrics, reviewLog, onHome, onBack, scope }: ClozeScreenProps) {
+export function ClozeScreen({ data, queue, metrics, reviewLog, onHome, onBack, scope, probe = false }: ClozeScreenProps) {
   const t = strings.practice
   const words = useMemo(() => (scope ? data.words.filter((w) => scope.has(wordKey(w.esWord))) : data.words), [data.words, scope])
   const [session, setSession] = useState<readonly ClozeItem[] | null>(() => buildClozeSession(words))
@@ -141,6 +144,7 @@ export function ClozeScreen({ data, queue, metrics, reviewLog, onHome, onBack, s
         <div className="bar-fill" style={{ width: `${((index + 1) / session.length) * 100}%` }} />
       </div>
       <p className="cz-instruction">{t.clozeHint}</p>
+      {probe && <LayoutProbe />}
       <ClozeQuestion key={`${index}-${session[index].headword}`} item={session[index]} settings={data.settings} keyboardInset={keyboardInset} onAnswered={answered} onChecked={() => (answeredIn.current = timer.stop())} />
     </main>
   )

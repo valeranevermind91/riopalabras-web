@@ -161,7 +161,7 @@ export function Harness() {
     )
   }
   if (screen === 'matching') return <MatchingScreen {...common} />
-  if (screen === 'cloze') return <ClozeScreen {...common} />
+  if (screen === 'cloze') return <ClozeScreen {...common} probe={params.get('probe') === '1'} />
   return <ReviewScreen {...common} onLearn={() => {}} />
 }
 

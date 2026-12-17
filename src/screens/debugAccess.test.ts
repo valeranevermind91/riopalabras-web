@@ -46,6 +46,14 @@ describe('Debug depends on the account\'s own setting and on nothing else', () =
     expect(settings({ debug_unlocked: true })).toContain('settings-debug')
   })
 
+  it('the layout probe on the Cloze screen (temporary) is drawn only for an account that has unlocked Debug', () => {
+    const app = readFileSync('src/App.tsx', 'utf8')
+    expect(app).toMatch(/<ClozeScreen [\s\S]*?probe=\{debugUnlocked\} \/>/)
+    const cloze = readFileSync('src/screens/Cloze.tsx', 'utf8')
+    expect(cloze).toMatch(/probe = false/)
+    expect(cloze).toMatch(/\{probe && <LayoutProbe \/>\}/)
+  })
+
   it('SettingsScreen takes no "allowed" flag from outside any more, and App decides from the setting alone', () => {
     const source = readFileSync('src/screens/Settings.tsx', 'utf8')
     expect(source).not.toMatch(/debugAllowed/)

@@ -619,7 +619,7 @@ function App() {
   }
 
   if (screen === 'cloze' && readyData && queue) {
-    return <ClozeScreen data={readyData} queue={queue} metrics={metrics} reviewLog={reviewLog} onHome={() => void go('home')} onBack={inPageBack} scope={todayScope ?? undefined} />
+    return <ClozeScreen data={readyData} queue={queue} metrics={metrics} reviewLog={reviewLog} onHome={() => void go('home')} onBack={inPageBack} scope={todayScope ?? undefined} probe={debugUnlocked} />
   }
 
   // Between the intro and the first lesson (see `startFirstLesson` below).

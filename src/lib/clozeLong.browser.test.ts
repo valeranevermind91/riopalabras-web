@@ -87,7 +87,7 @@ describe.skipIf(!CHROME)('the longest Cloze cards, keyboard up and down', () => 
   const settled = (page: Page) => page.evaluate(() => new Promise((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(resolve)), 120)))
 
   /** A phone, with a stand-in visual viewport installed before the page loads when the keyboard is to be drawn over the page. */
-  async function open(card: Card, phone: Phone, overlay: boolean, telegram = false) {
+  async function open(card: Card, phone: Phone, overlay: boolean, telegram = false, extra: Record<string, string> = {}) {
     const page = await (await browser.createBrowserContext()).newPage()
     await page.emulateTimezone('America/Montevideo')
     await page.setViewport({ width: phone.width, height: phone.height, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
@@ -131,7 +131,7 @@ describe.skipIf(!CHROME)('the longest Cloze cards, keyboard up and down', () => 
       overlay,
       telegram,
     )
-    const query = new URLSearchParams({ screen: 'cloze', learned: '12', sentence: card.sentence, ru: card.ru, en: card.en })
+    const query = new URLSearchParams({ screen: 'cloze', learned: '12', sentence: card.sentence, ru: card.ru, en: card.en, ...extra })
     await page.goto(`${base}/src/testing/logHarness.html?${query}`, { waitUntil: 'networkidle0' })
     await page.waitForSelector('.cz-dock')
     return page
@@ -245,6 +245,28 @@ describe.skipIf(!CHROME)('the longest Cloze cards, keyboard up and down', () => 
     expect(after.shortView).toBe(false)
     expect(after.scrollY).toBe(closed.scrollY)
     expect(after.card).toEqual(closed.card)
+    await page.close()
+  }, 60_000)
+
+  it('the layout probe (TEMPORARY, Debug only) is not there unless asked for, and when it is there it moves nothing and names the numbers that decide the height', async () => {
+    const card = cards[0]
+    const phone = PHONES[0]
+    const plain = await open(card, phone, false)
+    expect(await plain.$('.layout-probe')).toBeNull()
+    const without = await rects(plain)
+    await plain.close()
+
+    const page = await open(card, phone, false, false, { probe: '1' })
+    await page.waitForSelector('.layout-probe pre')
+    const text = await page.$eval('.layout-probe pre', (e) => e.textContent ?? '')
+    for (const part of ['win ', 'vv h ', 'tg ', 'tg css view', 'doc client', 'body scroll', 'card ', 'sentence ', 'cue ', 'cue lines', 'dock ', 'ancestors that can cut']) expect(text).toContain(part)
+    expect(text).toMatch(/win 360x640 /)
+    const withProbe = await rects(page)
+    expect(withProbe.card).toEqual(without.card) // outlines and a fixed box: nothing is moved
+    expect(withProbe.cue).toEqual(without.cue)
+    expect(withProbe.pageHeight).toBe(without.pageHeight)
+    await keyboardUp(page, phone, false)
+    await page.waitForFunction(() => /win 360x350 /.test(document.querySelector('.layout-probe pre')?.textContent ?? ''), { timeout: 5000 }) // it follows the window
     await page.close()
   }, 60_000)
 })
