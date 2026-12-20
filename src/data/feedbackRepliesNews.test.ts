@@ -12,9 +12,9 @@ describe('What\'s new: replies to feedback', () => {
 
   it('is dated the day it ships (2 December 2026), and is newer than every entry after it (the two buttons after Again, Russian button names, rating buttons and reminder times entries are the ones newer)', () => {
     expect(entry).toBeDefined()
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 6)).toEqual(['two-buttons-after-again', 'guess-first', 'russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies'])
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 7)).toEqual(['topic-sets', 'two-buttons-after-again', 'guess-first', 'russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies'])
     expect(entry!.at.slice(0, 10)).toBe('2026-12-02')
-    for (const e of WHATS_NEW.slice(5)) expect(entry!.at >= e.at, e.id).toBe(true)
+    for (const e of WHATS_NEW.slice(6)) expect(entry!.at >= e.at, e.id).toBe(true)
   })
 
   it('says, in both languages, that we can now answer in the bot, and that the person can answer back; it names no rule that can change', () => {

@@ -14,6 +14,7 @@ import { homeAdvice, primaryTile, type HomeAdvice } from '../data/advice'
 import { cardsToday, learnedToday, streakCards, streakCountedToday } from '../data/daily'
 import { learnedTodayKeys, tomorrowPreview } from '../data/dayEnd'
 import { WHATS_NEW, hasUnreadNews, type NewsEntry } from '../data/whatsNew'
+import { useNews } from '../lib/useNews'
 import { wordKey } from '../data/words'
 import { waitingStars } from '../data/starred'
 import { TOUR_FLAGS, botCardShown, hintSeenPatch, homeHint, topicsCardShown, type HomeHint } from '../data/hints'
@@ -63,7 +64,8 @@ interface HomeScreenProps {
   onTourEnd?: () => void
 }
 
-export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze, onMatchingToday, onClozeToday, onWords, onTopics, onSettings, botUrl = botLink(import.meta.env.VITE_BOT_USERNAME), news = WHATS_NEW, onOpenWord, queue, metrics, activity = null, now: nowProp, replayTour = false, onTourEnd }: HomeScreenProps) {
+export function HomeScreen({ auth, data, onLearn, onReview, onMatching, onCloze, onMatchingToday, onClozeToday, onWords, onTopics, onSettings, botUrl = botLink(import.meta.env.VITE_BOT_USERNAME), news: allNews = WHATS_NEW, onOpenWord, queue, metrics, activity = null, now: nowProp, replayTour = false, onTourEnd }: HomeScreenProps) {
+  const news = useNews(allNews)
   // The time the counts are taken at: when Home is shown (it remounts on navigation), so "due" and "today" are never stale. A word rated Again is
   // due in ten minutes and the Review count does not hold it until then (Review would not hand it out): so that the number does not stay as it
   // was while Home stays open, the counts are taken again the moment the next such word comes due, and when the app comes back to the foreground

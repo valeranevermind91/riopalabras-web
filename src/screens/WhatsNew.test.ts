@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { parseSettings } from '../data/settings'
 import { createWriteQueue } from '../data/writeQueue'
 import { WHATS_NEW } from '../data/whatsNew'
+import { flagStore } from '../lib/featureFlags'
 import { setLanguage } from '../lib/language'
 import { WhatsNewScreen } from './WhatsNew'
 
@@ -72,7 +73,9 @@ describe("the What's new screen", () => {
     }
   })
 
-  it('the real entries render, each in both languages, with nothing left over from a template', () => {
+  it('the real entries render, each in both languages, with nothing left over from a template (with topic_sets on, which the Topics entry needs)', async () => {
+    flagStore.clear()
+    await flagStore.load('real-entries', async () => new Set(['topic_sets']))
     for (const lang of ['en', 'ru'] as const) {
       setLanguage(lang)
       try {
@@ -84,6 +87,7 @@ describe("the What's new screen", () => {
         setLanguage('en')
       }
     }
+    flagStore.clear()
   })
 
   it('opening it marks the entries seen through the settings writer, once: the effect is guarded, and writes the watermark the module computes', () => {

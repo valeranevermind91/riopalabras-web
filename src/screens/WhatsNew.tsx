@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
+import { useNews } from '../lib/useNews'
 import { WHATS_NEW, currentNews, seenNewsPatch, type NewsEntry } from '../data/whatsNew'
 import { saveSetting } from '../data/settingsActions'
 import type { UserData } from '../data/useUserData'
@@ -23,7 +24,8 @@ const dateOf = (at: string): string => new Date(at).toLocaleDateString(getLangua
  * "What's new": the current entries, newest first, in the person's language. Opening it marks them seen, which is what clears the dot, once (a second visit writes
  * nothing). The entries that were unread when it opened carry a "New" label for as long as it stays open: the watermark is read before the mark is written.
  */
-export function WhatsNewScreen({ data, queue, news = WHATS_NEW, now, onBack }: WhatsNewProps) {
+export function WhatsNewScreen({ data, queue, news: allNews = WHATS_NEW, now, onBack }: WhatsNewProps) {
+  const news = useNews(allNews)
   const t = strings.whatsNew
   const lang = getLanguage()
   const [when] = useState(() => now ?? new Date())

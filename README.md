@@ -86,7 +86,7 @@ A feature ships dark, behind a flag, is switched on for the admin, then for ever
 
 - To use one in the app: add its name to `FEATURE_FLAGS` in `src/data/featureFlags.ts`, ship the flag's row with the feature's SQL (off), and ask `useFlag('name')` from `src/lib/featureFlags.ts`. A flag that is unknown, not yet loaded, or whose request failed is **off**; a feature behind a flag must simply not be there then.
 - To flip one: from the admin's chat with the bot, `/flag name off|admin|all` (and `/flag name tester <Telegram id> on|off|clear`), or one line of SQL (see the end of `sql/feature-flags.sql`). The app sees a flip at its next open.
-- Something visible that appears when a flag goes to `all` is a What's new entry on that day, not on the day it was merged.
+- Something visible that appears when a flag goes to `all` is a What's new entry on that day, not on the day it was merged. The entry can be written ahead of the flip: give it `flag: '<name>'` in `src/data/whatsNew.ts` and it is listed, counted for the dot and marked seen only for a person who has that flag on (`useNews`, `src/lib/useNews.ts`), so it appears the moment the flag does.
 
 ## Topic sets
 
@@ -95,7 +95,7 @@ Behind the `topic_sets` flag. Eleven situations (supermarket, café, health, tra
 - **The content is one static file, `public/topics.json`**, fetched only when the flag is on. It is built by `tools/topics/build-public.mjs` from the owner's reviewed lists and checked by `src/data/topics.test.ts` (every word is a dictionary key; every phrase can be saved as a person's own phrase; no phrase is a dictionary card; the counts are pinned, so changing them is a decision).
 - **A phrase stays only if its meaning is more than the sum of its words** (a fixed collocation, a term, or the standard local way to say it): *hora pico*, *estado de cuenta*, *a punto*. An article plus a plain name (*un cortado*) is a word, not a phrase; a free combination translated word for word (*renovar el contrato*) is dropped.
 - **Adding a word sets its star** (Learn teaches starred words first, at the normal pace). **Adding a phrase saves it as the person's own word** (`addCustomWord`, auto-starred). Nothing new is stored on the server: no SQL, no proxy change.
-- With the flag off nothing is drawn and nothing is fetched. The feature is a What's new entry on the day the flag goes to `all`, not on the day it was merged.
+- With the flag off nothing is drawn and nothing is fetched. The feature's What's new entry (`topic-sets`, flagged `topic_sets`) is in the file already and shows only to people who have the flag on.
 
 ## Tests
 

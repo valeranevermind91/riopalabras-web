@@ -1,5 +1,6 @@
 import type { SettingsPatch, UserSettings } from './types'
 import { localDateKey } from './dates'
+import type { FeatureFlag } from './featureFlags'
 
 // "What's new": the entries a person can read under Settings, with a small dot on the gear until they have. It is not a changelog. An entry is written only for a change a
 // person would want to be told about: a new mode, a change in how the schedule or the streak works, a new thing they can do. The invisible plumbing, the fixes and the
@@ -25,6 +26,8 @@ export interface NewsEntry {
   readonly at: string
   readonly en: NewsText
   readonly ru: NewsText
+  /** Only for a person who has this flag on (see newsFor): an entry for a feature that goes to everyone on the day its flag does, written ahead of that day. Without it the entry is for everyone. */
+  readonly flag?: FeatureFlag
 }
 
 /** The key in the settings blob that remembers the newest entry a person has opened, so the dot follows the person to a new device. It holds an entry's `at`, nothing about when they looked. */
@@ -37,6 +40,19 @@ export const NEWS_EXPIRY_DAYS = 90
 export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
+  {
+    id: 'topic-sets',
+    at: '2026-12-20T15:09',
+    flag: 'topic_sets',
+    en: {
+      title: 'Topics',
+      text: 'Choose which topics matter to you and how many phrases you want: words and phrases from those topics will come up more often. You can set it up on the home screen or in Settings → Topics.',
+    },
+    ru: {
+      title: 'Темы',
+      text: 'Выберите, какие темы вам важны и сколько нужно фраз\u00a0— слова и фразы из этих тем будут попадаться чаще. Настроить можно на главном экране или в Настройках → Темы.',
+    },
+  },
   {
     id: 'two-buttons-after-again',
     at: '2026-12-15T01:10',
@@ -352,6 +368,9 @@ export const WHATS_NEW: readonly NewsEntry[] = [
 ]
 
 /** The entries still shown on `now`: those no older than NEWS_EXPIRY_DAYS (by date, not by the hour). */
+/** The entries this person may see: those with no flag, and those whose flag is on for them. An unknown or not yet loaded flag is off (src/lib/featureFlags.ts), so its entry is not there. */
+export const newsFor = (entries: readonly NewsEntry[], isOn: (flag: FeatureFlag) => boolean): readonly NewsEntry[] => entries.filter((entry) => !entry.flag || isOn(entry.flag))
+
 export function currentNews(now: Date, entries: readonly NewsEntry[] = WHATS_NEW): readonly NewsEntry[] {
   const oldest = localDateKey(new Date(now.getTime() - NEWS_EXPIRY_DAYS * 86_400_000))
   return entries.filter((entry) => entry.at.slice(0, 10) >= oldest)

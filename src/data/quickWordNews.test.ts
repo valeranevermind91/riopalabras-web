@@ -11,9 +11,9 @@ describe('What\'s new: a word by voice', () => {
 
   it('is dated history: it says what the bot now takes, not what the rule is, and is newer than every entry after it (the two buttons after Again, Russian button names, rating buttons, feedback replies and reminder times entries are the ones newer)', () => {
     expect(entry).toBeDefined()
-    expect(WHATS_NEW.map((e) => e.id).slice(0, 7)).toEqual(['two-buttons-after-again', 'guess-first', 'russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies', 'quick-word'])
+    expect(WHATS_NEW.map((e) => e.id).slice(0, 8)).toEqual(['topic-sets', 'two-buttons-after-again', 'guess-first', 'russian-button-names', 'rating-when', 'reminder-times', 'feedback-replies', 'quick-word'])
     expect(entry!.at).toMatch(/^2026-1[12]-\d\dT\d\d:\d\d$/)
-    for (const e of WHATS_NEW.slice(6)) expect(entry!.at >= e.at, e.id).toBe(true)
+    for (const e of WHATS_NEW.slice(7)) expect(entry!.at >= e.at, e.id).toBe(true)
   })
 
   it('is dated the day it ships, 2 December 2026', () => {

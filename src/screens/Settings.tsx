@@ -3,6 +3,7 @@ import { useEffect, type MouseEvent } from 'react'
 import { GoalStepper } from '../components/GoalStepper'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { hintsResetPatch } from '../data/hints'
+import { useNews } from '../lib/useNews'
 import { WHATS_NEW, currentNews, hasUnreadNews, type NewsEntry } from '../data/whatsNew'
 import { SESSIONS_NOTE_FROM, debugUnlockedPatch, guessFirstPatch, isLastLanguage, saveSetting, setLanguage, showTranscriptionPatch, stepDailyLimit } from '../data/settingsActions'
 import type { UserData } from '../data/useUserData'
@@ -126,7 +127,8 @@ function ReminderTimes({ times, disabled, onChange }: { times: string[]; disable
   )
 }
 
-export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO_REMINDERS, scrollToReminders = false, onTakePlacement, onOpenTopics, onOpenAbout, onOpenHow, onOpenWhatsNew, news = WHATS_NEW, now, onRunIntro, onShowHints, onOpenFeedback, feedbackSent = false, botUsername = import.meta.env.VITE_BOT_USERNAME, onBack }: SettingsScreenProps) {
+export function SettingsScreen({ data, queue, theme, onOpenDebug, reminders = NO_REMINDERS, scrollToReminders = false, onTakePlacement, onOpenTopics, onOpenAbout, onOpenHow, onOpenWhatsNew, news: allNews = WHATS_NEW, now, onRunIntro, onShowHints, onOpenFeedback, feedbackSent = false, botUsername = import.meta.env.VITE_BOT_USERNAME, onBack }: SettingsScreenProps) {
+  const news = useNews(allNews)
   const { settings } = data
   const language = useLanguage()
   // Opened from a link to the reminders: the section is brought into view once the screen is there (after App's own "open at the top").
