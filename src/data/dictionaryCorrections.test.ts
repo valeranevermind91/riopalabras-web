@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { findDuplicate } from './customWords'
 import { parseDictionary } from './dictionary'
 import { genderArticle, parseNounGender } from './gender'
-import { headword, highlightTarget } from './headword'
+import { effectiveExample, headword, highlightTarget } from './headword'
 import { clozeTarget, isPracticeWord } from './practice'
 import { headwordRegion, relationFor } from './relation'
 import { searchWords } from './search'
@@ -517,5 +517,23 @@ describe('pos, gloss and example agree', () => {
 
   it('borracho is still taught', () => {
     expect(entry('borracho')).toBeDefined()
+  })
+})
+
+describe('estirar: the example no longer advises stretching before training (word report 5bd7dad8)', () => {
+  // Static stretching is advised after training, not before: a card must not teach disputed advice with the word.
+  const sentence = 'Después de entrenar, estiro bien las piernas.'
+
+  it('is the sentence the card SHOWS, with both translations: no replacement sentence (fallback or overlay) covers it', () => {
+    const rio = parseRioOverlay(JSON.parse(readFileSync('public/rio_overlay.json', 'utf8')))
+    const fallback = parseFallbackExamples(JSON.parse(readFileSync('public/examples_fallback.json', 'utf8')))
+    const shown = effectiveExample(parseDictionary(raw, rio, fallback).find((w) => w.esWord === 'estirar')!)
+    expect(shown).toEqual({ sentence, wordForm: 'estiro', en: 'After training, I stretch my legs well.', ru: 'После тренировки я хорошо растягиваю ноги.', source: 'dictionary' })
+  })
+
+  it('highlights «estiro» and blanks it in Cloze', () => {
+    const { sentence: shown, range } = highlightTarget(word('estirar'))
+    expect(shown.slice(range!.start, range!.end)).toBe('estiro')
+    expect(clozeTarget(word('estirar'))).toMatchObject({ sentence, target: 'estiro' })
   })
 })
