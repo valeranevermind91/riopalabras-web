@@ -87,6 +87,7 @@ A feature ships dark, behind a flag, is switched on for the admin, then for ever
 - To use one in the app: add its name to `FEATURE_FLAGS` in `src/data/featureFlags.ts`, ship the flag's row with the feature's SQL (off), and ask `useFlag('name')` from `src/lib/featureFlags.ts`. A flag that is unknown, not yet loaded, or whose request failed is **off**; a feature behind a flag must simply not be there then.
 - To flip one: from the admin's chat with the bot, `/flag name off|admin|all` (and `/flag name tester <Telegram id> on|off|clear`), or one line of SQL (see the end of `sql/feature-flags.sql`). The app sees a flip at its next open.
 - Something visible that appears when a flag goes to `all` is a What's new entry on that day, not on the day it was merged. The entry can be written ahead of the flip: give it `flag: '<name>'` in `src/data/whatsNew.ts` and it is listed, counted for the dot and marked seen only for a person who has that flag on (`useNews`, `src/lib/useNews.ts`), so it appears the moment the flag does.
+- An entry about something that only one interface language gets is given `language: 'ru'` (or `'en'`) the same way: only a person with the app in that language is shown it.
 
 ## Topic sets
 

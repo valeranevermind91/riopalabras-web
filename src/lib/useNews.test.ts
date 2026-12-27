@@ -30,19 +30,19 @@ describe('newsFor', () => {
   const entries = [entry('plain', '2026-01-02T10:00'), entry('flagged', '2026-01-03T10:00', 'topic_sets')]
 
   it('keeps the entries with no flag, and those whose flag is on', () => {
-    expect(newsFor(entries, () => true).map((e) => e.id)).toEqual(['plain', 'flagged'])
-    expect(newsFor(entries, () => false).map((e) => e.id)).toEqual(['plain'])
-    expect(newsFor(entries, (flag) => flag === 'topic_sets').map((e) => e.id)).toEqual(['plain', 'flagged'])
+    expect(newsFor(entries, () => true, 'en').map((e) => e.id)).toEqual(['plain', 'flagged'])
+    expect(newsFor(entries, () => false, 'en').map((e) => e.id)).toEqual(['plain'])
+    expect(newsFor(entries, (flag) => flag === 'topic_sets', 'en').map((e) => e.id)).toEqual(['plain', 'flagged'])
   })
 })
 
 describe('the Topics entry', () => {
   const topics = WHATS_NEW.find((e) => e.id === 'topic-sets')!
 
-  it('is there, is the newest, and names the topic_sets flag', () => {
+  it('is there, is the newest of the entries for both languages, and names the topic_sets flag', () => {
     expect(topics).toBeDefined()
     expect(topics.flag).toBe('topic_sets')
-    expect(WHATS_NEW[0].id).toBe('topic-sets')
+    expect(WHATS_NEW.filter((e) => !e.language)[0].id).toBe('topic-sets')
   })
 
   it('says what the owner wrote, in both languages (a non-breaking space before the Russian dash)', () => {
@@ -106,7 +106,7 @@ describe('on the real screens, with the real entries', () => {
   })
 
   it('the dot: for someone who has read everything else, the Topics entry makes none while the flag is off, and makes one when it is on (Home\'s gear uses the same list)', async () => {
-    const newest = WHATS_NEW.find((e) => !e.flag)!.at // everything but the Topics entry is read
+    const newest = WHATS_NEW.find((e) => !e.flag && !e.language)!.at // everything an English reader has, but the Topics entry, is read
     const upToDate = { whats_new_seen: newest }
     const settingsFor = (raw: Record<string, unknown>) =>
       renderToStaticMarkup(createElement(SettingsScreen, { data: data(raw), queue, theme: { choice: 'system', set: () => {} }, onOpenDebug: () => {}, onOpenWhatsNew: () => {}, onOpenAbout: () => {}, onOpenHow: () => {}, now: NOW, botUsername: 'riopalabras_bot' }))
@@ -116,15 +116,46 @@ describe('on the real screens, with the real entries', () => {
     await turnOn('topic_sets')
     expect(settingsFor(upToDate)).toContain(unread)
     // what the screen would otherwise do: the same answer from the data function with the entry in and out
-    expect(hasUnreadNews({ whatsNewSeen: newest }, NOW, newsFor(WHATS_NEW, () => false))).toBe(false)
-    expect(hasUnreadNews({ whatsNewSeen: newest }, NOW, newsFor(WHATS_NEW, () => true))).toBe(true)
+    expect(hasUnreadNews({ whatsNewSeen: newest }, NOW, newsFor(WHATS_NEW, () => false, 'en'))).toBe(false)
+    expect(hasUnreadNews({ whatsNewSeen: newest }, NOW, newsFor(WHATS_NEW, () => true, 'en'))).toBe(true)
   })
 
   it('opening What\'s new without the flag marks only what could be seen: the Topics entry stays unread until the flag is on', () => {
-    const newest = WHATS_NEW.find((e) => !e.flag)!.at
-    const without = seenNewsPatch({ whatsNewSeen: null }, NOW, newsFor(WHATS_NEW, () => false))
+    const newest = WHATS_NEW.find((e) => !e.flag && !e.language)!.at
+    const without = seenNewsPatch({ whatsNewSeen: null }, NOW, newsFor(WHATS_NEW, () => false, 'en'))
     expect(without).toEqual({ [NEWS_SEEN_KEY]: newest })
     expect(without?.[NEWS_SEEN_KEY]).not.toBe(WHATS_NEW.find((e) => e.id === 'topic-sets')!.at)
-    expect(seenNewsPatch({ whatsNewSeen: newest }, NOW, newsFor(WHATS_NEW, () => true))).toEqual({ [NEWS_SEEN_KEY]: WHATS_NEW[0].at })
+    expect(seenNewsPatch({ whatsNewSeen: newest }, NOW, newsFor(WHATS_NEW, () => true, 'en'))).toEqual({ [NEWS_SEEN_KEY]: WHATS_NEW.find((e) => e.id === 'topic-sets')!.at })
+  })
+})
+
+describe('the entry about dictionary words without a limit is for the Russian interface only', () => {
+  const data = (raw: Record<string, unknown> = {}) => ({ settings: parseSettings(raw), getSettings: () => parseSettings(raw), applySettings: () => {} }) as never
+  const whatsNew = () => renderToStaticMarkup(createElement(WhatsNewScreen, { data: data(), queue, now: NOW }))
+  const free = WHATS_NEW.find((e) => e.id === 'dictionary-words-free')!
+
+  it('newsFor keeps an entry that names a language only for that language', () => {
+    const one: NewsEntry = { ...entry('ru-only', '2026-01-04T10:00'), language: 'ru' }
+    expect(newsFor([one], () => true, 'ru')).toEqual([one])
+    expect(newsFor([one], () => true, 'en')).toEqual([])
+  })
+
+  it('says what the owner wrote (a non-breaking space before the dash), and is the only entry with a language', () => {
+    expect(free.ru.title).toBe('Слова из словаря\u00a0— без лимита')
+    expect(free.ru.text).toBe('Слова из словаря теперь можно добавлять через бота без ограничений: просто напишите слово по-испански. Лимит 3 в день остался только для перевода с русского и голосовых.')
+    expect(WHATS_NEW.filter((e) => e.language).map((e) => [e.id, e.language])).toEqual([['dictionary-words-free', 'ru']])
+    expect(WHATS_NEW[0]).toBe(free)
+  })
+
+  it('is listed with the app in Russian and not in English', () => {
+    expect(whatsNew()).not.toContain('id="news-dictionary-words-free"')
+    setLanguage('ru')
+    expect(whatsNew()).toContain('id="news-dictionary-words-free"')
+  })
+
+  it('makes no dot for an English reader who has read the rest, and does once the app is in Russian', () => {
+    const read = WHATS_NEW.find((e) => !e.flag && !e.language)!.at
+    expect(hasUnreadNews({ whatsNewSeen: read }, NOW, newsFor(WHATS_NEW, () => false, 'en'))).toBe(false)
+    expect(hasUnreadNews({ whatsNewSeen: read }, NOW, newsFor(WHATS_NEW, () => false, 'ru'))).toBe(true)
   })
 })

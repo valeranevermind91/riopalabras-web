@@ -73,15 +73,16 @@ describe("the What's new screen", () => {
     }
   })
 
-  it('the real entries render, each in both languages, with nothing left over from a template (with topic_sets on, which the Topics entry needs)', async () => {
+  it('the real entries render, each in every language it is for, with nothing left over from a template (with topic_sets on, which the Topics entry needs)', async () => {
     flagStore.clear()
     await flagStore.load('real-entries', async () => new Set(['topic_sets']))
     for (const lang of ['en', 'ru'] as const) {
       setLanguage(lang)
       try {
         const html = render({}, { news: WHATS_NEW, now: new Date(WHATS_NEW[0].at) })
-        expect(ids(html)).toEqual(WHATS_NEW.map((e) => e.id))
-        for (const e of WHATS_NEW) expect(html).toContain(e[lang].title.replace(/"/g, '&quot;').replace(/'/g, '&#x27;'))
+        const mine = WHATS_NEW.filter((e) => !e.language || e.language === lang) // an entry that names a language is listed in that one only
+        expect(ids(html)).toEqual(mine.map((e) => e.id))
+        for (const e of mine) expect(html).toContain(e[lang].title.replace(/"/g, '&quot;').replace(/'/g, '&#x27;'))
         expect(html).not.toMatch(/undefined|\[object|\{\{/)
       } finally {
         setLanguage('en')

@@ -1,6 +1,7 @@
 import type { SettingsPatch, UserSettings } from './types'
 import { localDateKey } from './dates'
 import type { FeatureFlag } from './featureFlags'
+import type { UiLanguage } from '../lib/language'
 
 // "What's new": the entries a person can read under Settings, with a small dot on the gear until they have. It is not a changelog. An entry is written only for a change a
 // person would want to be told about: a new mode, a change in how the schedule or the streak works, a new thing they can do. The invisible plumbing, the fixes and the
@@ -28,6 +29,8 @@ export interface NewsEntry {
   readonly ru: NewsText
   /** Only for a person who has this flag on (see newsFor): an entry for a feature that goes to everyone on the day its flag does, written ahead of that day. Without it the entry is for everyone. */
   readonly flag?: FeatureFlag
+  /** Only for a person whose interface is in this language (see newsFor): a change that reaches that interface alone. Without it the entry is for both. Both texts are written either way. */
+  readonly language?: UiLanguage
 }
 
 /** The key in the settings blob that remembers the newest entry a person has opened, so the dot follows the person to a new device. It holds an entry's `at`, nothing about when they looked. */
@@ -40,6 +43,19 @@ export const NEWS_EXPIRY_DAYS = 90
 export const NEWS_FILE_CAP = 30
 
 export const WHATS_NEW: readonly NewsEntry[] = [
+  {
+    id: 'dictionary-words-free',
+    at: '2026-12-27T13:35',
+    language: 'ru',
+    en: {
+      title: 'Dictionary words without a limit',
+      text: 'With the app in Russian, you can now add dictionary words through the bot without limits: just write the word in Spanish. The limit of 3 a day remains only for translating from Russian and for voice messages.',
+    },
+    ru: {
+      title: 'Слова из словаря\u00a0— без лимита',
+      text: 'Слова из словаря теперь можно добавлять через бота без ограничений: просто напишите слово по-испански. Лимит 3 в день остался только для перевода с русского и голосовых.',
+    },
+  },
   {
     id: 'topic-sets',
     at: '2026-12-20T15:09',
@@ -367,10 +383,14 @@ export const WHATS_NEW: readonly NewsEntry[] = [
   },
 ]
 
-/** The entries still shown on `now`: those no older than NEWS_EXPIRY_DAYS (by date, not by the hour). */
-/** The entries this person may see: those with no flag, and those whose flag is on for them. An unknown or not yet loaded flag is off (src/lib/featureFlags.ts), so its entry is not there. */
-export const newsFor = (entries: readonly NewsEntry[], isOn: (flag: FeatureFlag) => boolean): readonly NewsEntry[] => entries.filter((entry) => !entry.flag || isOn(entry.flag))
+/**
+ * The entries this person may see. One that names a flag: only with that flag on (an unknown or not yet loaded flag is off, src/lib/featureFlags.ts). One that names a language:
+ * only with the interface in it.
+ */
+export const newsFor = (entries: readonly NewsEntry[], isOn: (flag: FeatureFlag) => boolean, language: UiLanguage): readonly NewsEntry[] =>
+  entries.filter((entry) => (!entry.flag || isOn(entry.flag)) && (!entry.language || entry.language === language))
 
+/** The entries still shown on `now`: those no older than NEWS_EXPIRY_DAYS (by date, not by the hour). */
 export function currentNews(now: Date, entries: readonly NewsEntry[] = WHATS_NEW): readonly NewsEntry[] {
   const oldest = localDateKey(new Date(now.getTime() - NEWS_EXPIRY_DAYS * 86_400_000))
   return entries.filter((entry) => entry.at.slice(0, 10) >= oldest)
