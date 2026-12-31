@@ -48,15 +48,15 @@ describe('sql/feedback.sql', () => {
     expect(constraints).toEqual({
       feedback_pkey: 'primary key (id)',
       feedback_user_id_fkey: 'foreign key (user_id) references auth.users (id) on delete cascade',
-      feedback_kind_check: "check ((kind = ANY (ARRAY['word'::text, 'general'::text])))",
+      feedback_kind_check: "check ((kind = ANY (ARRAY['word'::text, 'general'::text, 'survey'::text])))",
       feedback_message_check: 'check (((char_length(btrim(message)) >= 1) AND (char_length(btrim(message)) <= 2000)))',
       feedback_status_check: "check ((status = ANY (ARRAY['new'::text, 'read'::text, 'done'::text])))",
     })
   })
 
-  it('allows exactly the kinds the app can write, and the message limit is the app\'s own', () => {
+  it('allows exactly the kinds the app can write and the bot\'s own "survey", and the message limit is the app\'s own', () => {
     const listed = [...constraints.feedback_kind_check.matchAll(/'([a-z]+)'::text/g)].map((m) => m[1]).sort()
-    expect(listed).toEqual(Object.keys(kinds).sort())
+    expect(listed).toEqual([...Object.keys(kinds), 'survey'].sort())
     expect(constraints.feedback_message_check).toContain(`<= ${MAX_MESSAGE})`)
   })
 

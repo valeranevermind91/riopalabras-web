@@ -58,7 +58,7 @@ describe('the privacy page, as drawn', () => {
     expect(html.match(/role="radio"/g)).toHaveLength(2)
     expect(text(html)).toContain('Riopalabras is a free app for learning the Spanish of Uruguay and Argentina, inside Telegram.')
     expect(headings(html)).toEqual(['stored:What it keeps', 'shared:Who else sees it', 'ads:What\'s not here', 'delete:Deleting your data'])
-    expect(text(html)).toContain('Last updated: 13 December 2026')
+    expect(text(html)).toContain('Last updated: 31 December 2026')
   })
 
   it('Russian: the same, in Russian, with the date written as Russian writes it', () => {
@@ -67,7 +67,7 @@ describe('the privacy page, as drawn', () => {
     expect(html).toContain('<h1>Конфиденциальность</h1>')
     expect(html).toContain('aria-label="Язык"')
     expect(headings(html)).toEqual(['stored:Что хранится', 'shared:Кто еще это видит', 'ads:Чего здесь нет', 'delete:Удаление данных'])
-    expect(text(html)).toContain('Последнее обновление: 13 декабря 2026 г.')
+    expect(text(html)).toContain('Последнее обновление: 31 декабря 2026 г.')
   })
 
   it('the language switch names each language in its own language, and marks the one shown', () => {
@@ -94,9 +94,10 @@ describe('the privacy page, as drawn', () => {
   // 2026-11-30: the bot takes a word by voice (what Gemini hears, what is kept two days): about eighty words more in each language (what leaves for Gemini, what is kept), so the ceiling moved from 430 and 390 to 500 and 450.
   // 2026-12-04: one more clause, the one-time message to people whose reminders are paused and its record (about thirty words), so the ceiling moved from 560 and 500 to 620 and 540.
   // 2026-12-03: one more clause, the 14-day record of each message to the bot (kind and outcome, no text): about fifty words more, so the ceiling moved from 500 and 450 to 560 and 500.
+  // 2026-12-31: one more sentence, the one-time request for feedback and what is kept of it (about twenty-five words), so the ceiling moved from 620 and 540 to 650 and 570.
   it('stays short: about half of what the first version was (854 words in English, 740 in Russian; this one is 57% and 59%)', () => {
-    expect(wordCount(en)).toBeLessThan(620)
-    expect(wordCount(ru)).toBeLessThan(540)
+    expect(wordCount(en)).toBeLessThan(650)
+    expect(wordCount(ru)).toBeLessThan(570)
   })
 
   it('names every party that gets data, in both languages: Telegram, Supabase, Vercel, Railway, Gemini', () => {
@@ -325,9 +326,10 @@ describe('the policy text and its date move together', () => {
   // 2026-11-30: a word sent to the bot by voice or text goes to Gemini, and the bot keeps the Spanish answers for two days (quick word): the scope of what leaves the app and of what is kept grew, so the text changed in substance; it ships on 2026-12-02, so the date moved to that day.
   // 2026-11-11: the fonts are served from the app's own domain, no longer by Google Fonts, so the sentence saying Google sees the IP address for them is gone (fewer third parties: a change of substance, the date moved).
   // 2026-12-13: the app counts how many new people reach each step of the first day, as numbers with no ID (sql/funnel_steps.sql), and the page says so; "no analytics" became "no third-party analytics". A change of substance, the date moved.
+  // 2026-12-31: the bot asks everybody once for feedback; that it asked, the button tapped and the answer are kept under the account. A change of substance, the date moved.
   // 2026-12-11: the Russian page names the exercise «Пропуски» instead of "Cloze" (the Russian interface has no English names of screens); nothing stored or sent changed, so the text changed and the policy did not:
   // the fingerprint moved and PRIVACY_UPDATED did not (the owner is told, in the commit and the report, and can move the date).
-  const FINGERPRINT = 'dd73b6506128129a'
+  const FINGERPRINT = '790a07ce0d7c9e5d'
   const normalise = (text: string) => text.replace(/ё/g, 'е').replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim()
   const fingerprintOf = (privacy: { en: unknown; ru: unknown }) =>
     createHash('sha256')
@@ -345,7 +347,7 @@ describe('the policy text and its date move together', () => {
   const raw = (privacy: { en: unknown; ru: unknown }) => JSON.stringify(privacy, (_k, v) => (typeof v === 'function' ? v('DATE') : v))
 
   it('is the text as it was when it was last dated', () => {
-    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-12-13', text: FINGERPRINT })
+    expect({ updated: PRIVACY_UPDATED, text: fingerprint() }, 'the policy changed in substance: update PRIVACY_UPDATED, then this fingerprint').toEqual({ updated: '2026-12-31', text: FINGERPRINT })
   })
 
   it('does not move for spelling or spacing: е and ё are the same letter, and a run of whitespace is one space', () => {
@@ -441,13 +443,17 @@ describe.skipIf(!existsSync(`${PROXY}/telegram-auth.js`))('what the proxy does, 
     for (const f of readdirSync(PROXY).filter((name) => name.endsWith('.js') && !name.endsWith('.test.js'))) for (const m of p(f).matchAll(/\.from\('([a-z0-9_]+)'\)/g)) tables.add(m[1])
     // feature_flags holds no user rows. feature_overrides does (testers, later entitlements) and cascades with the account: the SQL says so (asserted below) and the owner's catalogue
     // query at the end of sql/feature-flags.sql confirms it on the live database; nothing is ever shown to the person from it but the names of their own flags.
-    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && t !== 'feature_flags' && t !== 'gemini_credit_hits' && !['comeback_messages', 'enrichment_usage', 'feedback', 'feature_overrides', 'quickword_events', 'quickword_sessions', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
+    expect([...tables].filter((t) => t !== 'global_usage' && t !== 'job_runs' && t !== 'digest_sent' && t !== 'feature_flags' && t !== 'gemini_credit_hits' && !['comeback_messages', 'survey_responses', 'enrichment_usage', 'feedback', 'feature_overrides', 'quickword_events', 'quickword_sessions', 'reminders', 'review_log', 'user_daily_metrics', 'user_favorites', 'user_hidden_words', 'user_progress', 'user_settings', 'user_words'].includes(t))).toEqual([])
     // gemini_credit_hits is one row per hour in which Gemini said its credits were gone: hours and counts, no person (the SQL has no user column)
     expect(p('sql/gemini-credits.sql')).not.toMatch(/user_id|auth\.users/)
     // comeback_messages holds a person (the one-time message to people whose reminders are paused): it cascades with the account, holds no text, and the page says a record of it is kept
     expect(p('sql/comeback.sql')).toMatch(/create table if not exists public\.comeback_messages \(\s+user_id\s+uuid\s+not null references auth\.users \(id\) on delete cascade/)
     expect(pageText(en)).toContain('If your reminders are paused, the bot messages you once about what is new; a short record of that (sent or not, and when) is kept under your account, with no text.')
     expect(pageText(ru)).toContain('Если напоминания приостановлены, бот один раз напишет вам о новом; короткая запись об этом (ушло ли и когда) хранится под вашим аккаунтом, без текста.')
+    // survey_responses holds a person (the button under the New Year question): it cascades with the account, holds no text, and the page says it is kept
+    expect(p('sql/newyear-survey.sql')).toMatch(/create table if not exists public\.survey_responses \(\s+user_id\s+uuid\s+not null references auth\.users \(id\) on delete cascade/)
+    expect(pageText(en)).toContain('The bot may also ask you once for feedback; a record of it, the button you tap and your answer are kept under your account.')
+    expect(pageText(ru)).toContain('Бот может один раз спросить ваше мнение о приложении: отметка об этом, нажатая кнопка и ваш ответ хранятся под вашим аккаунтом.')
     expect(p('sql/feature-flags.sql')).toMatch(/create table if not exists public\.feature_overrides \(\s+user_id\s+uuid\s+not null references auth\.users \(id\) on delete cascade/)
     expect(tables.has('enrichment_usage') && tables.has('reminders') && tables.has('feedback')).toBe(true) // and the scan is looking at the right files
   })

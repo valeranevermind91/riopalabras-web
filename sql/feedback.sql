@@ -16,7 +16,8 @@
 -- "insert ... on conflict (id) do nothing", never a merging upsert (that would be an UPDATE, which is refused).
 --
 -- WHAT IS AND IS NOT CONSTRAINED.
---   kind     two values: 'word', 'general'.
+--   kind     three values: 'word', 'general' (what the app writes), and 'survey' (an answer to the bot's New Year question, written by the proxy: riopalabras-proxy
+--            sql/newyear-survey.sql widened the check on 2026-12-31; its screen is 'survey' or 'survey:<button>' and its platform 'bot').
 --   status   three values: 'new', 'read', 'done'.
 --   message  1 to 2000 characters after trimming (database characters, so a message of emoji that the form counts in UTF-16 units is allowed a little more than
 --            the form lets through: the form is the stricter of the two, which is the safe way round).
@@ -42,7 +43,7 @@ create table if not exists public.feedback (
 
   constraint feedback_pkey primary key (id),
   constraint feedback_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade,
-  constraint feedback_kind_check check ((kind = ANY (ARRAY['word'::text, 'general'::text]))),
+  constraint feedback_kind_check check ((kind = ANY (ARRAY['word'::text, 'general'::text, 'survey'::text]))),
   constraint feedback_message_check check (((char_length(btrim(message)) >= 1) AND (char_length(btrim(message)) <= 2000))),
   constraint feedback_status_check check ((status = ANY (ARRAY['new'::text, 'read'::text, 'done'::text])))
 );
